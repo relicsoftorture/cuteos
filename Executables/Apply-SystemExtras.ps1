@@ -4,7 +4,8 @@
                  .NET Framework 3.5 (from Windows Update) and reserved storage off.
       -Late  : runs last: component store cleanup (DISM /StartComponentCleanup /ResetBase) -
                  frees several GB; installed updates can no longer be uninstalled.
-      -Audio : sound "enhancements" off on every playback and recording device (DisableSysFx).
+      -Audio : sound "enhancements" off on every playback and recording device (DisableSysFx),
+                 except playback devices Equalizer APO is attached to (PUPPYTOOL footstep EQ).
                  Needs SYSTEM rights (AME has them). The 48 kHz / 24-bit format is not forced:
                  an unsupported format silences a device, so set it once in Sound settings.
     Log: C:\ProgramData\PUPPYOS\system-extras.log
@@ -49,10 +50,14 @@ if ($Early) {
 if ($Audio) {
     Log '===== audio: enhancements off ====='
     $n = 0
+    $eqDevs = @(Get-ChildItem 'HKLM:\SOFTWARE\EqualizerAPO\Child APOs' -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName.Trim('{}').ToLower() })
     foreach ($kind in 'Render', 'Capture') {
         $base = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\$kind"
         foreach ($dev in @(Get-ChildItem -Path $base -ErrorAction SilentlyContinue)) {
             $fx = Join-Path $dev.PSPath 'FxProperties'
+            # 3.28.3: leave enhancements on where Equalizer APO (PUPPYTOOL footstep EQ) is attached -
+            # it runs as an enhancement, so DisableSysFx would bypass it
+            if ($kind -eq 'Render' -and ($eqDevs -contains $dev.PSChildName.Trim('{}').ToLower())) { Log ("  {0}: Equalizer APO attached - left on" -f $dev.PSChildName); continue }
             try {
                 if (-not (Test-Path $fx)) { New-Item -Path $fx -Force -ErrorAction Stop | Out-Null }
                 # PKEY_AudioEndpoint_Disable_SysFx = {1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5 -> 1
