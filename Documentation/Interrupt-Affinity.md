@@ -62,7 +62,8 @@ that the best CPU for the GPU varies per system and should be found by benchmark
 
 To do it properly:
 
-1. Profile where interrupts and DPCs actually land, with the bundled `Executables\Tools\xperf-dpcisr.bat`.
+1. Profile where interrupts and DPCs actually land: PUPPYTOOL > Tools > Latency check shows DPC + ISR time per CPU
+   (core 0 highlighted) and per driver. `Executables\Tools\xperf-dpcisr.bat` still works if you have the WPT installed.
 2. Benchmark GPU affinity per CPU with **AutoGpuAffinity** (amitxv). Its `custom_cpus` option can
    restrict the run to the P-cores, which is what you want here.
 3. Set the winner with the bundled `Executables\Tools\GoInterruptPolicy.exe`, or by editing the
