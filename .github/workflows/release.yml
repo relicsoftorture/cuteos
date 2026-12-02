@@ -15,6 +15,9 @@ jobs:
         run: |
           V=$(grep -o '<Version>[^<]*' playbook.conf | cut -d'>' -f2)
           echo "V=$V" >> "$GITHUB_ENV"
+          # the playbook must ship the PUPPYTOOL of the same (= newest) version
+          PT=$(tr -d '\r\n ' < Executables/PUPPYTOOL/version.txt)
+          [ "$PT" = "$V" ] || { echo "PUPPYTOOL copy is $PT, playbook is $V - run tools/build-apbx.sh <puppytool> first"; exit 1; }
           sh tools/build-apbx.sh
       - name: Publish the release
         env:
