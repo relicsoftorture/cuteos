@@ -1,0 +1,28 @@
+name: Build playbook release
+on:
+  push:
+    branches: [main]
+    paths: ['playbook.conf', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the .apbx
+        run: |
+          V=$(grep -o '<Version>[^<]*' playbook.conf | cut -d'>' -f2)
+          echo "V=$V" >> "$GITHUB_ENV"
+          sh tools/build-apbx.sh
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Documentation/CHANGELOG-$V.md"; [ -f "$NOTES" ] || NOTES=/dev/null
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" "dist/PUPPYOS-$V.apbx" --clobber
+          else
+            gh release create "v$V" "dist/PUPPYOS-$V.apbx" --title "PUPPYOS $V" --notes-file "$NOTES"
+          fi
