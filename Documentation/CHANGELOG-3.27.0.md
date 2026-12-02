@@ -8,7 +8,7 @@
   a ranking of the settings combinations you've played with (lowest input latency, then best 1% low).
 - HUD > Match diary: the ranking across all games.
 
-## Monitor profile (DDC/CI) - HUD > Monitor profile
+## Monitor profile (DDC/CI) - removed again in 3.28.2
 - Learns your XG270's "desktop look" and "game look" (you set each once in the monitor menu,
   PUPPYTOOL reads what changed over the cable) and switches them when a game starts / ends.
 - Suggested game look (clearest motion): PureXP Extreme (Ultra = clearest/darkest), brightness
