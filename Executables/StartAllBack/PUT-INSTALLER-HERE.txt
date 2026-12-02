@@ -1,0 +1,9 @@
+Drop the StartAllBack installer in this folder, named StartAllBack_x.x.x_setup.exe.
+
+It is not bundled because StartAllBack is paid software and cannot be redistributed, and this
+build environment cannot reach startallback.com to fetch it either.
+
+With an installer here, applying the playbook copies the folder to
+%ProgramData%\PUPPYOS\StartAllBack and Fix-Shell.ps1 installs it silently, then applies the
+configuration. Without one, Fix-Shell.ps1 says so in shell.log and applies the configuration only -
+which still works once StartAllBack is installed by hand.

@@ -1,0 +1,16 @@
+---
+# First PUPPYOS step: file system tweaks, hibernation off, hardware audit (read-only).
+
+actions:
+  - !status: {status: 'PUPPYOS: file system, hardware audit'}
+  - !cmd: {command: 'fsutil 8dot3name set 1', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'fsutil behavior set disablelastaccess 1', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'powercfg /h off', runas: currentUserElevated, wait: true}
+
+  # .NET Framework 3.5 + reserved storage off - here, before Vain blocks Windows Update (NetFx3 comes
+  # from Windows Update). Needs internet; a few minutes. Log: system-extras.log
+  - !status: {status: 'PUPPYOS: .NET Framework 3.5, reserved storage'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-SystemExtras.ps1" -Early', runas: currentUserElevated, exeDir: true, wait: true}
+
+  # Hardware inventory (audit only, changes nothing)
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Hardware-Check.ps1" -AuditOnly', runas: currentUserElevated, exeDir: true, wait: true}

@@ -1,0 +1,12 @@
+---
+# Last step: the optional "Run as TrustedInstaller" right-click entry (installer checkbox).
+
+actions:
+  - !status: {status: 'PUPPYOS: optional Run as TrustedInstaller'}
+
+  # Optional (checkbox): Run as TrustedInstaller context menu
+  - !cmd: {command: 'reg import RunAsTi.reg', exeDir: true, wait: true, runas: currentUserElevated, option: 'enable-runas-ti'}
+
+  # Component store cleanup (frees several GB; installed updates can't be uninstalled afterwards). Slow.
+  - !status: {status: 'PUPPYOS: cleaning up the component store (can take 10-20 minutes)'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-SystemExtras.ps1" -Late', runas: currentUserElevated, exeDir: true, wait: true}

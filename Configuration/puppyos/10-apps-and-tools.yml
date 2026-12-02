@@ -1,0 +1,59 @@
+---
+# Extra apps and the PUPPYOS tools folder. Runs before Vain's network step because it needs internet.
+#   - xHCI IMOD Disabler (bundled), TraySense (+ its Startup shortcut), PawnIO sensor driver
+#   - PUPPYOS Media Bar (transparent media player, middle of the taskbar), Device Cleanup
+#   - copies the PUPPYOS scripts to %ProgramData%\PUPPYOS, locked so standard users can't edit them
+# Logs: %ProgramData%\PUPPYOS\extras.log
+
+actions:
+  - !status: {status: 'PUPPYOS: apps and tools'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # PUPPYOS Media Bar (own window, no Windhawk). Log: media-bar.log
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\MediaBar\Install-MediaBar.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Raw Accel 1.7.1 (official zip bundled, SHA-256 pinned) + your Synchronous curve, applied at every
+  # logon by writer.exe. Driver active after the reboot at the end. Log: rawaccel.log
+  - !status: {status: 'PUPPYOS: installing Raw Accel'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\RawAccel\Install-RawAccel.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Everything search + Discord (downloaded, signature / checksum checked). Log: qol-apps.log
+  - !status: {status: 'PUPPYOS: installing Everything and Discord'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-QoLApps.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Device Cleanup (Uwe Sieber), downloaded from the author's site, not run. Log: devicecleanup.log
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-DeviceCleanup.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Manual folder (CRU guide + SCEWIN) -> Desktop\PUPPYOS Manual for every user
+  - !cmd: {command: 'if exist "%CD%\Manual" xcopy /e /i /y /q "%CD%\Manual" "%PUBLIC%\Desktop\PUPPYOS Manual"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Check-PUPPYOS.bat: plain-language report of what applied -> Desktop
+  - !cmd: {command: 'copy /y "%CD%\Check-PUPPYOS.bat" "%PUBLIC%\Desktop\Check PUPPYOS.bat"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Your Realtek 2.5GbE driver (rt25cx21x64 1125.031.50.0603). Runs after the downloads above and
+  # before Vain's network step, so the network tweaks land on this driver.
+  - !status: {status: 'PUPPYOS: installing your Realtek 2.5GbE driver'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-NicDriver.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'if not exist "%ProgramData%\PUPPYOS" mkdir "%ProgramData%\PUPPYOS"', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'copy /y "%CD%\PUPPYOS-Base.nip" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Check-PUPPYOS.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-GPU.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\nvidiaProfileInspector.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Tools\XHCI-IMOD-Interval.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Install-Extras.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\TraySense.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-IMOD.bat" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Install-Startup.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Apply-Network.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Network.bat" "%ProgramData%\PUPPYOS\" >nul', runas: currentUserElevated, exeDir: true, wait: true}
+  # Not with /T: /inheritance:r /T strips the inherited ACEs off every child FILE, while (OI)(CI)
+  # only applies to containers, so the files end up with no usable ACE and even LocalSystem is
+  # denied. Set the ACEs on the folder, then reset the children so they inherit them.
+  - !cmd: {command: 'icacls "%ProgramData%\PUPPYOS" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-32-545:(OI)(CI)RX" >nul 2>&1', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'icacls "%ProgramData%\PUPPYOS\*" /reset /T /C /Q >nul 2>&1', runas: currentUserElevated, wait: true}
+  # IMOD: xHCIImodDisable.exe (bundled in Executables\IMOD, copied to C:\Windows\IMOD). It loads the
+  # WinRing0 and InpOutX64 drivers, which Microsoft's vulnerable driver blocklist revokes, so IMOD
+  # cannot run with it on. Turned off at your request - takes effect after the reboot at the end.
+  # Security cost: any driver on Microsoft's revoked list can load. Undo: set it to 1 and reboot.
+  # (Only effective while Memory integrity / HVCI is off - Vain turns VBS off.)
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Config', value: 'VulnerableDriverBlocklistEnable', type: REG_DWORD, data: '0'}
+  - !cmd: {command: 'xcopy /i /e /y "%CD%\IMOD" "%SystemRoot%\IMOD"', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'if exist "%SystemRoot%\IMOD\xHCIImodDisable.exe" (echo xHCI IMOD tool OK at %SystemRoot%\IMOD) else (echo xHCI IMOD tool MISSING at %SystemRoot%\IMOD)', runas: currentUserElevated, wait: true}
+  # old RWEverything copy from earlier PUPPYOS versions
+  - !cmd: {command: 'if exist "%SystemRoot%\rwe" rmdir /s /q "%SystemRoot%\rwe"', runas: currentUserElevated, wait: true}
+
+  # PUPPYTOOL (3.19): tray tool - power plan switch (Auto game mode / Low Latency / Desktop),
+  # Repair PUPPYOS, settings backup/restore, tools. Logon task "PUPPYTOOL". Log: puppytool.log
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\Install-PUPPYTOOL.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+
+  # 3.23: CRU - download CRU and import the PUPPYOS XG270 fastscan profile (keep/revert window at the
+  # first sign-in, auto-revert after 20 s). Log: cru.log / tools.log
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\PUPPYTOOL\PUPPYTOOL-Tools.ps1" -Tool cru -NoLaunch', runas: currentUserElevated, wait: true}
+
+  # 3.23: auto sign-in is on by default - set up at the first sign-in (asks for the password once
+  # if the account has one; stored as an encrypted LSA secret). Log: autosignin.log
+  - !cmd: {command: 'copy /y "%CD%\Setup-AutoSignIn.ps1" "%ProgramData%\PUPPYOS\" >nul', exeDir: true, wait: true}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce', value: 'PUPPYOS Auto sign-in', type: REG_SZ, data: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\ProgramData\PUPPYOS\Setup-AutoSignIn.ps1'}

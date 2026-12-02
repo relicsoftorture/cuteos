@@ -1,0 +1,195 @@
+<#
+    Install-QoLApps.ps1 - PUPPYOS
+
+    1. Everything (voidtools) - instant file search. Official installer, downloaded at install,
+       silent, with the Everything service (indexes NTFS drives without admin prompts) and start at
+       logon. Search with the tray icon or the Start menu shortcut.
+    2. Discord - official installer (discord.com), silent (-s), per user.
+    3. (removed in 3.23: Discord Fixer and the Discord optimizer)
+    4. Spotify + SpotX (SpotX-Official) - run.ps1 downloaded fresh from the SpotX GitHub (it updates
+       often, so it can't be pinned) and run with: new theme, podcasts and ad-sections off on home,
+       Spotify auto-updates blocked, Microsoft Store Spotify removed, outdated Spotify replaced,
+       no autostart. Then Spotify prefs: hardware acceleration off (keeps it off the GPU while
+       gaming), friend activity off.
+       Note: SpotX blocks Spotify ads, which Spotify's terms don't allow - account risk is yours.
+    5. MSI Afterburner (download.msi.com) - silent install (/S, may include RivaTuner), signature
+       checked (Micro-Star). Scheduled task "PUPPYOS Afterburner": at every logon, highest
+       privileges, runs MSIAfterburner.exe -Profile1, so the GPU tune saved in profile slot 1
+       launches and applies at start. Don't also tick "Start with Windows" inside Afterburner.
+
+    The installers are not bundled (their sites were not reachable when this was built), so each
+    one only runs if its digital signature is Valid and from the expected publisher.
+    Needs internet; anything that fails is logged and skipped.
+    Log: C:\ProgramData\PUPPYOS\qol-apps.log
+#>
+$ErrorActionPreference = 'Continue'
+$Root = Join-Path $env:ProgramData 'PUPPYOS'
+if (-not (Test-Path $Root)) { New-Item -ItemType Directory -Path $Root -Force | Out-Null }
+$LogPath = Join-Path $Root 'qol-apps.log'
+function Log([string]$m) {
+    $line = '{0}  {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m
+    Write-Host $line
+    try { Add-Content -LiteralPath $LogPath -Value $line -Encoding UTF8 } catch { }
+}
+Log ("===== Install-QoLApps (user {0}) =====" -f $env:USERNAME)
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ProgressPreference = 'SilentlyContinue'
+
+$UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+function Get-File([string]$url, [string]$name, [string]$referer = '') {
+    $out = Join-Path $env:TEMP $name
+    $h = @{ 'Accept' = '*/*' }; if ($referer) { $h['Referer'] = $referer }
+    try { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing -TimeoutSec 180 -UserAgent $UA -Headers $h -ErrorAction Stop; return $out }
+    catch { Log ("download failed ({0}): {1}" -f $url, $_.Exception.Message); return $null }
+}
+function Test-Signed([string]$file, [string]$publisherPattern) {
+    $s = Get-AuthenticodeSignature -LiteralPath $file
+    $subj = if ($s.SignerCertificate) { $s.SignerCertificate.Subject } else { '' }
+    Log ("signature of {0}: {1} | {2}" -f (Split-Path $file -Leaf), $s.Status, $subj)
+    return ($s.Status -eq 'Valid' -and $subj -match $publisherPattern)
+}
+
+# ---------------------------------------------------------------- 1. Everything
+$evDir = Join-Path $env:ProgramFiles 'Everything'
+if (Test-Path (Join-Path $evDir 'Everything.exe')) { Log 'Everything already installed' }
+else {
+    $evUrl = $null
+    try {
+        $page = (Invoke-WebRequest -Uri 'https://www.voidtools.com/downloads/' -UseBasicParsing -TimeoutSec 60).Content
+        $m = [regex]::Match($page, 'Everything-1\.4\.[\d\.]+\.x64-Setup\.exe')
+        if ($m.Success) { $evUrl = 'https://www.voidtools.com/' + $m.Value }
+    } catch { }
+    if (-not $evUrl) { $evUrl = 'https://www.voidtools.com/Everything-1.4.1.1026.x64-Setup.exe' }
+    Log "Everything: $evUrl"
+    $f = Get-File $evUrl 'Everything-Setup.exe'
+    if ($f -and (Test-Signed $f 'voidtools|David Carpenter')) {
+        $evArgs = '/S -install-options "-app-data -install-service -install-run-on-system-startup -install-start-menu-shortcuts" /D=' + $evDir
+        $p = Start-Process -FilePath $f -ArgumentList $evArgs -PassThru -WindowStyle Hidden
+        if ($p.WaitForExit(300000)) { Log ("Everything installer exit code {0}" -f $p.ExitCode) } else { $p | Stop-Process -Force; Log 'Everything installer timed out' }
+    } elseif ($f) { Log 'Everything installer signature not as expected - NOT installed' }
+    if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+}
+
+# ---------------------------------------------------------------- 2. Discord
+$dc = Join-Path $env:LOCALAPPDATA 'Discord'
+if (Test-Path (Join-Path $dc 'Update.exe')) { Log 'Discord already installed' }
+else {
+    $f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' 'DiscordSetup.exe'
+    if ($f -and (Test-Signed $f 'Discord')) {
+        # 3.19: don't wait for the installer to exit - it can hang after installing (seen: 10 min
+        # wait, then skipped). Watch for the installed files instead, max 4 minutes, one retry.
+        # 3.24.1: the installer and Discord's first-start updater are never killed mid-way any more, and
+        # there's no second installer run while Discord is already running - both left Discord in a
+        # half-installed state ("InconsistentInstallerState: Attempt to install host that is currently
+        # running" at a later start).
+        $running = { @(Get-Process Discord, Update -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" }).Count -gt 0 }
+        foreach ($try in 1, 2) {
+            if ($try -eq 2 -and ((Test-Path (Join-Path $dc 'Update.exe')) -or (& $running))) { Log 'Discord: not retrying - an install is already there / running'; break }
+            $p = Start-Process -FilePath $f -ArgumentList '-s' -PassThru
+            $ok = $false
+            for ($i = 0; $i -lt 120; $i++) {
+                Start-Sleep -Seconds 2
+                if ((Test-Path (Join-Path $dc 'Update.exe')) -and (Get-ChildItem -LiteralPath $dc -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
+                        Where-Object { Test-Path (Join-Path $_.FullName 'Discord.exe') })) { $ok = $true; break }
+                if ($p.HasExited -and $i -gt 15) { break }
+            }
+            Log ("Discord install attempt {0}: {1}" -f $try, $(if ($ok) { 'installed' } else { 'NOT finished' }))
+            if ($ok) { break }
+            if (-not $p.HasExited -and -not (& $running)) { & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null }   # truly hung, nothing written yet
+        }
+        # Discord starts itself after installing and its updater may still be installing the newest
+        # version - wait until the real window is up (the "Discord Updater" splash is gone), max 4 min,
+        # then close it normally
+        for ($i = 0; $i -lt 120; $i++) {
+            $main = @(Get-Process Discord -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" -and $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -and $_.MainWindowTitle -notlike '*Updater*' })
+            if ($main.Count) { break }
+            if ($i -gt 30 -and -not (& $running)) { break }
+            Start-Sleep -Seconds 2
+        }
+        Start-Sleep -Seconds 5
+        if (& $running) {
+            if ($main.Count) { Log 'Discord: first start finished (updater done) - closing it' } else { Log 'Discord: window never appeared - leaving it running' }
+            if ($main.Count) {
+                Get-Process Discord -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow() }
+                Start-Sleep -Seconds 5
+                Get-Process Discord -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+            }
+        }
+    } elseif ($f) { Log 'Discord installer signature not as expected - NOT installed' }
+    if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+}
+
+# ---------------------------------------------------------------- 3. (3.23: Discord Fixer removed)
+# Discord keeps its normal desktop shortcut; remove a Fixer left over from an older PUPPYOS
+$oldFix = Join-Path $env:LOCALAPPDATA 'Discord\DiscordFixer.exe'
+if (Test-Path $oldFix) { Remove-Item $oldFix -Force -ErrorAction SilentlyContinue }
+$oldLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Discord (Fixer).lnk'
+if (Test-Path $oldLnk) { Remove-Item $oldLnk -Force -ErrorAction SilentlyContinue }
+
+# ---------------------------------------------------------------- 4. Spotify + SpotX
+$spx = Join-Path $env:TEMP 'spotx-run.ps1'
+$got = $false
+foreach ($u in 'https://raw.githubusercontent.com/SpotX-Official/SpotX/refs/heads/main/run.ps1', 'https://spotx-official.github.io/SpotX/run.ps1') {
+    try { Invoke-WebRequest -Uri $u -OutFile $spx -UseBasicParsing -TimeoutSec 60 -ErrorAction Stop; $got = $true; Log "SpotX run.ps1 from $u"; break } catch { Log ("SpotX download failed ({0}): {1}" -f $u, $_.Exception.Message) }
+}
+if ($got) {
+    Log ('SpotX run.ps1 SHA-256 ' + (Get-FileHash -LiteralPath $spx -Algorithm SHA256).Hash.ToLower())
+    $sArgs = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -new_theme -podcasts_off -adsections_off -block_update_on -confirm_uninstall_ms_spoti -confirm_spoti_recomended_over -DisableStartup -defender_exclusions_off -no_pause' -f $spx
+    $p = Start-Process -FilePath 'powershell.exe' -ArgumentList $sArgs -PassThru -WindowStyle Minimized
+    if ($p.WaitForExit(900000)) { Log ("SpotX exit code {0}" -f $p.ExitCode) } else { Log 'SpotX still running after 15 minutes - left running' }
+    Get-Process Spotify -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $spx -Force -ErrorAction SilentlyContinue
+    # Spotify prefs (key=value file; Spotify keeps unknown lines)
+    $prefs = Join-Path $env:APPDATA 'Spotify\prefs'
+    if (Test-Path (Join-Path $env:APPDATA 'Spotify\Spotify.exe')) {
+        $lines = if (Test-Path $prefs) { [IO.File]::ReadAllLines($prefs) } else { @() }
+        $want = [ordered]@{ 'ui.hardware_acceleration' = 'false'; 'ui.show_friend_feed' = 'false'; 'app.autostart-configured' = 'true'; 'app.autostart-mode' = '"off"' }
+        foreach ($k in $want.Keys) {
+            $lines = @($lines | Where-Object { $_ -notmatch ('^' + [regex]::Escape($k) + '=') })
+            $lines += ('{0}={1}' -f $k, $want[$k])
+        }
+        [IO.File]::WriteAllLines($prefs, $lines, (New-Object Text.UTF8Encoding($false)))
+        Log 'Spotify prefs: hardware acceleration off, friend activity off, autostart off'
+    } else { Log 'Spotify not found after SpotX - prefs not written' }
+}
+
+# ---------------------------------------------------------------- 5. MSI Afterburner
+$abDir = Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner'
+$abExe = Join-Path $abDir 'MSIAfterburner.exe'
+if (Test-Path $abExe) { Log 'MSI Afterburner already installed' }
+else {
+    # 1) a setup the user downloaded by hand (Downloads or next to this script), 2) download.msi.com
+    $cands = @()
+    foreach ($d in (Join-Path $env:USERPROFILE 'Downloads'), $PSScriptRoot) {
+        if ($d -and (Test-Path $d)) { $cands += Get-ChildItem $d -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'MSIAfterburnerSetup*' } }
+    }
+    $z = $null; $local = $cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($local) { $z = Join-Path $env:TEMP $local.Name; Copy-Item $local.FullName $z -Force; Log ("Afterburner setup found: {0}" -f $local.FullName) }
+    else { $z = Get-File 'https://download.msi.com/uti_exe/vga/MSIAfterburnerSetup.zip' 'MSIAfterburnerSetup.zip' 'https://www.msi.com/Landing/afterburner/graphics-cards' }
+    if ($z) {
+        $x = Join-Path $env:TEMP ('ab-' + [guid]::NewGuid().ToString('N'))
+        try {
+            if ($z -match '\.zip$') { Expand-Archive -LiteralPath $z -DestinationPath $x -Force; $setup = Get-ChildItem $x -Filter '*.exe' -Recurse | Select-Object -First 1 }
+            else { $setup = Get-Item $z }
+            if ($setup -and (Test-Signed $setup.FullName 'Micro-Star|MSI')) {
+                $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -PassThru -WindowStyle Hidden
+                if ($p.WaitForExit(600000)) { Log ("Afterburner installer exit code {0}" -f $p.ExitCode) } else { Log 'Afterburner installer timed out' }
+            } else { Log 'Afterburner installer missing or signature not as expected - NOT installed' }
+        } catch { Log ('Afterburner: ' + $_.Exception.Message) }
+        finally { Remove-Item $x -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item $z -Force -ErrorAction SilentlyContinue }
+    } else { Log 'Afterburner: download blocked - get MSIAfterburnerSetup.zip from msi.com/Landing/afterburner into Downloads and run Manual\Tuning\Install-Afterburner.bat' }
+}
+if (Test-Path $abExe) {
+    try {
+        $act = New-ScheduledTaskAction -Execute $abExe -Argument '-Profile1' -WorkingDirectory $abDir
+        $trg = New-ScheduledTaskTrigger -AtLogOn
+        $trg.Delay = 'PT10S'
+        $prn = New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Highest
+        $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+        Register-ScheduledTask -TaskName 'PUPPYOS Afterburner' -Action $act -Trigger $trg -Principal $prn -Settings $set -Force | Out-Null
+        Log 'scheduled task "PUPPYOS Afterburner" (logon, highest, -Profile1) created'
+    } catch { Log ('Afterburner startup task failed: ' + $_.Exception.Message) }
+}
+
+Log 'done.'
+exit 0

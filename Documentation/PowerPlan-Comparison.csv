@@ -1,0 +1,137 @@
+﻿#,Setting,Alias,Core target,GUID,Before (PUPPYOS_1),OverTweak,Last turn (delivered),Final (recommended),Change vs before,Effect on your PC,Flags,Why / evidence
+1,Performance increase threshold,PERFINCTHRESHOLD,E-cores (class 0),06cadf0e-64ed-448a-8927-ce7bf90eb35d,-,1,1,1,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+2,Performance increase threshold,PERFINCTHRESHOLD1,P-cores (class 1),06cadf0e-64ed-448a-8927-ce7bf90eb35e,-,1,1,1,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+3,Core parking min cores (%),CPMINCORES,E-cores (class 0),0cc5b647-c1df-4637-891a-dec35c318583,100,-,100,100,Same as before,Active,,100 = no E-core is ever parked.
+4,Core parking min cores (%),CPMINCORES1,P-cores (class 1),0cc5b647-c1df-4637-891a-dec35c318584,100,100,100,100,Same as before,Active,,100 = no P-core is ever parked. This is the setting that actually keeps all 8 P-cores awake.
+5,Performance decrease threshold,PERFDECTHRESHOLD,E-cores (class 0),12a0ab44-fe28-4fa9-b3bd-4b64f44960a6,-,0,0,0,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+6,Performance decrease threshold,PERFDECTHRESHOLD1,P-cores (class 1),12a0ab44-fe28-4fa9-b3bd-4b64f44960a7,-,0,0,0,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+7,Initial performance of class 1 (P-cores) when unparked (%),HETEROCLASS1INITIALPERF,P-cores (class 1),1facfc65-a930-4bc5-9f38-504ec097bbc0,100,100,100,100,Same as before,Active,,100 = P-cores start at full performance. Same as the Windows default.
+8,Core parking concurrency threshold,CPCONCURRENCY,all / n.a.,2430ab6f-a520-44a2-9601-f7f23b5134b1,-,100,100,100,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes). Microsoft also says the hetero parking settings replace this one on hybrid CPUs.
+9,Core parking increase time,CPINCREASETIME,all / n.a.,2ddd5a84-5a71-437e-912a-db0b8c788732,-,1,1,1,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+10,Energy performance preference,PERFEPP,E-cores (class 0),36687f9e-e3a5-4dbf-b1dc-15eb381c6863,0,-,0,0,Same as before,Active/Moot,,"0 = favour performance. Only used in autonomous (HWP) mode; autonomous is off in this plan, so it is a safety net."
+11,Energy performance preference,PERFEPP1,P-cores (class 1),36687f9e-e3a5-4dbf-b1dc-15eb381c6864,50,-,50,0,Changed,Active/Moot,differs from last turn's file,0 = favour performance. FIXED: my earlier plan had this at 50 because I had the P/E suffixes backwards. Only used in autonomous mode.
+12,Allow throttle states,THROTTLING,all / n.a.,3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb,0,0,0,0,Same as before,Active,,0 = Off (no software clock modulation).
+13,Performance decrease policy,PERFDECPOL,E-cores (class 0),40fbefc7-2e9d-4d25-a185-0cfd8574bac6,-,2,2,2,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+14,Performance decrease policy,PERFDECPOL1,P-cores (class 1),40fbefc7-2e9d-4d25-a185-0cfd8574bac7,-,2,2,2,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+15,Core parking parked performance state,CPPERF,E-cores (class 0),447235c7-6a8d-4cc0-8e24-9eaf70b96e2b,-,2,2,2,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+16,Core parking parked performance state,CPPERF1,P-cores (class 1),447235c7-6a8d-4cc0-8e24-9eaf70b96e2c,-,2,2,2,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+17,Performance boost policy (%),PERFBOOSTPOL,all / n.a.,45bcc044-d885-43e2-8605-ee0ec6e96b59,100,-,100,100,Same as before,Active,,100 = boost as readily as possible. Windows Balanced uses 60.
+18,Performance increase policy,PERFINCPOL,E-cores (class 0),465e1f50-b610-473a-ab58-00d1077dc418,2,-,2,2,Same as before,Moot,,2 = Rocket (jump straight up). No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+19,Performance increase policy,PERFINCPOL1,P-cores (class 1),465e1f50-b610-473a-ab58-00d1077dc419,2,2,2,2,Same as before,Moot,,2 = Rocket. No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+20,Processor idle demote threshold (%),IDLEDEMOTE,all / n.a.,4b92d758-5a24-4851-a470-815d78aee119,-,1,1,1,Added (OverTweak),Unclear,,"1. Microsoft: upper busy threshold before demoting to a LIGHTER idle state. Low value = cores readily go to shallow idle. Community posts describe the direction both ways, so treat as unverified; measure DPC/ISR latency if it matters."
+21,Core parking distribution threshold,CPDISTRIBUTION,all / n.a.,4bdaf4e9-d103-46d7-a5f0-6280121616ef,-,0,0,0,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+22,Performance time check interval (ms),PERFCHECK,all / n.a.,4d2b0152-7d5c-498b-88e2-34345392a2c5,-,5000,5000,5000,Added (OverTweak),Active,,5000 (Windows default 30). Fewer OS timer wake-ups for the performance engine. Safe because clocks are pinned.
+23,Processor duty cycling,PERFDUTYCYCLING,all / n.a.,4e4450b3-6179-4e91-b8f1-5bb9938f81a1,0,-,0,0,Same as before,Active,,0 = Disabled.
+24,Processor idle disable,IDLEDISABLE,all / n.a.,5d76a2ca-e8c0-402f-a133-2158492d58ad,0,0,0,0,Same as before,Active,,0 = idle (C-states) ENABLED. Disabling idle on a K-series chip raises heat and usually costs boost headroom; kept enabled on purpose.
+25,(not in the GUID lists I found),,all / n.a.,60fbe21b-efd9-49f2-b066-8674d8e9f423,-,1 / 0,1 / 0,1 / 0,Added (OverTweak),Unknown,,AC 1 / DC 0. Newer setting I could not identify; may not exist on 22H2. Left as OverTweak has it.
+26,Latency-hint min unparked cores (%),LATENCYHINTUNPARK,E-cores (class 0),616cdaa5-695e-4545-97ad-97dc2d1bdd88,100,100,100,100,Same as before,Active,,100.
+27,Latency-hint min unparked cores (%),LATENCYHINTUNPARK1,P-cores (class 1),616cdaa5-695e-4545-97ad-97dc2d1bdd89,100,100,100,100,Same as before,Active,,100.
+28,Latency-hint processor performance (%),LATENCYHINTPERF,E-cores (class 0),619b7505-003b-4e82-b7a6-4dd29c300971,100,100,100,100,Same as before,Active,,100 (Balanced default is 99).
+29,Latency-hint processor performance (%),LATENCYHINTPERF1,P-cores (class 1),619b7505-003b-4e82-b7a6-4dd29c300972,100,100,100,100,Same as before,Active,,100.
+30,(not in the GUID lists I found),,all / n.a.,6788488b-1b90-4d11-8fa7-973e470dff47,-,100,100,100,Added (OverTweak),Unknown,,100. Could not identify; left as OverTweak has it.
+31,(not in the GUID lists I found),,all / n.a.,69439b22-221b-4830-bd34-f7bcece24583,-,100,100,100,Added (OverTweak),Unknown,,100. Could not identify; left as OverTweak has it.
+32,Core parking decrease policy,CPDECREASEPOL,all / n.a.,71021b41-c749-4d21-be74-a00f335d582b,-,1,1,1,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+33,Maximum processor frequency (MHz),PROCFREQMAX,E-cores (class 0),75b0ae3f-bce0-45a7-8c89-c9611c25e100,0,-,0,0,Same as before,Active,,0 = no cap.
+34,Maximum processor frequency (MHz),PROCFREQMAX1,P-cores (class 1),75b0ae3f-bce0-45a7-8c89-c9611c25e101,0,-,0,0,Same as before,Active,,0 = no cap.
+35,Processor idle promote threshold (%),IDLEPROMOTE,all / n.a.,7b224883-b3cc-4d79-819f-8374152cbe7c,-,0,0,0,Added (OverTweak),Unclear,,0. Microsoft: lower busy threshold before promoting to a DEEPER idle state; 0 means cores effectively never promote. Same caveat as idle demote.
+36,Performance history count,PERFHISTORY,E-cores (class 0),7d24baa7-0b84-480f-840c-1b0743c00f5f,-,1 (AC),1 (AC),1 (AC),Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+37,Performance history count,PERFHISTORY1,P-cores (class 1),7d24baa7-0b84-480f-840c-1b0743c00f60,-,1 (AC),1 (AC),1 (AC),Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+38,Hetero decrease time (class 1 parking),HETERODECREASETIME,P-cores (class 1),7f2492b6-60b1-45e5-ae55-773f8cd5caec,-,1,1,1,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+39,Heterogeneous policy in effect,HETEROPOLICY,all / n.a.,7f2f5cfa-f10c-4823-b5e1-e93ae85f46b5,0,0,0,0,Same as before,Active,,0 = the Windows 11 default; community guidance says 2 and 3 enable/disable P or E cores and should not be used.
+40,Short-running thread arch class upper limit,SHORTTHREADARCHCLASSUPPERTHRESHOLD,all / n.a.,828423eb-8662-4344-90f7-52bf15870f5a,-,0,0,255,Added (OverTweak),Active (risk),differs from OverTweak: I changed it; differs from last turn's file,"Microsoft: short threads cannot run on cores whose class is higher than this. Default 255. OverTweak had 0, which on a plain reading excludes class-1 P-cores. Set back to 255."
+41,Minimum processor state (%),PROCTHROTTLEMIN,E-cores (class 0),893dee8e-2bef-41e0-89c6-b55d0929964c,100,100,100,100,Same as before,Active,,100 = E-cores pinned at max clock. Costs heat/power; they are not the cores running your game.
+42,Minimum processor state (%),PROCTHROTTLEMIN1,P-cores (class 1),893dee8e-2bef-41e0-89c6-b55d0929964d,5,100,100,100,Changed,Active,,100 = P-cores pinned at max turbo. NOTE: my earlier plan had 5 here (I mislabelled it as E-cores); OverTweak fixed it.
+43,Processor performance autonomous mode,PERFAUTONOMOUS,all / n.a.,8baa4a8a-14c6-4451-8e8b-14bdbd197537,1,0,0,0,Changed,Neutral,,"0 = Windows requests performance levels; 1 = CPU decides (HWP). With min = max = 100% both give the same pinned clocks, so I found no evidence either is better. Kept at OverTweak's 0."
+44,Hetero thread scheduling policy,SCHEDPOLICY,all / n.a.,93b8b6dc-0698-4d1c-9ee4-0644e900c85d,2,5,5,2,Same as before,Active,differs from OverTweak: I changed it; differs from last turn's file,2 = Prefer performant processors (what Windows High Performance uses). 5 = Automatic lets the OS choose per QoS and has been measured sending busy threads to E-cores. Set to 2.
+45,Core parking over-utilisation threshold (%),CPOVERUTIL,all / n.a.,943c8cb6-6f93-4227-ad87-e9a3feec08d1,-,5,5,5,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+46,System cooling policy,SYSCOOLPOL,all / n.a.,94d3a615-a899-4ac5-ae2b-e4d8f634367f,1,-,1,1,Same as before,Active,,"1 = Active (fan first, then throttle)."
+47,Performance increase time,PERFINCTIME,E-cores (class 0),984cf492-3bed-4488-a8f9-4286c97bf5aa,-,1 (AC),1 (AC),1 (AC),Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+48,Performance increase time,PERFINCTIME1,P-cores (class 1),984cf492-3bed-4488-a8f9-4286c97bf5ab,-,1 (AC),1 (AC),1 (AC),Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+49,Module unpark policy,MODULEUNPARKPOLICY,all / n.a.,b0deaf6b-59c0-4523-8a45-ca7f40244114,-,1,1,1,Added (OverTweak),Moot,,Applies to E-core clusters; irrelevant when nothing is parked.
+50,Complex unpark policy,COMPLEXUNPARKPOLICY,all / n.a.,b669a5e9-7b1d-4132-baaa-49190abcfeb6,1,1,1,1,Same as before,Moot,,No effect: core parking is off (min cores 100% on both classes).
+51,Hetero short-running thread scheduling policy,SHORTSCHEDPOLICY,all / n.a.,bae08b81-2d5e-4688-ad6a-13243356654b,2,5,5,2,Same as before,Active,differs from OverTweak: I changed it; differs from last turn's file,2 = Prefer performant processors. Same reasoning as the long-thread policy.
+52,Maximum processor state (%),PROCTHROTTLEMAX,E-cores (class 0),bc5038f7-23e0-4960-96da-33abaf5935ec,100,-,100,100,Same as before,Active,,100.
+53,Maximum processor state (%),PROCTHROTTLEMAX1,P-cores (class 1),bc5038f7-23e0-4960-96da-33abaf5935ed,100,-,100,100,Same as before,Active,,100.
+54,Performance boost mode,PERFBOOSTMODE,all / n.a.,be337238-0d82-4146-a960-4f3749d470c7,2,-,2,2,Same as before,Active,,2 = Aggressive (turbo requested as readily as possible).
+55,Long-running thread arch class upper limit,LONGTHREADARCHCLASSUPPERTHRESHOLD,all / n.a.,bf903d33-9d24-49d3-a468-e65e0325046a,-,0,0,255,Added (OverTweak),Active (risk),differs from OverTweak: I changed it; differs from last turn's file,"Microsoft: long threads cannot run on cores whose class is higher than this. Default 255. OverTweak had 0, which on a plain reading excludes class-1 P-cores. Set back to 255."
+56,Processor idle time check (us),IDLECHECK,all / n.a.,c4581c31-89ab-4597-8e2b-9c9cab440e6b,-,200000,200000,200000,Added (OverTweak),Active,,200000 (Windows default 50000): the idle-state logic runs less often.
+57,Core parking increase policy,CPINCREASEPOL,all / n.a.,c7be0679-2817-4d69-9d02-519a537ed0c6,-,2,2,2,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+58,Autonomous activity window (us),PERFAUTONOMOUSWINDOW,all / n.a.,cfeda3d0-7697-4566-a922-a9086cd49dfa,-,0,0,0,Added (OverTweak),Moot,,"0 = shortest window. Only used in autonomous mode, which is off."
+59,Performance decrease time,PERFDECTIME,E-cores (class 0),d8edeb9b-95cf-4f95-a73c-b061973693c8,-,1 (AC),1 (AC),1 (AC),Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+60,Performance decrease time,PERFDECTIME1,P-cores (class 1),d8edeb9b-95cf-4f95-a73c-b061973693c9,-,1,1,1,Added (OverTweak),Moot,,No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make.
+61,Core parking decrease time,CPDECREASETIME,all / n.a.,dfd10d17-d5eb-45dd-877a-9a34ddd15c82,-,1,1,1,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+62,Core parking max cores (%),CPMAXCORES,E-cores (class 0),ea062031-0e34-4ff1-9b6d-eb1059334028,100,-,100,100,Same as before,Active,,100.
+63,Core parking max cores (%),CPMAXCORES1,P-cores (class 1),ea062031-0e34-4ff1-9b6d-eb1059334029,100,-,100,100,Same as before,Active,,100.
+64,Core parking headroom threshold,CPHEADROOM,all / n.a.,f735a673-2066-4f80-a0c5-ddee0cf1bf5d,-,100,100,100,Added (OverTweak),Moot,,No effect: core parking is off (min cores 100% on both classes).
+65,Floor performance of class 0 (E-cores) while P-cores are unparked (%),HETEROCLASS0FLOORPERF,E-cores (class 0),fddc842b-8364-4edc-94cf-c17f60de1c80,100,-,100,100,Same as before,Active,,100 = E-cores never drop below full performance while any P-core is awake. Same as Windows default.
+66,Require a password on wakeup,CONSOLELOCK,all / n.a.,0e796bdb-100d-47d6-a2d5-f7d2daa51f51,-,0,0,0,Added (OverTweak),Not CPU,,"0 = No. Not a performance setting. Sleep is disabled, so it only matters after a display-off wake. Security trade-off only; Windows default is Yes."
+67,Power plan type,PERSONALITY,all / n.a.,245d8541-3943-4422-b025-13a784f679b7,1,1,1,1,Same as before,Label,,1 = High performance. Mostly a label; behaviour comes from the values below.
+68,Device idle policy,DEVICEIDLE,all / n.a.,4faab71a-92e5-4726-b531-224559672d19,0,0,0,0,Same as before,Active,,0 = Performance: devices stay in a ready state instead of idling quickly. Correct for a desktop.
+69,Networking connectivity in standby,CONNECTIVITYINSTANDBY,all / n.a.,f15576e8-98b7-4186-b944-eafa664402d9,-,1,1,1,Added (OverTweak),Moot,,"Standby is disabled in this plan, so it never applies."
+70,AHCI link power management,HIPM/DIPM,all / n.a.,0b2d69d7-a2a1-449c-9680-f91c70521c60,0,0,0,0,Same as before,Not CPU,,0 = Active (no link power saving). SATA only; harmless on NVMe.
+71,Disk maximum power level,DISKMAXPOWER,all / n.a.,51dea550-bb38-4bc4-991b-eacf37be5ec8,100,-,100,100,Same as before,Not CPU,,100 = full power. Same as the Windows default.
+72,Turn off hard disk after,DISKIDLE,all / n.a.,6738e2c4-e8a5-4a42-b16a-e040e769756e,0,0,0,0,Same as before,Not CPU,,0 = never. Only affects spinning disks.
+73,Secondary NVMe idle timeout (ms),,all / n.a.,d3d55efd-c1ff-424e-9dc3-441be7833010,60000,0,0,0,Changed,Active,,0 = no idle power saving per the NVMe-driver tuning reports; Microsoft's own Performance scheme already uses 0 ms tolerances. Cost: higher idle SSD temperature.
+74,Primary NVMe idle timeout (ms),NVMEPRIMARYIDLETIMEOUT,all / n.a.,d639518a-e56d-4345-8af2-b9f32fb26109,60000,0,0,0,Changed,Active,,Default is 200 ms. 0 = never enter a low-power state. Cost: higher idle SSD temperature.
+75,NVMe NOPPME,DISKNVMENOPPME,all / n.a.,fc7372b6-ab2d-43ee-8797-15e9841f2cca,-,0 (AC),0 (AC),0 (AC),Added (OverTweak),Unclear,,AC 0 (Off). I could not find documentation of what the toggle does. Left as OverTweak has it.
+76,Primary NVMe power-state transition latency tolerance (ms),,all / n.a.,fc95af4d-40e7-4b6d-835a-56d131dbc80e,-,0,0,0,Added (OverTweak),Active,,"0 ms on AC is Microsoft's documented value for the Performance scheme: no non-operational state has zero latency, so none is ever chosen."
+77,Internet Explorer JavaScript timer frequency,,all / n.a.,4c793e7d-a264-42e1-87d3-7a0d2f523ccd,1,-,1,1,Same as before,Moot,,1 = Maximum performance. IE is not used on Windows 11.
+78,Desktop background slide show,,all / n.a.,309dce9b-bef4-4119-9921-a851fb12f0f4,1,1,1,1,Same as before,Active,,1 = Paused: avoids periodic wake-ups.
+79,Wireless adapter power saving mode,,all / n.a.,12bbebe6-58d6-4636-95bb-3217ef867c1a,0,-,0,0,Same as before,Active,,0 = Maximum performance. Only matters if you use Wi-Fi.
+80,Legacy RTC mitigations,LEGACYRTCMITIGATION,all / n.a.,1a34bdc3-7e6b-442e-a9d0-64b6ef378e84,0,-,0,0,Same as before,Moot,,0 = disabled. Standby-related.
+81,Allow away mode policy,AWAYMODE,all / n.a.,25dfa149-5dd1-4736-b5ab-e8a37b5b8187,0,0 (AC),0,0,Same as before,Moot,,0 = No.
+82,Sleep after,STANDBYIDLE,all / n.a.,29f6c1db-86da-48c5-9fdb-f2b67b1f44da,0,-,0,0,Same as before,Active,,0 = never.
+83,System unattended sleep timeout,UNATTENDSLEEP,all / n.a.,7bc4a2f9-d8fc-4469-b07b-33eb785aaca0,0,0,0,0,Same as before,Active,,0 = never.
+84,Allow hybrid sleep,HYBRIDSLEEP,all / n.a.,94ac6d29-73ce-41a6-809f-6363ba21b47e,0,0,0,0,Same as before,Moot,,0 = off.
+85,Hibernate after,HIBERNATEIDLE,all / n.a.,9d7815a6-7ee4-497e-8888-515a05f02364,0,-,0,0,Same as before,Active,,0 = never.
+86,Allow standby states,ALLOWSTANDBY,all / n.a.,abfc2519-3608-4c2a-94ea-171b0ed546ab,-,0,0,0,Added (OverTweak),Active,,0 = Off. The PC cannot sleep. Intended for an always-on gaming desktop.
+87,Allow wake timers,RTCWAKE,all / n.a.,bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d,0,0,0,0,Same as before,Active,,0 = Disable: scheduled tasks cannot wake the PC.
+88,USB hub selective suspend timeout (ms),,all / n.a.,0853a681-27c8-4100-a2fd-82013e970683,0,0,0,0,Same as before,Active,,0 = no suspend timeout.
+89,USB selective suspend,,all / n.a.,48e6b7a6-50f5-4782-a5d4-53bb8f07e226,0,0,0,0,Same as before,Active,,0 = Disabled. Prevents USB mouse/keyboard/DAC wake-up latency.
+90,Setting IOC on all TDs,,all / n.a.,498c044a-201b-4631-a522-5c744ed4e678,-,1 (AC),1 (AC),1 (AC),Added (OverTweak),Unclear,,"AC 1 (Enabled), which is also the Windows AC default. Left as OverTweak has it."
+91,USB 3 link power management,,all / n.a.,d4e98f31-5ffe-4ce1-be31-1b38b384c009,0,0,0,0,Same as before,Active,,0 = Off.
+92,Execution-required power request timeout (s),EXECTIME,all / n.a.,3166bc41-7e98-4e03-b34e-ec0f5f2b218e,-,0,0,0,Added (OverTweak),Moot,,"0 (Windows AC default is ""never time out""). Only matters for Modern Standby."
+93,IO coalescing timeout (ms),COALTIME,all / n.a.,c36f0eb4-2988-4a70-8eee-0884fc2c2433,0,-,0,0,Same as before,Active,,0 = no coalescing (I/O is not batched).
+94,Processor idle resiliency timer resolution (ms),PROCIR,all / n.a.,c42b79aa-aa3a-484b-a98f-2cf32aa90a28,0,-,0,0,Same as before,Moot,,0. Modern Standby related.
+95,Deep sleep enabled,DEEPSLEEP,all / n.a.,d502f7ee-1dc7-4efd-a55d-f04b6f5c0545,0,0,0,0,Same as before,Moot,,0 = disabled. Modern Standby related.
+96,Interrupt steering mode,MODE,all / n.a.,2bfc24f9-5ea2-4801-8213-3dbae01aa39d,-,4,4,4,Added (OverTweak),Active,,4 = Lock interrupt routing (Windows stops moving interrupts between cores at run time). Windows default is 0. Low confidence this matters; harmless with GoInterruptPolicy affinities.
+97,Interrupt steering target load (tenths of %),PERPROCLOAD,all / n.a.,73cde64d-d720-4bb2-a860-c755afe77ef2,-,50,50,50,Added (OverTweak),Moot,,50 = default. Only used by steering modes that move interrupts.
+98,Interrupt steering unparked time trigger (ms),UNPARKTIME,all / n.a.,d6ba4903-386f-4c2c-8adb-5c21b3328d25,-,0,0,0,Added (OverTweak),Moot,,Default is 100. Only used by steering modes that depend on parking.
+99,Lid close action,LIDACTION,all / n.a.,5ca83367-6e45-459f-a27b-476b1d01c936,-,0,0,0,Added (OverTweak),Not CPU,,"Desktop: no battery/lid/standby path, so this never triggers."
+100,Power button action,PBUTTONACTION,all / n.a.,7648efa3-dd9c-4e3e-b566-50f929386280,-,0,0,0,Added (OverTweak),Not CPU,,0 = Do nothing. The case power button will not shut Windows down (holding it ~4 s still force-powers off). Not a CPU setting.
+101,Sleep button action,SBUTTONACTION,all / n.a.,96996bc0-ad50-47ec-923b-6f41874dd9eb,-,0,0,0,Added (OverTweak),Not CPU,,0 = Do nothing.
+102,Lid open action,LIDOPENWAKE,all / n.a.,99ff10e7-23b1-4c07-a9d1-5c3206d741b4,-,0,0,0,Added (OverTweak),Not CPU,,"Desktop: no battery/lid/standby path, so this never triggers."
+103,Start menu power button,UIBUTTON_ACTION,all / n.a.,a7066653-8d6c-40a8-910e-a1f54b84c7e5,-,2,2,2,Added (OverTweak),Not CPU,,2 = Shut down (Windows default is Sleep).
+104,PCI Express link state power management,ASPM,all / n.a.,ee12f906-d277-404b-b6da-e5fa1a576df5,0,-,0,0,Same as before,Active,,0 = Off: GPU/NVMe links never drop into L0s/L1 and wake again. Costs a little idle power and SSD heat.
+105,GPU preference policy,GPUPREFERENCEPOLICY,all / n.a.,dd848b2a-8a5d-4451-9ae2-39cd41658f6c,0,-,0,0,Same as before,Active,,0 = None (no low-power GPU bias).
+106,Dim display after,VIDEODIM,all / n.a.,17aaa29b-8b43-4b94-aafe-35f64daaf1ee,-,0,0,0,Added (OverTweak),Not CPU,,0 = never.
+107,Turn off display after,VIDEOIDLE,all / n.a.,3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e,-,0,0,0,Added (OverTweak),Not CPU,,0 = never. OLED/burn-in caution.
+108,Advanced Color quality bias,ADVANCEDCOLORQUALITYBIAS,all / n.a.,684c3e69-a4f7-4014-8754-d45179a56167,1,1,1,1,Same as before,Not CPU,,1 = visual quality bias.
+109,Console lock display off timeout,VIDEOCONLOCK,all / n.a.,8ec4b3a5-6868-48c2-be75-4f3044be88a7,-,0,0,0,Added (OverTweak),Not CPU,,0 = never turn the display off on the lock screen. OLED caution.
+110,Adaptive display,VIDEOADAPT,all / n.a.,90959d22-d6a1-49b9-af93-bce885ad335b,0,-,0,0,Same as before,Not CPU,,0 = Off.
+111,Display brightness (%),VIDEONORMALLEVEL,all / n.a.,aded5e82-b909-4619-9949-f5d71dac0bcb,-,100,100,100,Added (OverTweak),Not CPU,,100. Laptop brightness only.
+112,Dimmed display brightness (%),,all / n.a.,f1fbfde2-a960-4165-9f88-50667911ce96,-,100,100,100,Added (OverTweak),Not CPU,,100. Laptop only.
+113,Enable adaptive brightness,ADAPTBRIGHT,all / n.a.,fbd9aa66-9553-4097-ba44-ed6e9d65eab8,0,-,0,0,Same as before,Not CPU,,0 = Off.
+114,Human presence adaptive display timeout (s),HUPRVIDEOIDLE,all / n.a.,0a7d6ab6-ac83-4ad1-8282-eca5b58308f3,-,0,0,0,Added (OverTweak),Not CPU,,0. Needs a presence sensor.
+115,Standby reserve time (s),STANDBYRESERVETIME,all / n.a.,468fe7e5-1158-46ec-88bc-5b96c9e44fd0,-,0,0,0,Added (OverTweak),Not CPU,,0. Modern Standby only.
+116,Standby reset percentage,STANDBYRESETPERCENT,all / n.a.,49cb11a5-56e2-4afb-9d38-3df47872e21b,-,0,0,0,Added (OverTweak),Not CPU,,0. Modern Standby only.
+117,Non-sensor input presence timeout (s),NSENINPUTPRETIME,all / n.a.,5adbbfbc-074e-4da1-ba38-db8b36b2c8f3,-,0,0,0,Added (OverTweak),Not CPU,,0. Presence feature.
+118,Standby budget grace period (s),STANDBYBUDGETGRACEPERIOD,all / n.a.,60c07fe1-0556-45cf-9903-d56e32210242,-,0,0,0,Added (OverTweak),Not CPU,,0. Modern Standby only.
+119,(not in the GUID lists I found),,all / n.a.,61f45dfe-1919-4180-bb46-8cc70e0b38f1,-,0,0,0,Added (OverTweak),Unknown,,0. Presence-group setting I could not identify.
+120,User presence prediction mode,USERPRESENCEPREDICTION,all / n.a.,82011705-fb95-4d46-8d35-4042b1d20def,0,-,0,0,Same as before,Not CPU,,0 = Disabled.
+121,Standby budget percent,STANDBYBUDGETPERCENT,all / n.a.,9fe527be-1b70-48da-930d-7bcf17b44990,-,0,0,0,Added (OverTweak),Not CPU,,0. Modern Standby only.
+122,(not in the GUID lists I found),,all / n.a.,aca8648e-c4b1-4baa-8cce-9390ad647f8c,-,0,0,0,Added (OverTweak),Unknown,,0. Presence-group setting I could not identify.
+123,Standby reserve grace period (s),STANDBYRESERVEGRACEPERIOD,all / n.a.,c763ee92-71e8-4127-84eb-f6ed043a3e3d,-,0,0,0,Added (OverTweak),Not CPU,,0. Modern Standby only.
+124,Human presence adaptive dim timeout (s),HUPRVIDEODIM,all / n.a.,cf8c6097-12b8-4279-bbdd-44601ee5209d,-,0,0,0,Added (OverTweak),Not CPU,,0. Needs a presence sensor.
+125,When sharing media,,all / n.a.,03680956-93bc-4294-bba6-4e0f09bb717f,1,-,1,1,Same as before,Not CPU,,1 = Prevent idling to sleep.
+126,Video playback quality bias,,all / n.a.,10778347-1370-4ee0-8bbd-33bdacaade49,1,1,1,1,Same as before,Not CPU,,1 = performance bias.
+127,When playing video,,all / n.a.,34c7b99f-9a6d-4b3c-8dc7-b6693b78cef4,0,-,0,0,Same as before,Not CPU,,0 = Optimize video quality.
+128,Energy Saver display brightness weight (%),ESBRIGHTNESS,all / n.a.,13d09884-f74e-474a-a852-b6bde8ad03a8,100,0,0,0,Changed,Not CPU,,0. Energy Saver is not used.
+129,Energy Saver policy,ESPOLICY,all / n.a.,5c5bb349-ad29-4ee2-9d0b-2b25270f7a81,0,-,0,0,Same as before,Not CPU,,0 = User (Energy Saver does not force itself on).
+130,Energy Saver charge level (%),ESBATTTHRESHOLD,all / n.a.,e69653ca-cf7f-4f05-aa73-cb833fa90ad4,0,-,0,0,Same as before,Not CPU,,0. Battery only.
+131,Critical battery notification,BATFLAGSCRIT,all / n.a.,5dbb7c9f-38e9-40d2-9749-4f8a0e9f640f,-,0,0,0,Added (OverTweak),Not CPU,,"0. Desktop: no battery/lid/standby path, so this never triggers."
+132,Critical battery action,BATACTIONCRIT,all / n.a.,637ea02f-bbcb-4015-8e2c-a1c7b9c0b546,-,0,0,0,Added (OverTweak),Not CPU,,"0. Desktop: no battery/lid/standby path, so this never triggers."
+133,Low battery level,BATLEVELLOW,all / n.a.,8183ba9a-e910-48da-8769-14ae6dc1170a,-,0,0,0,Added (OverTweak),Not CPU,,"0. Desktop: no battery/lid/standby path, so this never triggers."
+134,Critical battery level,BATLEVELCRIT,all / n.a.,9a66d8d7-4ff7-4ef9-b5a2-5a326ca2a469,-,0,0,0,Added (OverTweak),Not CPU,,"0. Desktop: no battery/lid/standby path, so this never triggers."
+135,Low battery notification,BATFLAGSLOW,all / n.a.,bcded951-187b-4d05-bccc-f7e51960c258,-,0,0,0,Added (OverTweak),Not CPU,,"0. Desktop: no battery/lid/standby path, so this never triggers."
+136,Reserve battery level,,all / n.a.,f3c5027d-cd16-4930-aa6b-90db844a8f00,-,0,0,0,Added (OverTweak),Not CPU,,"0. Desktop: no battery/lid/standby path, so this never triggers."

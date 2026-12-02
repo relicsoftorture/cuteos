@@ -1,0 +1,340 @@
+---
+# PUPPYOS tweak sets, in the order they apply (a later section wins if two ever set the same value;
+# today none do - zero conflicts across the playbook).
+#   1. envy    2. nvrx    3. Hyyote (in-depth guide only)    4. Opline
+
+actions:
+  # ==========================================================================
+  # 1. ENVY  (was 10-envy-tweaks.yml)
+  # ==========================================================================
+  # Tweaks from the user-supplied Envy config (0__Envy_-_Copy.bat) that were NOT already in the playbook.
+  # Values that already existed with the same data were skipped. Values that exist with a DIFFERENT data were left untouched (pending user decision).
+  - !status: {status: 'PUPPYOS: Envy config tweaks (new values only)'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NoLazyMode', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '10'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnergySaverState', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EmiPollingInterval', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EmiTelemetryActivePollingInterval', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EmiTelemetryCsPollingInterval', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PmiPollingInterval', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AllowAudioToEnableExecutionRequiredPowerRequests', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AllowSystemRequiredPowerRequests', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AlwaysComputeQosHints', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'Class1InitialUnparkCount', type: REG_DWORD, data: '64'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'CustomizeDuringSetup', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'DisableDisplayBurstOnPowerSourceChange', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'DisableVsyncLatencyUpdate', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'DripsSwHwDivergenceEnableLiveDump', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnableInputSuppression', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnableMinimalHiberFile', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HiberFileSizePercent', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'IpiLastClockOwnerDisable', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LidReliabilityState', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PerfCheckTimerImplementation', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PoFxSystemIrpWaitForReportDevicePowered', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'TimerRebaseThresholdOnDripsExit', type: REG_DWORD, data: '60'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'TtmEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'Win32kCalloutWatchdogTimeoutSeconds', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', value: 'PowerThrottlingOff', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy', value: 'DisableTaggedEnergyLogging', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy', value: 'TelemetryMaxApplication', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy', value: 'TelemetryMaxTagPerApplication', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\Input', value: 'WakeOnInputDeviceTypes', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows', value: 'TimerCoalescing', type: REG_BINARY, data: '0000000000000000000000000000000000000000000000000000000000000000'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'DisableIdleStatesAtBoot', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PerfCalculateActualUtilization', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HibernateEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AllowHibernate', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'SleepStudyDisabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HighPerfSoftParkLatency', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceDefault', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceVSyncEnabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceIdleResiliency', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceSoftParked', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceParked', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnableContextDelay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnablePreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'MaximumSharedReadyQueueSize', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'SleepStudyDisabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'GlobalTimerResolutionRequests', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'ThreadDpcEnable', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'MoveImages', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PlatformAoAcOverride', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PlatformRoleOverride', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'ActivityCheckTimerLowPowerPeriodMs', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'ActivityCheckTimerPeriodMs', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'AlternateCancellationTimeout', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'DisableTriggerCoalescing', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'DefaultTriggerCoalescingTime', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'EnergyBudgetDisabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'EnergyBudgetBgTaskPercentage', type: REG_DWORD, data: '100'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'EnergyBudgetClearDebtOnFg', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'EnergyBudgetDebtCancellationDisabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'EnergyBudgetInfiniteOnFg', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'GlobalCoalesceMaxAdditionalTasksPerWake', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\BrokerInfrastructure\Parameters', value: 'GlobalCoalesceMaxEarlyFireWindowMs', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'NtfsDisableVolsnapHints', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'NtfsDisable8dot3NameCreation', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Control Panel\International', value: 'BlockCleanupOfUnusedPreinstalledLangPacks', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCR\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\ShellFolder', value: 'Attributes', type: REG_DWORD, data: '2962489444'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Classpnp', value: 'NVMeDisablePerfThrottling', type: REG_DWORD, data: '1'}
+
+  # Non-registry items from the Envy config that were not already present
+  - !cmd: {command: 'fsutil quota disable %SystemDrive% >nul 2>&1', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel" /v HyperStartDisabled /f >nul 2>&1', runas: currentUserElevated, wait: true}
+  - !scheduledTask: {path: '\Microsoft\Windows\LanguageComponentsInstaller\Uninstallation', operation: disable}
+  # NVMe/disk write-cache values (see Apply-Envy-Extras.ps1). CacheIsPowerProtected=1 is risky on drives without power-loss protection.
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-Envy-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+
+  # ==========================================================================
+  # 2. NVRX  (was 12-nvrx-extras.yml)
+  # ==========================================================================
+  # nvrx-derived additions (reimplemented as plain values). Conflicts with existing playbook values were NOT applied: playbook wins.
+  - !status: {status: 'PUPPYOS: nvrx-derived performance extras'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\MMCSS', value: 'Start', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDelay', type: REG_DWORD, data: '8'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDdiDelay', type: REG_DWORD, data: '8'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'EnableRuntimePowerManagement', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'MiracastForceDisable', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseSensitivity', type: REG_SZ, data: '10'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseTrails', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Keyboard', value: 'KeyboardSpeed', type: REG_SZ, data: '31'}
+  - !registryValue: {path: 'HKCU\Control Panel\Keyboard', value: 'InitialKeyboardIndicators', type: REG_SZ, data: '2'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'DelayBeforeAcceptance', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last BounceKey Setting', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last Valid Delay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last Valid Repeat', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Last Valid Wait', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\USB', value: 'DisableSelectiveSuspend', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\usbhub', value: 'DisableSelectiveSuspend', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'EnableLMHOSTS', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'SackOpts', type: REG_DWORD, data: '1'}
+  - !cmd: {command: 'netsh int tcp set global rsc=disabled >nul 2>&1', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'netsh int teredo set state disabled >nul 2>&1', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'netsh int isatap set state disabled >nul 2>&1', runas: currentUserElevated, wait: true}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HibernateChecksummingEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\ForceHibernateDisabled', value: 'Policy', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\FlyoutMenuSettings', value: 'ShowHibernateOption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\arcsas', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\cht4tiscsi', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\cht4vbd', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\fdc', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\flpydisk', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\ItSas35i', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\sfloppy', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\scfilter', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\SpatialGraphFilter', value: 'Start', type: REG_DWORD, data: '4'}
+  - !status: {status: 'PUPPYOS: nvrx-derived ads/tips, sync and experiments off'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'DisableSearchBoxSuggestions', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'DisableSearchBoxSuggestions', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', value: 'ConnectedSearchUseWebOverMeteredConnections', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableWindowsSpotlightFeatures', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'Start_IrisRecommendationEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'ShowSyncProviderNotifications', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310101Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310102Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-314559Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-314563Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-314566Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-314567Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338380Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338381Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338382Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338386Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338394Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353697Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353698Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353699Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353702Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353703Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353704Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353711Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\CloudContent', value: 'ConfigureWindowsSpotlight', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableWindowsSpotlightWindowsWelcomeExperience', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableWindowsSpotlightOnActionCenter', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableWindowsSpotlightOnSettings', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\CloudContent', value: 'ConfigureWindowsSpotlight', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableSoftLanding', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableCloudOptimizedContent', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\CloudContent', value: 'DisableWebExperience', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-280815Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RemediationRequired', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-202914Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\settingSync', value: 'DisableAppSyncsettingSync', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\settingSync', value: 'DisableAppSyncsettingSyncUserOverride', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\settingSync', value: 'DisableWindowssettingSyncUserOverride', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\AppSync', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\DesktopTheme', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Language', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\PackageState', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\StartLayout', value: 'Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\System', value: 'AllowExperimentation', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\System\AllowExperimentation', value: 'value', type: REG_DWORD, data: '0'}
+
+  # ==========================================================================
+  # 3. HYYOTE - in-depth-Windows-tweaking guide only  (was 13-hyyote-guide.yml)
+  # ==========================================================================
+  # Hyyote, in-depth-Windows-tweaking README only (github.com/Hyyote/in-depth-Windows-tweaking).
+  # Replaces the old 13-hyyote-tweaks.yml, which came from his much older files- repo and contained
+  # Services\Null Start=4 - the line that broke the NUL device in 3.5.0-3.6.3.
+  #
+  # The README's actionable registry/service content is its "Autoruns" list. Everything else in it is
+  # either already in PUPPYOS (xHCI IMOD, interrupt affinity), deliberately not taken (see below), or
+  # manual (CRU, display scaling, device cleanup - see Manual\CRU\README.md).
+  #
+  # FROM HIS LIST, LEFT OUT - each breaks something on this setup:
+  #   PlugPlay      device installs, USB hot-plug and Device Manager stop working; the affinity
+  #                 script's device lookups go through it
+  #   Winmgmt       WMI: Task Manager details, NVIDIA's installer, anti-cheat hardware queries
+  #   KeyIso        CNG key isolation: logins that use stored keys, TLS client certificates
+  #   Appinfo       "Run as administrator" and installers that ask for elevation
+  #   AppXSvc, AppReadiness, ClipSVC
+  #                 the Store-app stack; the NVIDIA Control Panel is a Store app and needs ClipSVC
+  #                 to start
+  #   sppsvc        Windows activation check
+  #   UdkUserSvc    part of the Windows 11 shell UI that Vain's shell hooks into
+  # Also not taken: his bcdedit block (you chose to keep Vain's), pinning the GPU to a core (you chose
+  # machine default), and his RWEverything MSR writes (power limits off, SpeedStep and thermal
+  # throttling off - the 14th-gen degradation risk).
+  #
+  # Only existing services are touched; nothing is created. Per-user services (*UserSvc) are disabled
+  # on their template, which stops the per-user copies from the next logon.
+  - !status: {status: 'PUPPYOS: Hyyote in-depth guide (services and drivers)'}
+  - !powerShell: {command: '$log = Join-Path $env:ProgramData "PUPPYOS\hyyote-guide.log"; New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null; $names = @("AppMgmt","ApxSvc","BITS","CDPSvc","CDPUserSvc","CredentialEnrollmentManagerUserSvc","DevicesFlowUserSvc","StorSvc","WpnService","WpnUserService","amdgpio2","amdi2c","AmdK8","AmdPPM","amdsata","amdsbs","amdxata","AppleSSD","BthEnum","BthLEEnum","BthMini","BTHMODEM","BTHPORT","BTHUSB","HidBatt","HidBth","i8042prt","Microsoft_Bluetooth_AvrcpTransport","RFCOMM","swenum","WacomPen"); foreach ($n in $names) { $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$n"; if (Test-Path $k) { $old = (Get-ItemProperty -Path $k -Name Start -ErrorAction SilentlyContinue).Start; Set-ItemProperty -Path $k -Name Start -Value 4 -Type DWord -ErrorAction SilentlyContinue; Add-Content -Path $log -Value ("{0}  {1}: Start {2} -> 4" -f (Get-Date -Format s), $n, $old) } else { Add-Content -Path $log -Value ("{0}  {1}: not present, skipped" -f (Get-Date -Format s), $n) } }', runas: currentUserElevated, wait: true}
+
+  # ==========================================================================
+  # 4. OPLINE  (was 14-opline-tweaks.yml)
+  # ==========================================================================
+  # Opline Software Pro selections. Extracted and reimplemented as plain values - the batch file
+  # itself is NOT run: its line 7 downloads an unsigned exe from a third-party repo into System32.
+  #
+  # NVIDIA: Opline's values win, including the preemption-off doctrine, as chosen.
+  # Everything else: only values that do NOT conflict with what PUPPYOS already sets.
+  - !status: {status: 'PUPPYOS: Opline selections'}
+
+  # ---- NVIDIA registry (Opline values, preemption OFF)
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\NVAPI', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'ComputePreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableWriteCombining', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\NVTweak', value: 'DisplayPowerSaving', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'PlatformSupportMiracast', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'PowerSaverHsyncOn', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableTiledDisplay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'DmaRemappingCompatible', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'AdaptiveShadingLevel', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\ControlSet001\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0000', value: 'AllowDeepCStates', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemption', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableCudaContextPreemption', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemption', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableCudaContextPreemption', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableCEPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemptionOnS3S4', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidGfxPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidGfxPreemptionVGPU', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidBufferPreemptionForHighTdrTimeout', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidBufferPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableAsyncMidBufferPreemption', type: REG_DWORD, data: '0'}
+
+  # ---- NVIDIA telemetry off
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\NvControlPanel2\Client', value: 'OptInOrOutPreference', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\NVIDIA Corporation\NVControlPanel2\Client', value: 'OptInOrOutPreference', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID44231', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID64640', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID66610', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\Startup', value: 'SendTelemetryData', type: REG_DWORD, data: '0'}
+
+  # Windows-level GPU preemption, flipped to match Opline's NVIDIA doctrine.
+  # v3.5.0 had set this to 1 (Hyyote). Leaving it at 1 would be half-and-half.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnablePreemption', type: REG_DWORD, data: '0'}
+
+  # ---- Bluetooth off
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BluetoothUserService', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTAGService', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BthA2dp', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BthAvctpSvc', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BthEnum', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BthHFEnum', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BthLEEnum', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BthMini', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTHMODEM', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTHPORT', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\bthserv', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTHUSB', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\HidBth', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Microsoft_Bluetooth_AvrcpTransport', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RFCOMM', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\Connectivity\AllowBluetooth', value: 'value', type: REG_DWORD, data: '0'}
+
+  # ---- Wi-Fi off
+
+  # ---- Network discovery off
+  - !registryValue: {path: 'HKCR\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}', value: 'System.IsPinnedToNameSpaceTree', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCR\WOW6432Node\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}', value: 'System.IsPinnedToNameSpaceTree', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\fdPHost', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\FDResPub', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\lmhosts', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\SSDPSRV', value: 'Start', type: REG_DWORD, data: '4'}
+
+  # ---- Print spooler / fax off
+  - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Fax', value: 'Start', type: REG_DWORD, data: '4'}
+  - !registryValue: {path: 'HKCR\AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw\Shell\Print', value: 'LegacyDisable', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKCR\AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw\Shell\Print', value: 'ProgrammaticAccessOnly', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKCR\AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw\Shell\Print', value: 'HideBasedOnVelocityId', type: REG_DWORD, data: '6527944'}
+  - !registryValue: {path: 'HKCR\AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw\Shell\PrintTo', value: 'LegacyDisable', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKCR\AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw\Shell\PrintTo', value: 'ProgrammaticAccessOnly', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKCR\AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw\Shell\PrintTo', value: 'HideBasedOnVelocityId', type: REG_DWORD, data: '6527944'}
+
+  # ---- Mouse + keyboard MAX preset (non-conflicting values only)
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'MouseSensitivity', type: REG_SZ, data: '10'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'SmoothMouseXCurve', type: REG_BINARY, data: '0000000000000000c0cc0c0000000000809919000000000040662600000000000033330000000000'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'SmoothMouseYCurve', type: REG_BINARY, data: '0000000000000000000038000000000000007000000000000000a800000000000000e00000000000'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'MouseSpeed', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'MouseThreshold1', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'MouseThreshold2', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'MouseHoverTime', type: REG_SZ, data: '100'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'MouseWheelRouting', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Cursors', value: 'ContactVisualization', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Cursors', value: 'GestureVisualization', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorSpeed', value: 'CursorSensitivity', type: REG_DWORD, data: '10000'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorSpeed', value: 'CursorUpdateInterval', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\CursorSpeed', value: 'IRRemoteNavigationDelta', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'DoubleClickSpeed', type: REG_SZ, data: '480'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Mouse', value: 'DoubleClickSpeed', type: REG_SZ, data: '480'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\MouseKeys', value: 'Flags', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\ToggleKeys', value: 'Flags', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\StickyKeys', value: 'Flags', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\Keyboard Response', value: 'Flags', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Keyboard', value: 'InitialKeyboardIndicators', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Keyboard', value: 'KeyboardDelay', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Keyboard', value: 'KeyboardSpeed', type: REG_SZ, data: '31'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'LogPixels', type: REG_DWORD, data: '96'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'Win8DpiScaling', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\Keyboard Response', value: 'Flags', type: REG_SZ, data: '0'}
+
+  # Opline's "Disable Wi-Fi" menu also disabled eventlog, NlaSvc and netprofm.
+  # Those are not Wi-Fi and are NOT shipped: Windows Event Log is a declared dependency of
+  # many services and of the kernel-mode anti-cheat logging path, and NlaSvc/netprofm are what
+  # Windows Firewall uses to pick the public/private profile. Only WlanSvc + vwififlt are set.
+  # ---- services
+  - !service: {name: 'NvTelemetryContainer', operation: change, startup: 4}
+  - !service: {name: 'WlanSvc', operation: change, startup: 4}
+  - !service: {name: 'vwififlt', operation: change, startup: 4}
+
+  # Sound enhancements off on every playback / recording device (MMDevices keys need TrustedInstaller/SYSTEM)
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-SystemExtras.ps1" -Audio', runas: trustedInstaller, exeDir: true, wait: true}
+
+  # Below-normal CPU priority for background apps (ShimmerOS method, IFEO PerfOptions, 5 = BelowNormal).
+  # Applies every time the exe starts. Undo: delete the PerfOptions key of that exe.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Discord.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '5'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\steam.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '5'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\steamwebhelper.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '5'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Spotify.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '5'}
+
+  # TFTP client off (ShimmerOS). Not installed by default, so this is usually a no-op. The other
+  # ShimmerOS feature removals are already done by Vain (04-debloat, 05-services, 03-apps).
+  - !run: {exe: 'DISM.exe', args: '/Online /Disable-Feature /FeatureName:"TFTP" /NoRestart'}

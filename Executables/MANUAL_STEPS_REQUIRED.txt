@@ -1,0 +1,19 @@
+PUPPYOS Vain 22H2 — manual notes
+
+1. Confirm Windows 11 22H2 build 22621 with winver.
+2. Create a restore point and full backup before applying.
+3. Keep Windows Defender, Firewall, UAC, Windows Update and recovery enabled.
+4. Apply the playbook with internet access; browser installation and the Vain updater require downloads.
+5. The hardware inventory runs automatically in audit-only mode. Read the CSV/JSON/text report under %ProgramData%\PUPPYOS\HardwareAudit.
+6. The optional low-latency wired Ethernet checkbox is off by default. Only enable it if you want to test lower packet-batching latency; it may increase CPU use and has no guaranteed ping/FPS gain.
+7. To undo that optional Ethernet value, run Restore-Hardware-Profile.ps1 from an elevated PowerShell window; the NIC may need restarting.
+8. Restart Windows after applying the playbook and test games, GPU/audio/network drivers, sleep, USB and peripherals.
+
+All other hardware-sensitive categories are detected/documented but left unchanged by default. This package has been structurally validated, not tested on a live Windows 11 22H2 machine.
+
+v2.2.0 additions
+9. RWEverything is installed automatically to C:\Program Files\RW-Everything (portable x64 v1.7, SHA-256 pinned; the official site is HTTP-only). TraySense (the exe bundled in this playbook) is installed to C:\Program Files\TraySense with an elevated logon task, and the PawnIO driver for CPU temperature is installed right away via TraySense's own /install-pawnio (direct installer as fallback, only if validly signed). If PawnIO is not detected, right-click the TraySense tray icon > Turn on CPU temperature. Check C:\ProgramData\PUPPYOS\extras.log; if a download failed, re-run C:\ProgramData\PUPPYOS\Install-Extras.ps1 from an elevated PowerShell.
+10. RwDrv.sys is a kernel driver that malware has abused; it needs Memory Integrity/VBS off (this playbook turns it off) and may be flagged by anti-cheat (Vanguard, Easy Anti-Cheat) if left loaded. The startup script stops and deletes the RwDrv service after writing. Check C:\ProgramData\PUPPYOS\startup.log and test that Valorant and Fortnite launch before trusting it.
+11. The NVIDIA profile import runs at every logon, and only when an NVIDIA driver is installed (nvapi64.dll present).
+12. Visual C++ runtimes are installed with the VisualCppRedist AIO; see C:\ProgramData\PUPPYOS\redist-check.log for what was found.
+13. TCP congestion control is set to BBR2 (TCP only; game traffic is UDP). Revert with: netsh int tcp set supplemental Template=Internet CongestionProvider=cubic (and the same for InternetCustom).
