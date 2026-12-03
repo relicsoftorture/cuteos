@@ -1,6 +1,6 @@
 ---
 # Extra apps and the PUPPYOS tools folder. Runs before Vain's network step because it needs internet.
-#   - xHCI IMOD Disabler (bundled), TraySense (+ its Startup shortcut), PawnIO sensor driver
+#   - xHCI IMOD Disabler (bundled), PawnIO sensor driver (TraySense / media bar are built into PUPPYTOOL since 3.32.0)
 #   - PUPPYOS Media Bar (transparent media player, middle of the taskbar), Device Cleanup
 #   - copies the PUPPYOS scripts to %ProgramData%\PUPPYOS, locked so standard users can't edit them
 # Logs: %ProgramData%\PUPPYOS\extras.log
@@ -9,7 +9,6 @@ actions:
   - !status: {status: 'PUPPYOS: apps and tools'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # PUPPYOS Media Bar (own window, no Windhawk). Log: media-bar.log
-  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\MediaBar\Install-MediaBar.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # Raw Accel 1.7.1 (official zip bundled, SHA-256 pinned) + your Synchronous curve, applied at every
   # logon by writer.exe. Driver active after the reboot at the end. Log: rawaccel.log
   - !status: {status: 'PUPPYOS: installing Raw Accel'}
@@ -28,7 +27,7 @@ actions:
   - !status: {status: 'PUPPYOS: installing your Realtek 2.5GbE driver'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-NicDriver.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   - !cmd: {command: 'if not exist "%ProgramData%\PUPPYOS" mkdir "%ProgramData%\PUPPYOS"', runas: currentUserElevated, wait: true}
-  - !cmd: {command: 'copy /y "%CD%\PUPPYOS-Base.nip" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Check-PUPPYOS.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-GPU.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\nvidiaProfileInspector.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Tools\XHCI-IMOD-Interval.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Install-Extras.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\TraySense.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-IMOD.bat" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Install-Startup.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Apply-Network.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Network.bat" "%ProgramData%\PUPPYOS\" >nul', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'copy /y "%CD%\PUPPYOS-Base.nip" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Check-PUPPYOS.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-GPU.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\nvidiaProfileInspector.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Tools\XHCI-IMOD-Interval.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Install-Extras.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-IMOD.bat" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Install-Startup.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Apply-Network.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Network.bat" "%ProgramData%\PUPPYOS\" >nul', runas: currentUserElevated, exeDir: true, wait: true}
   # Not with /T: /inheritance:r /T strips the inherited ACEs off every child FILE, while (OI)(CI)
   # only applies to containers, so the files end up with no usable ACE and even LocalSystem is
   # denied. Set the ACEs on the folder, then reset the children so they inherit them.

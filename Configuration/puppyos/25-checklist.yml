@@ -1,0 +1,283 @@
+---
+# PUPPYOS 3.32.0 - the settings ticked in the "PUPPYOS tweak checklist" (AwayTweaks, the Away .bat
+# files and deathPlaybook, compared against PUPPYOS). Only values PUPPYOS did not set before;
+# where PUPPYOS already had a different value, PUPPYOS keeps its own (see the Conflicts sheet).
+# NIC keywords, netsh, the GPU driver key, memory compression, bcdedit and non-Microsoft
+# scheduled tasks are in Executables\Apply-Checklist.ps1 (run at the end of this file).
+actions:
+  - !status: {status: 'PUPPYOS: checklist tweaks'}
+  # ---- registry
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowCopilotButton', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\Shell\Copilot\BingChat', value: 'IsUserEligible', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableAIDataAnalysis', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableClickToDo', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'RemoveMicrosoftCopilotApp', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'TurnOffWindowsCopilot', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Stickers', value: 'EnableStickers', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'AllowRecallEnablement', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableClickToDo', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'TurnOffWindowsCopilot', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'NoNewAppAlert', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'NoUseStoreOpenWith', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'OverlayTestMode', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\NvContainer', value: 'DisableGameOverlay', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'LogErrorEntries', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'LogWarningEntries', type: REG_DWORD, data: '0'}
+  - !registryKey: {path: 'HKLM\System\CurrentControlSet\Services\nvlddmkm\NvCamera', operation: delete}
+  - !registryValue: {path: 'HKCU\System\GameConfigStore', value: 'GameDVR_EFSEFeatureFlags', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebar', value: '', type: REG_SZ, data: 'URL:ms-gamebar'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebar', value: 'URL Protocol', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebar\shell\open\command', value: '', type: REG_EXPAND_SZ, data: '%SystemRoot%\System32\systray.exe'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebarservices', value: '', type: REG_SZ, data: 'URL:ms-gamebarservices'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebarservices', value: 'URL Protocol', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebarservices\shell\open\command', value: '', type: REG_EXPAND_SZ, data: '%SystemRoot%\System32\systray.exe'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamingoverlay', value: '', type: REG_SZ, data: 'URL:ms-gamingoverlay'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamingoverlay', value: 'URL Protocol', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamingoverlay\shell\open\command', value: '', type: REG_EXPAND_SZ, data: '%SystemRoot%\System32\systray.exe'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'ActiveWindowTracking', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseHoverTime', type: REG_SZ, data: '10'}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'SnapToDefaultButton', type: REG_SZ, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Input', value: 'IsInputAppPreloadEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Input\Settings', value: 'EnableHwkbTextPrediction', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Input\Settings', value: 'IsVoiceTypingKeyEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Input\Settings', value: 'MultilingualEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'EnableCursorSuppression', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient', value: 'EnableMulticast', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation', value: 'AllowInsecureGuestAuth', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\NetBT\Parameters', value: 'NodeType', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\NetBT\Parameters', value: 'NoNameReleaseOnDemand', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters', value: 'DisableIPSourceRouting', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'DisableIPSourceRouting', type: REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'EnableICMPRedirect', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'PerformRouterDiscovery', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\InputMethod\Settings\CHS', value: 'Enable Cloud Candidate', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\InputMethod\Settings\CHS', value: 'EnableExtendedDictionary', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\InputPersonalization', value: 'RestrictImplicitInkCollection', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\InputPersonalization', value: 'RestrictImplicitTextCollection', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310091Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310092Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-88000326Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Speech_OneCore\Preferences', value: 'ModelDownloadAllowed', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization', value: 'AllowInputPersonalization', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', value: 'AllowDeviceNameInTelemetry', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', value: 'DisableOneSettingsDownloads', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', value: 'DisableTelemetryOptInChangeNotification', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', value: 'DisableTelemetryOptInSettingsUx', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE', value: 'DisablePrivacyExperience', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Policies\DataCollection', value: 'AllowTelemetry', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment', value: 'DOTNET_CLI_TELEMETRY_OPTOUT', type: REG_SZ, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment', value: 'POWERSHELL_TELEMETRY_OPTOUT', type: REG_SZ, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\AutoLogger-Diagtrack-Listener', value: 'Start', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager', value: 'ShippedWithReserves', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'LongPathsEnabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'NtfsDisableLastAccessUpdate', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\TabletTip\1.7', value: 'EnableAutocorrection', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\TabletTip\1.7', value: 'EnableSpellchecking', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\TabletTip\1.7', value: 'EnableTextPrediction', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization', value: 'Value', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings', value: 'AutoDetect', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer', value: 'AlwaysInstallElevated', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}', value: 'System.IsPinnedToNameSpaceTree', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}', value: 'System.IsPinnedToNameSpaceTree', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata', value: 'PreventDeviceMetadataFromNetwork', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', value: 'DisableCocreator', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', value: 'DisableGenerativeFill', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', value: 'DisableImageCreator', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Run', value: 'NvBackend', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting', value: 'Disabled', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting', value: 'DontSendAdditionalData', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting', value: 'DontShowUI', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\FVE', value: 'DisableExternalDMAUnderLock', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\PushToInstall', value: 'DisablePushToInstall', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services', value: 'fAllowToGetHelp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services', value: 'fAllowUnsolicited', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CredUI', value: 'DisablePasswordReveal', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard', value: 'EnableVirtualizationBasedSecurity', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Settings', value: 'DisableBalloonTips', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports', value: 'PreventHandwritingErrorReports', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer', value: 'AlwaysInstallElevated', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Maps', value: 'AllowUntriggeredNetworkTrafficOnSettingsPage', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OneDrive', value: 'DisableFileSyncNGSC', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\ScriptedDiagnostics', value: 'EnableDiagnostics', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\ScriptedDiagnosticsProvider\Policy', value: 'EnableQueryRemoteServer', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'AllowCrossDeviceClipboard', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'EnableFontProviders', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'EnableMmx', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\TabletPC', value: 'PreventHandwritingDataSharing', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'AutoApproveOSDumps', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'DoReport', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', value: 'AllowCloudSearch', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', value: 'AllowIndexingEncryptedStoresOrItems', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', value: 'AlwaysUseAutoLangDetection', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', value: 'DisableRemovableDriveIndexing', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableSettingsAgent', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client', value: 'AllowBasic', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WorkplaceJoin', value: 'autoWorkplaceJoin', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WorkplaceJoin', value: 'BlockAADWorkplaceJoin', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsMediaPlayer', value: 'PreventCDDVDMetadataRetrieval', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsMediaPlayer', value: 'PreventMusicFileMetadataRetrieval', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\WindowsNotepad', value: 'DisableAIFeatures', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance', value: 'fAllowFullControl', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance', value: 'fAllowToGetHelp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment', value: 'DOTNET_NOLOGO', type: REG_SZ, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\pci\Parameters', value: 'D3ColdSupported', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\usbccgp\Parameters', value: 'D3ColdSupported', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters', value: 'D3ColdSupported', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters', value: 'DisableLPM', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters', value: 'DisableSelectiveSuspendUI', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\Software\Valve\Steam', value: 'DWriteEnable', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Valve\Steam', value: 'SmoothScrollWebViews', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak', value: 'DisplayPowerSaving', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'DwmInputUsesIoCompletionPort', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', value: 'UseDMAForScreenCapture', type: REG_DWORD, data: '0'}
+  # ---- services (disabled)
+  - !service: {name: 'AarSvc', operation: change, startup: 4}
+  - !service: {name: 'AJRouter', operation: change, startup: 4}
+  - !service: {name: 'alg', operation: change, startup: 4}
+  - !service: {name: 'AppVClient', operation: change, startup: 4}
+  - !service: {name: 'autotimesvc', operation: change, startup: 4}
+  - !service: {name: 'BcastDVRUserService', operation: change, startup: 4}
+  - !service: {name: 'DialogBlockingService', operation: change, startup: 4}
+  - !service: {name: 'DmEnrollmentSvc', operation: change, startup: 4}
+  - !service: {name: 'dmwappushservice', operation: change, startup: 4}
+  - !service: {name: 'embeddedmode', operation: change, startup: 4}
+  - !service: {name: 'EntAppSvc', operation: change, startup: 4}
+  - !service: {name: 'icssvc', operation: change, startup: 4}
+  - !service: {name: 'lfsvc', operation: change, startup: 4}
+  - !service: {name: 'lltdsvc', operation: change, startup: 4}
+  - !service: {name: 'MessagingService', operation: change, startup: 4}
+  - !service: {name: 'MixedRealityOpenXRSvc', operation: change, startup: 4}
+  - !service: {name: 'MsKeyboardFilter', operation: change, startup: 4}
+  - !service: {name: 'NetTcpPortSharing', operation: change, startup: 4}
+  - !service: {name: 'p2pimsvc', operation: change, startup: 4}
+  - !service: {name: 'p2psvc', operation: change, startup: 4}
+  - !service: {name: 'PeerDistSvc', operation: change, startup: 4}
+  - !service: {name: 'PenService', operation: change, startup: 4}
+  - !service: {name: 'PimIndexMaintenanceSvc', operation: change, startup: 4}
+  - !service: {name: 'PNRPAutoReg', operation: change, startup: 4}
+  - !service: {name: 'PNRPsvc', operation: change, startup: 4}
+  - !service: {name: 'PushToInstall', operation: change, startup: 4}
+  - !service: {name: 'RemoteRegistry', operation: change, startup: 4}
+  - !service: {name: 'RetailDemo', operation: change, startup: 4}
+  - !service: {name: 'SCardSvr', operation: change, startup: 4}
+  - !service: {name: 'ScDeviceEnum', operation: change, startup: 4}
+  - !service: {name: 'SCPolicySvc', operation: change, startup: 4}
+  - !service: {name: 'SDRSVC', operation: change, startup: 4}
+  - !service: {name: 'SessionEnv', operation: change, startup: 4}
+  - !service: {name: 'shpamsvc', operation: change, startup: 4}
+  - !service: {name: 'SNMPTrap', operation: change, startup: 4}
+  - !service: {name: 'ssh-agent', operation: change, startup: 4}
+  - !service: {name: 'SstpSvc', operation: change, startup: 4}
+  - !service: {name: 'TabletInputService', operation: change, startup: 4}
+  - !service: {name: 'TieringEngineService', operation: change, startup: 4}
+  - !service: {name: 'TrkWks', operation: change, startup: 4}
+  - !service: {name: 'tzautoupdate', operation: change, startup: 4}
+  - !service: {name: 'UevAgentService', operation: change, startup: 4}
+  - !service: {name: 'WalletService', operation: change, startup: 4}
+  - !service: {name: 'wbengine', operation: change, startup: 4}
+  - !service: {name: 'WbioSrvc', operation: change, startup: 4}
+  - !service: {name: 'WebClient', operation: change, startup: 4}
+  - !service: {name: 'WEPHOSTSVC', operation: change, startup: 4}
+  - !service: {name: 'WFDSConMgrSvc', operation: change, startup: 4}
+  - !service: {name: 'WinRM', operation: change, startup: 4}
+  - !service: {name: 'wmiApSrv', operation: change, startup: 4}
+  - !service: {name: 'WMPNetworkSvc', operation: change, startup: 4}
+  - !service: {name: 'workfolderssvc', operation: change, startup: 4}
+  # ---- scheduled tasks (disabled)
+  - !scheduledTask: {path: '\Microsoft\Office\OfficeBackgroundTaskHandlerLogon', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Office\OfficeBackgroundTaskHandlerRegistration', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Office\OfficeTelemetryAgentFallBack', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Office\OfficeTelemetryAgentLogOn', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\AitAgent', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\PcaWallpaperAppDetect', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\AppxDeploymentClient\Pre-staged app cleanup', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Bluetooth\LEEnumerationTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Bluetooth\UninstallDeviceTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Chkdsk\Proxy', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\CloudExperienceHost\CreateUserTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Customer Experience Improvement Program\BthSQM', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Customer Experience Improvement Program\KernelCeipTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Customer Experience Improvement Program\Uploader', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Device Information\Device', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Device Information\Device User', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\HandleCommand', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\HandleWnsCommand', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\IntegrityCheck', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\LocateCommandUserSession', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceAccountChange', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceLocationRightsChange', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterDevicePeriodic24', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterDevicePolicyChange', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceProtectionStateChange', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceSettingChange', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\DeviceDirectoryClient\RegisterUserDevice', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Diagnosis\ProcessMemoryDiagnosticEvents', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\ErrorDetails\EnableErrorDetailsUpdate', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Flighting\FeatureConfig\GovernedFeatureUsageProcessing', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Flighting\FeatureConfig\ReconcileConfigs', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\HelloFace\FODCleanupTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\International\Synchronize Language Settings', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\LanguageComponentsInstaller\Installation', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\LanguageComponentsInstaller\ReconcileLanguageResources', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Management\Provisioning\MdmDiagnosticsCleanup', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Maps\MapsUpdateTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Mobile Broadband Accounts\MNO Metadata Parser', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\MUI\LPRemove', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Multimedia\SystemSoundsService', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\NetworkAccessProtection\NAPStatus UI', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\NetworkProfile\Notifications', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\NlaSvc\WiFiTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Offline Files\Background Synchronization', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Offline Files\Logon Synchronization', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\PenWorkspace\SecondaryLogon', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\PerfTrack\BackgroundConfigSurveyor', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\PLA\Server Manager Performance Monitor', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Retail Demo\CleanupOfflineContent', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Server Manager\CloudUsageMetrics', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\SharedPC\Account Cleanup', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Shell\CreateObjectTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Shell\FamilySafetyRefresh', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Speech\HeadsetButtonPress', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\SyncCenter\SyncCenter Conflict Notification', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Time Zone\SynchronizeTimeZone', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\UNP\RunCampaignManager', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\UNP\RunUpdateNotificationMgr', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\User Profile Service\HiveUploadTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WCM\WiFiTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WDI\NotificationTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Windows Filtering Platform\BfeOnServiceStartTypeChange', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Windows Media Sharing\UpdateLibrary', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WindowsColorSystem\Calibration Loader', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WOF\WIM-Hash-Management', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WOF\WIM-Hash-Validation', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Work Folders\Work Folders Logon Synchronization', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Work Folders\Work Folders Maintenance Work', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\Workplace Join\Automatic-Device-Join', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WwanSvc\NotificationTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\Windows\WwanSvc\OobeDiscovery', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\XblGameSave\XblGameSaveTask', operation: disable}
+  - !scheduledTask: {path: '\Microsoft\XblGameSave\XblGameSaveTaskLogon', operation: disable}
+  # ---- apps
+  - !appx: {name: 'Microsoft.3DBuilder*', type: family}
+  - !appx: {name: 'Microsoft.Bing*', type: family}
+  - !appx: {name: '*CandyCrush*', type: family}
+  - !appx: {name: 'Microsoft.CommsPhone*', type: family}
+  - !appx: {name: 'Microsoft.549981C3F5F10*', type: family}
+  - !appx: {name: 'Microsoft.Getstarted*', type: family}
+  - !appx: {name: 'Microsoft.Messaging*', type: family}
+  - !appx: {name: 'Microsoft.MicrosoftOfficeHub*', type: family}
+  - !appx: {name: 'Microsoft.Office.OneNote*', type: family}
+  - !appx: {name: 'Microsoft.People*', type: family}
+  - !appx: {name: 'Microsoft.SkypeApp*', type: family}
+  - !appx: {name: 'Microsoft.MicrosoftSolitaireCollection*', type: family}
+  - !appx: {name: 'Microsoft.Office.Sway*', type: family}
+  - !appx: {name: 'Microsoft.WindowsAlarms*', type: family}
+  - !appx: {name: 'microsoft.windowscommunicationsapps*', type: family}
+  - !appx: {name: 'Microsoft.WindowsPhone*', type: family}
+  - !appx: {name: 'Microsoft.WindowsSoundRecorder*', type: family}
+  - !appx: {name: 'Microsoft.YourPhone*', type: family}
+  - !appx: {name: 'Microsoft.Zune*', type: family}
+  # ---- NIC, netsh, GPU driver key, memory compression, bcdedit, third-party tasks
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-Checklist.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # a fresh install already has everything above: PUPPYTOOL's one-time 3.32.0 OS update is skipped
+  - !cmd: {command: 'if not exist "%ProgramData%\PUPPYOS" mkdir "%ProgramData%\PUPPYOS" & echo playbook> "%ProgramData%\PUPPYOS\os-update-3.32.done"', runas: currentUserElevated, wait: true}

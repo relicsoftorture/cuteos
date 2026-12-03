@@ -17,6 +17,7 @@ actions:
   - !task: {path: 'puppyos\10-apps-and-tools.yml'}
   - !task: {path: 'vain\13-network.yml'}
   - !task: {path: 'puppyos\20-tweaks.yml'}
+  - !task: {path: 'puppyos\25-checklist.yml'}
   - !task: {path: 'puppyos\30-network.yml'}
   - !task: {path: 'puppyos\40-startup.yml'}
   - !task: {path: 'puppyos\99-finish.yml'}

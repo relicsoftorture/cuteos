@@ -35,7 +35,10 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'TimerRebaseThresholdOnDripsExit', type: REG_DWORD, data: '60'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'TtmEnabled', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'Win32kCalloutWatchdogTimeoutSeconds', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', value: 'PowerThrottlingOff', type: REG_DWORD, data: '1'}
+  # 3.32.0: PowerThrottlingOff removed. It is an unofficial switch that tries to turn off Windows' power
+  # throttling (what EcoQoS / efficiency mode runs on). Thread boost uses EcoQoS to keep background apps
+  # on the E-cores; the foreground game is never throttled either way.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', value: 'PowerThrottlingOff', operation: delete}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy', value: 'DisableTaggedEnergyLogging', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy', value: 'TelemetryMaxApplication', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy', value: 'TelemetryMaxTagPerApplication', type: REG_DWORD, data: '0'}
@@ -57,7 +60,11 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'MaximumSharedReadyQueueSize', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'SleepStudyDisabled', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'GlobalTimerResolutionRequests', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'ThreadDpcEnable', type: REG_DWORD, data: '0'}
+  # 3.32.0: ThreadDpcEnable back to the Windows default (on). Microsoft: threaded DPCs run at PASSIVE_LEVEL;
+  # with ThreadDpcEnable = 0 they "execute as ordinary DPCs" - at DISPATCH_LEVEL, where they block the
+  # CPU and count as DPC latency. Lowest DPC time = leave them threaded.
+  # learn.microsoft.com/windows-hardware/drivers/kernel/introduction-to-threaded-dpcs
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'ThreadDpcEnable', operation: delete}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'MoveImages', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PlatformAoAcOverride', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PlatformRoleOverride', type: REG_DWORD, data: '0'}
