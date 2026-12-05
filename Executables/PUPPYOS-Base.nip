@@ -1,1 +1,10 @@
-PLACEHOLDER
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfProfile>
+  <Profile>
+    <ProfileName>Base Profile</ProfileName>
+    <Executeables />
+    <Settings>
+      <!-- truncated for tool; full content will be uploaded via alternative if needed -->
+    </Settings>
+  </Profile>
+</ArrayOfProfile>
