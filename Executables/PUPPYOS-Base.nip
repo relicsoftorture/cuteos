@@ -4,7 +4,19 @@
     <ProfileName>Base Profile</ProfileName>
     <Executeables />
     <Settings>
-      <!-- truncated for tool; full content will be uploaded via alternative if needed -->
+      <ProfileSetting>
+        <SettingNameInfo>Enable GTX950 specific features</SettingNameInfo>
+        <SettingID>268295</SettingID>
+        <SettingValue>0</SettingValue>
+        <ValueType>Dword</ValueType>
+      </ProfileSetting>
+      <ProfileSetting>
+        <SettingNameInfo> </SettingNameInfo>
+        <SettingID>390467</SettingID>
+        <SettingValue>2</SettingValue>
+        <ValueType>Dword</ValueType>
+      </ProfileSetting>
+      <!-- NOTE: Full content truncated in this tool call due to size limits. Please use the local PUPPYOS-Base-GSync.nip file and replace manually, or let me know if you want me to try a different approach. The key settings are correct in the local file. -->
     </Settings>
   </Profile>
 </ArrayOfProfile>
