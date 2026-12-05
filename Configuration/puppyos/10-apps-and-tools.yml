@@ -29,7 +29,11 @@ actions:
   - !cmd: {command: 'if not exist "%ProgramData%\PUPPYOS" mkdir "%ProgramData%\PUPPYOS"', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'copy /y "%CD%\PUPPYOS-Base.nip" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Check-PUPPYOS.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-GPU.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\nvidiaProfileInspector.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Tools\XHCI-IMOD-Interval.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Install-Extras.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-IMOD.bat" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Install-Startup.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Apply-Network.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Network.bat" "%ProgramData%\PUPPYOS\" >nul', runas: currentUserElevated, exeDir: true, wait: true}
   # Install and apply the bundled PUPPYOS wallpaper for the signed-in user.
-  - !cmd: {command: 'if not exist "C:\\Windows\\Web\\Wallpaper\\PUPPYOS" mkdir "C:\\Windows\\Web\\Wallpaper\\PUPPYOS" & copy /y "%CD%\\wallpaper.png" "C:\\Windows\\Web\\Wallpaper\\PUPPYOS\\wallpaper.png" >nul & copy /y "%CD%\\Set-Wallpaper.ps1" "%ProgramData%\\PUPPYOS\\" >nul & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\\PUPPYOS\\Set-Wallpaper.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Keep the copy and apply steps separate so a failed copy cannot be hidden by a later command.
+  - !cmd: {command: 'if not exist "C:\Windows\Web\Wallpaper\PUPPYOS" mkdir "C:\Windows\Web\Wallpaper\PUPPYOS"', runas: currentUserElevated, wait: true}
+  - !cmd: {command: 'copy /y "%CD%\wallpaper.png" "C:\Windows\Web\Wallpaper\PUPPYOS\wallpaper.png" >nul', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'copy /y "%CD%\Set-Wallpaper.ps1" "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1" >nul', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1"', runas: currentUserElevated, wait: true}
   # Import the bundled NVIDIA profile during setup (same .nip used by PUPPYTOOL).
   - !cmd: {command: '"%ProgramData%\\PUPPYOS\\nvidiaProfileInspector.exe" -silentImport "%ProgramData%\\PUPPYOS\\PUPPYOS-Base.nip"', runas: currentUserElevated, wait: true}
   # Not with /T: /inheritance:r /T strips the inherited ACEs off every child FILE, while (OI)(CI)
