@@ -72,8 +72,17 @@ else {
 
 # ---------------------------------------------------------------- 2. Discord
 $dc = Join-Path $env:LOCALAPPDATA 'Discord'
-if (Test-Path (Join-Path $dc 'Update.exe')) { Log 'Discord already installed' }
-else {
+# A broken Electron/Squirrel update can leave Discord with a valid Update.exe but missing or
+# mismatched app files, producing a main-process JavaScript error. Reinstall the app binaries
+# cleanly during PUPPYOS setup while preserving the user's %APPDATA%\\discord profile.
+Get-Process Discord, Update -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+if (Test-Path -LiteralPath $dc) {
+    Remove-Item -LiteralPath $dc -Recurse -Force -ErrorAction SilentlyContinue
+    Log 'Discord: removed previous app binaries for a clean repair (user profile preserved)'
+}
+$sqTemp = Join-Path $env:LOCALAPPDATA 'SquirrelTemp'
+if (Test-Path -LiteralPath $sqTemp) { Remove-Item -LiteralPath $sqTemp -Recurse -Force -ErrorAction SilentlyContinue }
+{
     $f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' 'DiscordSetup.exe'
     if ($f -and (Test-Signed $f 'Discord')) {
         # 3.19: don't wait for the installer to exit - it can hang after installing (seen: 10 min
