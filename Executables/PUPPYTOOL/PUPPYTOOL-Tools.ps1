@@ -12,7 +12,6 @@
     cru         Custom Resolution Utility (ToastyX, monitortests.com) + auto-import of the PUPPYOS XG270 fastscan profile
     restart64   CRU's graphics-driver restart (applies CRU changes without a reboot; not while a game runs)
     hwinfo      HWiNFO64 portable (hwinfo.com)
-    rawaccel    Raw Accel GUI (checks GitHub, tells you when a new version exists)
     afterburner MSI Afterburner (has its own updater)
     scewin      SCEWIN export of the hidden BIOS settings (AMI publishes no updates)
     nvprofile   Re-import the PUPPYOS NVIDIA profile (updates Profile Inspector first)
@@ -271,22 +270,6 @@ switch ($Tool) {
         $e = Find-Exe 'hwinfo' 'HWiNFO64.exe'
         if (-not $e) { Start-Process 'https://www.hwinfo.com/download/'; Fail 'HWiNFO could not be downloaded - the download page is open' }
         if (-not $NoLaunch) { Start-Process $e.FullName -WorkingDirectory $e.DirectoryName }; Done
-    }
-    'rawaccel' {
-        $ra = Join-Path $env:ProgramFiles 'RawAccel'
-        $inst = (Get-Item (Join-Path $ra 'rawaccel.exe') -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
-        if (-not $inst) { $inst = '1.7.1' }
-        L "installed: $inst"
-        try {
-            $rel = Get-GitHubRelease 'RawAccelOfficial/rawaccel' '\.zip$'
-            if ($rel -and (Newer $rel.ver $inst)) {
-                L "Raw Accel $($rel.ver) is available. It includes a driver, so it is not updated automatically:" 'Yellow'
-                L 'download it from the page that opens, close Raw Accel, run installer.exe, reboot. Your curve stays (PUPPYOS re-applies it at logon).' 'Yellow'
-                Start-Process $rel.page
-            } elseif ($rel) { L "up to date ($($rel.ver))" 'Green' }
-        } catch { L ("update check failed: " + $_.Exception.Message) 'Yellow' }
-        if (-not (Test-Path (Join-Path $ra 'rawaccel.exe'))) { Fail 'Raw Accel is not installed' }
-        Start-Process (Join-Path $ra 'rawaccel.exe') -WorkingDirectory $ra; Done
     }
     'afterburner' {
         $ab = Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner\MSIAfterburner.exe'
