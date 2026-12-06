@@ -1,4 +1,4 @@
-// PUPPYTOOL-SystemTools.cs - themed Autoruns, CPU scheduler and device interrupt affinity tools. Build validation enabled.
+// PUPPYTOOL-SystemTools.cs - themed Autoruns, CPU scheduler and device interrupt affinity tools. Windows build validation enabled.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
