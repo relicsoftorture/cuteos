@@ -40,6 +40,7 @@ $paths = @(
     (Join-Path $env:ProgramData 'PUPPYOS\rawaccel.log'),
     (Join-Path $env:ProgramData 'PUPPYOS\rawaccel-apply.log'),
     (Join-Path $env:ProgramData 'PUPPYOS\Apply-RawAccel.ps1'),
+    (Join-Path $env:ProgramData 'PUPPYOS\PUPPYTOOL\PUPPYOS-AimTuner.exe'),
     (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Raw Accel.lnk'),
     (Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual\RawAccel')
 )
