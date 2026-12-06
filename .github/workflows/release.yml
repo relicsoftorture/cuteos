@@ -41,7 +41,7 @@ jobs:
       - name: Publish the release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           NOTES="Documentation/CHANGELOG-$V.md"; [ -f "$NOTES" ] || NOTES=/dev/null
           if gh release view "v$V" >/dev/null 2>&1; then
