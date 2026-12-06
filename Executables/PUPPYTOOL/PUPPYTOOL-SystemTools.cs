@@ -116,8 +116,6 @@ static class SystemTools
             AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\Run","Registry Run");
             AddReg(RegistryHive.CurrentUser,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\RunOnce","RunOnce");
             AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\RunOnce","RunOnce");
-            AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\Run","Registry Run");
-            AddReg(RegistryHive.CurrentUser,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run","Registry Run");
             AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows NT\CurrentVersion\Winlogon","Winlogon");
             AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows NT\CurrentVersion\Windows","AppInit");
             AddFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup));
