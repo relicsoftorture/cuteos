@@ -29,7 +29,7 @@ if ($FromUpdate -and -not $Rollback -and (Test-Path (Join-Path $PT.Dir 'PUPPYTOO
     Get-ChildItem $prev -Filter '*.exe' -Recurse | Remove-Item -Force -ErrorAction SilentlyContinue
     L ('previous version kept in {0}' -f $prev)
 }
-foreach ($f in 'version.txt', 'Install-PUPPYTOOL.ps1', 'PUPPYTOOL.cs', 'PUPPYTOOL.ps1', 'PUPPYTOOL.vbs', 'PUPPYTOOL-Common.ps1', 'PUPPYTOOL-Repair.ps1', 'PUPPYTOOL-Backup.ps1', 'PUPPYTOOL-Clean.ps1', 'PUPPYTOOL-Hidden.vbs', 'PUPPYTOOL-PresentMon.ps1', 'Set-GPUFanCurve.ps1', 'PUPPYTOOL-Tools.ps1', 'Apply-CRU-Profile.ps1', 'AimTuner.cs', 'PUPPYTOOL-FootstepEQ.ps1', 'PUPPYTOOL-DriverModder.ps1', 'PUPPYOS-Update-3.32.ps1', 'PUPPYTOOL.manifest') {
+foreach ($f in 'version.txt', 'Install-PUPPYTOOL.ps1', 'PUPPYTOOL.cs', 'PUPPYTOOL.ps1', 'PUPPYTOOL.vbs', 'PUPPYTOOL-Common.ps1', 'PUPPYTOOL-Repair.ps1', 'PUPPYTOOL-Backup.ps1', 'PUPPYTOOL-Clean.ps1', 'PUPPYTOOL-Hidden.vbs', 'PUPPYTOOL-PresentMon.ps1', 'Set-GPUFanCurve.ps1', 'PUPPYTOOL-Tools.ps1', 'Apply-CRU-Profile.ps1', 'PUPPYTOOL-FootstepEQ.ps1', 'PUPPYTOOL-DriverModder.ps1', 'PUPPYOS-Update-3.32.ps1', 'PUPPYTOOL.manifest') {
     $src = Join-Path $PSScriptRoot $f
     if ((Test-Path $src) -and ((Resolve-Path $src).Path -ne (Join-Path $PT.Dir $f))) { Copy-Item -LiteralPath $src -Destination $PT.Dir -Force }
 }
@@ -67,15 +67,9 @@ if (Test-Path $csc) {
     if ((Test-Path $exe) -and $LASTEXITCODE -eq 0) { L 'native PUPPYTOOL.exe built' }
     else { L ('native build FAILED - using the PowerShell tray version: ' + (($out | Out-String).Trim() -replace '\s+', ' ')); Remove-Item $exe -Force -ErrorAction SilentlyContinue }
 } else { L 'csc.exe not found - using the PowerShell tray version' }
-# Aim Tuner (Raw Accel curve finder) - separate exe, started from PUPPYTOOL > Mouse tuner
-$tun = Join-Path $PT.Dir 'PUPPYOS-AimTuner.exe'
-if (Test-Path $csc) {
-    Get-Process 'PUPPYOS-AimTuner' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-    Remove-Item $tun -Force -ErrorAction SilentlyContinue
-    $out = & $csc /nologo /target:winexe /optimize+ /platform:x64 ('/out:' + $tun) `
-        /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll (Join-Path $PT.Dir 'AimTuner.cs') 2>&1
-    if ((Test-Path $tun) -and $LASTEXITCODE -eq 0) { L 'Aim Tuner built' } else { L ('Aim Tuner build FAILED: ' + (($out | Out-String).Trim() -replace '\s+', ' ')) }
-}
+# Retire the old Raw Accel-based Aim Tuner from existing PUPPYTOOL installs.
+Get-Process 'PUPPYOS-AimTuner' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $PT.Dir 'PUPPYOS-AimTuner.exe') -Force -ErrorAction SilentlyContinue
 if (-not (Test-Path $PT.Config)) { PT-WriteConfig (PT-DefaultConfig) }
 # CRU profiles (also kept here in case the Manual folder is deleted)
 $cruSrc = Join-Path $PSScriptRoot '..\Manual\CRU'
