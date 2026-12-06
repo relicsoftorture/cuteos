@@ -18,6 +18,9 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           if (!(Test-Path $csc)) { throw 'Framework64 csc.exe not found' }
           $out = Join-Path $env:RUNNER_TEMP 'PUPPYTOOL.exe'
-          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll '/win32manifest:Executables/PUPPYTOOL/PUPPYTOOL.manifest' Executables/PUPPYTOOL/PUPPYTOOL.cs Executables/PUPPYTOOL/PUPPYTOOL-SystemTools.cs
+          $manifest = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.manifest'
+          $source = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.cs'
+          $systemTools = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-SystemTools.cs'
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $source $systemTools
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw 'PUPPYTOOL compilation failed' }
           Write-Host 'PUPPYTOOL native build succeeded'
