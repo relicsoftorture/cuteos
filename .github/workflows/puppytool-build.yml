@@ -45,7 +45,8 @@ jobs:
         shell: pwsh
         run: |
           [xml]$playbook = Get-Content -Raw playbook.conf
-          if ($playbook.Playbook.Version -ne '3.40.9') { throw 'Unexpected playbook version.' }
+          $toolVersion = (Get-Content -Raw Executables/PUPPYTOOL/version.txt).Trim()
+          if ($playbook.Playbook.Version -ne $toolVersion) { throw 'Playbook version does not match packaged PUPPYTOOL version.' }
           $order = Get-Content -Raw Configuration/custom.yml
           if ($order -notmatch "(?m)^\s*- !task: \{path: 'puppyos\\00-nic\.yml'\}") { throw 'NIC driver task is not first.' }
           if ((Get-Content -Raw Configuration/puppyos/00-nic.yml) -notmatch 'Install-NicDriver\.ps1') { throw 'NIC-first stage does not invoke Install-NicDriver.ps1.' }
