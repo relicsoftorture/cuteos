@@ -46,6 +46,20 @@ $vgk = Get-Service vgk
 Row 'Vanguard (Valorant) installed' $true $(if ($vgk) { 'yes - may also block the IMOD drivers' } else { 'no' })
 
 # misc
+# MMCSS: ThreadBoost asks DWM to participate with DwmEnableMMCSS; games must register their own time-sensitive worker threads.
+$mmcssService = Get-Service -Name 'MMCSS' -ErrorAction SilentlyContinue
+$mmcssStart = Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\MMCSS' 'Start'
+Row 'MMCSS service' ([bool]$mmcssService -and $mmcssService.Status -eq 'Running' -and $mmcssStart -ne 4) $(if ($mmcssService) { "{0}; Start={1}" -f $mmcssService.Status, $mmcssStart } else { 'service not found' })
+$mmcssResponsiveness = Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' 'SystemResponsiveness'
+$mmcssValid = $null -ne $mmcssResponsiveness -and [int]$mmcssResponsiveness -ge 10 -and [int]$mmcssResponsiveness -lt 100
+Row 'MMCSS low-priority reserve' $mmcssValid $(if ($null -ne $mmcssResponsiveness) { ('{0}% reserved for low-priority work (100 disables MMCSS)' -f $mmcssResponsiveness) } else { 'Windows default / value not set' })
+$mmcssTasks = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks'
+$gamesCategory = (Get-ItemProperty -Path (Join-Path $mmcssTasks 'Games') -Name 'Scheduling Category' -ErrorAction SilentlyContinue).'Scheduling Category'
+$wmCategory = (Get-ItemProperty -Path (Join-Path $mmcssTasks 'Window Manager') -Name 'Scheduling Category' -ErrorAction SilentlyContinue).'Scheduling Category'
+Row 'MMCSS task profiles' ($null -ne $gamesCategory -and $null -ne $wmCategory) ("Games={0}; Window Manager={1}" -f $gamesCategory, $wmCategory)
+$dwmm = @(Select-String -Path (Join-Path $PD 'puppytool.log') -Pattern 'DWM MMCSS scheduling|DwmEnableMMCSS' -ErrorAction SilentlyContinue | Select-Object -Last 1)
+Row 'DWM MMCSS (last ThreadBoost event)' $true $(if ($dwmm.Count) { ($dwmm[0].Line -replace '^\S+\s+\S+\s+', '') } else { 'not logged yet - activate ThreadBoost during a game' })
+
 Row 'Auto sign-in' ((Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' 'AutoAdminLogon') -eq '1') 'set up at the first sign-in after the install'
 Row 'UAC off (EnableLUA=0)' ((Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'EnableLUA') -eq 0) ''
 Row 'NUL device present' ((Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\Null' 'Start') -ne 4) 'must be OK, apps break otherwise'
