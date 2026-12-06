@@ -36,7 +36,7 @@ if (Test-Path (Join-Path $abDir 'Profiles')) {
     Copy-Item (Join-Path $abDir 'Profiles') (Join-Path $dst 'Afterburner\Profiles') -Recurse -Force
 }
 New-Item -ItemType Directory -Path (Join-Path $dst 'PUPPYOS') -Force | Out-Null
-foreach ($f in 'PUPPYOS-Base.nip', 'puppytool.json', 'check.txt', 'mtu.log', 'rawaccel-apply.log') {
+foreach ($f in 'PUPPYOS-Base.nip', 'puppytool.json', 'check.txt', 'mtu.log') {
     $s = Join-Path $PT.Root $f; if (Test-Path $s) { Copy-Item $s (Join-Path $dst 'PUPPYOS') -Force }
 }
 # hidden BIOS settings (NVRAM) via AMI SCEWIN - read-only export
