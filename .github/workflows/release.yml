@@ -2,7 +2,23 @@ name: Build playbook release
 on:
   push:
     branches: [main]
-    paths: ['playbook.conf', '.github/workflows/release.yml']
+    paths:
+      - 'playbook.conf'
+      - 'Configuration/**'
+      - 'Executables/**'
+      - 'Documentation/**'
+      - 'Images/**'
+      - 'tools/**'
+      - '.github/workflows/release.yml'
+  pull_request:
+    paths:
+      - 'playbook.conf'
+      - 'Configuration/**'
+      - 'Executables/**'
+      - 'Documentation/**'
+      - 'Images/**'
+      - 'tools/**'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,13 +31,17 @@ jobs:
         run: |
           V=$(grep -o '<Version>[^<]*' playbook.conf | cut -d'>' -f2)
           echo "V=$V" >> "$GITHUB_ENV"
-          # the playbook must ship the PUPPYTOOL of the same (= newest) version
           PT=$(tr -d '\r\n ' < Executables/PUPPYTOOL/version.txt)
           [ "$PT" = "$V" ] || { echo "PUPPYTOOL copy is $PT, playbook is $V - run tools/build-apbx.sh <puppytool> first"; exit 1; }
           sh tools/build-apbx.sh
+      - name: Verify the .apbx contains the NIC-first stage and driver payload
+        run: |
+          unzip -l "dist/PUPPYOS-$V.apbx" | grep -F 'Configuration/puppyos/00-nic.yml'
+          unzip -l "dist/PUPPYOS-$V.apbx" | grep -F 'Executables/Drivers/Realtek-2.5GbE/rt25cx21x64.inf'
       - name: Publish the release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           NOTES="Documentation/CHANGELOG-$V.md"; [ -f "$NOTES" ] || NOTES=/dev/null
           if gh release view "v$V" >/dev/null 2>&1; then

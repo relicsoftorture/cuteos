@@ -1,6 +1,8 @@
 ---
-# PUPPYOS task order. vain\ = Vain playbook stages (kept as Vain ships them); puppyos\ = PUPPYOS.
+# PUPPYOS task order. NIC bootstrap is intentionally first: install the wired NIC driver
+# before Vain changes service startup modes, network services, or driver-search policy.
 actions:
+  - !task: {path: 'puppyos\00-nic.yml'}
   - !task: {path: 'puppyos\00-start.yml'}
   - !task: {path: 'vain\01-setup.yml'}
   - !task: {path: 'vain\02-security.yml'}
