@@ -98,6 +98,7 @@ actions:
   # ==========================================================================
   # nvrx-derived additions (reimplemented as plain values). Conflicts with existing playbook values were NOT applied: playbook wins.
   - !status: {status: 'PUPPYOS: nvrx-derived performance extras'}
+  # Keep the MMCSS service available; ThreadBoost opts DWM in at runtime with DwmEnableMMCSS.
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\MMCSS', value: 'Start', type: REG_DWORD, data: '2'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDelay', type: REG_DWORD, data: '8'}
