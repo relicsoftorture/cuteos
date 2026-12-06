@@ -9,10 +9,8 @@ actions:
   - !status: {status: 'PUPPYOS: apps and tools'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # PUPPYOS Media Bar (own window, no Windhawk). Log: media-bar.log
-  # Raw Accel 1.7.1 (official zip bundled, SHA-256 pinned) + your Synchronous curve, applied at every
-  # logon by writer.exe. Driver active after the reboot at the end. Log: rawaccel.log
-  - !status: {status: 'PUPPYOS: installing Raw Accel'}
-  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\RawAccel\Install-RawAccel.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Remove remnants from older PUPPYOS builds that included Raw Accel.
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Remove-RawAccel.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # Everything search + Discord (downloaded, signature / checksum checked). Log: qol-apps.log
   - !status: {status: 'PUPPYOS: installing Everything and Discord'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-QoLApps.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
