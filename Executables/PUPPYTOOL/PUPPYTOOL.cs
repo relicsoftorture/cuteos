@@ -857,7 +857,6 @@ class Hud : Form
         Tl(c, "biosedit", "BiosEditor", "BIOS settings (lxeoz)", 16, 276);
         Tl(c, "scewin", "SCEWIN export", "hidden BIOS dump", 194, 276);
         Sec(c, "INPUT & AUDIO", 332);
-        Act(c, "Mouse tuner", "finds your best curve", "curves", 194, 352);
         Act(c, "Footstep EQ setup", "install / re-attach", "eqsetup", 16, 404);
         Act(c, "Timer test", "find the best resolution", "timertest", 194, 404);
         Note(c, "Tools check their official page for a newer version first, then open." + Environment.NewLine + "New lxeoz versions open their VirusTotal report first.", 462);
@@ -6096,7 +6095,6 @@ class TrayApp : ApplicationContext
         if (l.StartsWith("fortnite")) return "Fortnite";
         if (l.StartsWith("valorant")) return "VALORANT";
         if (l == "javaw" || l == "java" || l.Contains("minecraft")) return "Minecraft";
-        if (l == "puppyos-aimtuner") return "Aim Tuner";
         return (p ?? "").Replace("-Win64-Shipping", "").Replace("-Win64", "").Replace("_", " ");
     }
     static string versionText = null;
@@ -6416,13 +6414,6 @@ class TrayApp : ApplicationContext
         TrayHost.Game(true);   // sensor reads pause for the whole game
         if (auto) LastAutoGame = g;
         Log.W("game started: " + g + (auto ? " (auto-detected, pid " + pid + ")" : ""));
-        if (string.Equals(g, "PUPPYOS-AimTuner", StringComparison.OrdinalIgnoreCase))
-        {
-            // Aim Tuner: game conditions (PUPPYOS plan, background apps moved, timer, monitor) - nothing closed or recorded
-            if (cfg.ThreadBoost) Booster.Start(g, pid);
-            if (cfg.TimerOn && cfg.TimerRes > 0) TimerRes.Apply(cfg.TimerRes);
-            return;
-        }
         if (cfg.CloseApps)
         {
             List<string> list = new List<string>(cfg.CloseList); string game = g;
@@ -6744,14 +6735,6 @@ class TrayApp : ApplicationContext
             case "backup": hud.Hide(); Ps(Path.Combine(Dir, "PUPPYTOOL-Backup.ps1"), "-Backup", true); break;
             case "restore": hud.Hide(); Ps(Path.Combine(Dir, "PUPPYTOOL-Backup.ps1"), "-Restore", true); break;
             case "check": hud.Hide(); Ps(Path.Combine(Config.Root, "Check-PUPPYOS.ps1"), "", false); break;
-            case "curves":
-                hud.Hide();
-                {
-                    string tuner = Path.Combine(Dir, "PUPPYOS-AimTuner.exe");
-                    if (File.Exists(tuner)) { try { Process.Start(tuner); } catch (Exception ex) { Balloon("Aim Tuner could not start: " + ex.Message); } }
-                    else Balloon("PUPPYOS Aim Tuner is not installed.");
-                }
-                break;
             case "dns":
                 try { ProcessStartInfo si = new ProcessStartInfo("ipconfig.exe", "/flushdns"); si.CreateNoWindow = true; si.UseShellExecute = false; Process.Start(si).WaitForExit(5000); Balloon("DNS cache flushed."); } catch { }
                 break;
