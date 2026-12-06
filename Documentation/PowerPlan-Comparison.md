@@ -4,15 +4,18 @@ Columns: **Before** = the plan inside PUPPYOS_1; **OverTweak** = your OverTweak_
 
 **Core classes on your CPU:** settings without a suffix apply to class 0 = **E-cores**; settings ending in `1` apply to class 1 = **P-cores** (Bitsum ParkControl, Intel game-dev guide: higher efficiency class = faster core). My first plan had these swapped; see the corrections below.
 
-**Counts:** 136 settings. Same as before: 60. Changed from before: 6. Added: 70.
+**Selected 14700KF profile:** P-core minimum processor state stays at 100%; E-core minimum is 5%. All P- and E-cores remain unparked. This keeps the performance cores immediately available while allowing the 12 E-cores to scale down when idle, reducing unnecessary heat and preserving boost headroom.
+
+**Counts:** 136 settings. Same as before: 59. Changed from before: 7. Added: 70.
 
 ## Corrections to my earlier work
 
 1. **P/E mix-up (my error).** In the plan I first built, I treated the unsuffixed settings as P-cores. They are E-cores. The effect: P-core minimum processor state was 5% (not 100%) and P-core EPP was 50 (not 0). OverTweak's values fixed the minimum state; I fixed P-core EPP to 0 now. The "E-core minimum 5 -> 100" line in my last message was really the P-core minimum.
 2. **Scheduling policy** (SCHEDPOLICY / SHORTSCHEDPOLICY): OverTweak had 5 (Automatic). I set 2 (Prefer performant), see row notes.
 3. **Thread arch-class upper limits** (two settings): OverTweak had 0; I set the Windows default 255, see row notes.
+4. **Hybrid floor refinement:** the current profile now uses 5% for E-core minimum state and 100% for P-core minimum state. This is deliberate; it avoids pinning all 12 E-cores at their maximum performance floor.
 
-Everything else in "Final" equals the merged plan from last turn (OverTweak values on top of PUPPYOS).
+Everything else in "Final" keeps the merged plan from last turn (OverTweak values on top of PUPPYOS), including the corrected P-core scheduler preference and the Windows-default thread architecture limits.
 
 ## Settings that matter for your CPU (Effect = Active)
 
@@ -36,7 +39,7 @@ Everything else in "Final" equals the merged plan from last turn (OverTweak valu
 | Maximum processor frequency (MHz) (`PROCFREQMAX1`) | P-cores (class 1) | 0 | - | **0** | 0 = no cap. |
 | Heterogeneous policy in effect (`HETEROPOLICY`) | all / n.a. | 0 | 0 | **0** | 0 = the Windows 11 default; community guidance says 2 and 3 enable/disable P or E cores and should not be used. |
 | Short-running thread arch class upper limit (`SHORTTHREADARCHCLASSUPPERTHRESHOLD`) | all / n.a. | - | 0 | **255** | Microsoft: short threads cannot run on cores whose class is higher than this. Default 255. OverTweak had 0, which on a plain reading excludes class-1 P-cores. Set back to 255. |
-| Minimum processor state (%) (`PROCTHROTTLEMIN`) | E-cores (class 0) | 100 | 100 | **100** | 100 = E-cores pinned at max clock. Costs heat/power; they are not the cores running your game. |
+| Minimum processor state (%) (`PROCTHROTTLEMIN`) | E-cores (class 0) | 100 | 100 | **5** | 5% floor lets E-cores scale down when idle; they remain unparked. P-core minimum stays at 100%. |
 | Minimum processor state (%) (`PROCTHROTTLEMIN1`) | P-cores (class 1) | 5 | 100 | **100** | 100 = P-cores pinned at max turbo. NOTE: my earlier plan had 5 here (I mislabelled it as E-cores); OverTweak fixed it. |
 | Hetero thread scheduling policy (`SCHEDPOLICY`) | all / n.a. | 2 | 5 | **2** | 2 = Prefer performant processors (what Windows High Performance uses). 5 = Automatic lets the OS choose per QoS and has been measured sending busy threads to E-cores. Set to 2. |
 | System cooling policy (`SYSCOOLPOL`) | all / n.a. | 1 | - | **1** | 1 = Active (fan first, then throttle). |
@@ -72,25 +75,25 @@ Everything else in "Final" equals the merged plan from last turn (OverTweak valu
 
 | # | Setting | Core | Before | OverTweak | Last turn | Final | Change | Effect | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Performance increase threshold (`PERFINCTHRESHOLD`) | E-cores (class 0) | - | 1 | 1 | **1** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 2 | Performance increase threshold (`PERFINCTHRESHOLD1`) | P-cores (class 1) | - | 1 | 1 | **1** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 1 | Performance increase threshold (`PERFINCTHRESHOLD`) | E-cores (class 0) | - | 1 | 1 | **1** | Added (OverTweak) | Active (E-core only) | E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 2 | Performance increase threshold (`PERFINCTHRESHOLD1`) | P-cores (class 1) | - | 1 | 1 | **1** | Added (OverTweak) | Moot | P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 3 | Core parking min cores (%) (`CPMINCORES`) | E-cores (class 0) | 100 | - | 100 | **100** | Same as before | Active | 100 = no E-core is ever parked. |
 | 4 | Core parking min cores (%) (`CPMINCORES1`) | P-cores (class 1) | 100 | 100 | 100 | **100** | Same as before | Active | 100 = no P-core is ever parked. This is the setting that actually keeps all 8 P-cores awake. |
-| 5 | Performance decrease threshold (`PERFDECTHRESHOLD`) | E-cores (class 0) | - | 0 | 0 | **0** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 6 | Performance decrease threshold (`PERFDECTHRESHOLD1`) | P-cores (class 1) | - | 0 | 0 | **0** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 5 | Performance decrease threshold (`PERFDECTHRESHOLD`) | E-cores (class 0) | - | 0 | 0 | **0** | Added (OverTweak) | Active (E-core only) | E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 6 | Performance decrease threshold (`PERFDECTHRESHOLD1`) | P-cores (class 1) | - | 0 | 0 | **0** | Added (OverTweak) | Moot | P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 7 | Initial performance of class 1 (P-cores) when unparked (%) (`HETEROCLASS1INITIALPERF`) | P-cores (class 1) | 100 | 100 | 100 | **100** | Same as before | Active | 100 = P-cores start at full performance. Same as the Windows default. |
 | 8 | Core parking concurrency threshold (`CPCONCURRENCY`) | all / n.a. | - | 100 | 100 | **100** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). Microsoft also says the hetero parking settings replace this one on hybrid CPUs. |
 | 9 | Core parking increase time (`CPINCREASETIME`) | all / n.a. | - | 1 | 1 | **1** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 10 | Energy performance preference (`PERFEPP`) | E-cores (class 0) | 0 | - | 0 | **0** | Same as before | Active/Moot | 0 = favour performance. Only used in autonomous (HWP) mode; autonomous is off in this plan, so it is a safety net. |
 | 11 | Energy performance preference (`PERFEPP1`) | P-cores (class 1) | 50 | - | 50 | **0** | Changed | Active/Moot | 0 = favour performance. FIXED: my earlier plan had this at 50 because I had the P/E suffixes backwards. Only used in autonomous mode. **[differs from last turn's file]** |
 | 12 | Allow throttle states (`THROTTLING`) | all / n.a. | 0 | 0 | 0 | **0** | Same as before | Active | 0 = Off (no software clock modulation). |
-| 13 | Performance decrease policy (`PERFDECPOL`) | E-cores (class 0) | - | 2 | 2 | **2** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 14 | Performance decrease policy (`PERFDECPOL1`) | P-cores (class 1) | - | 2 | 2 | **2** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 13 | Performance decrease policy (`PERFDECPOL`) | E-cores (class 0) | - | 2 | 2 | **2** | Added (OverTweak) | Active (E-core only) | E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 14 | Performance decrease policy (`PERFDECPOL1`) | P-cores (class 1) | - | 2 | 2 | **2** | Added (OverTweak) | Moot | P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 15 | Core parking parked performance state (`CPPERF`) | E-cores (class 0) | - | 2 | 2 | **2** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 16 | Core parking parked performance state (`CPPERF1`) | P-cores (class 1) | - | 2 | 2 | **2** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 17 | Performance boost policy (%) (`PERFBOOSTPOL`) | all / n.a. | 100 | - | 100 | **100** | Same as before | Active | 100 = boost as readily as possible. Windows Balanced uses 60. |
-| 18 | Performance increase policy (`PERFINCPOL`) | E-cores (class 0) | 2 | - | 2 | **2** | Same as before | Moot | 2 = Rocket (jump straight up). No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 19 | Performance increase policy (`PERFINCPOL1`) | P-cores (class 1) | 2 | 2 | 2 | **2** | Same as before | Moot | 2 = Rocket. No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 18 | Performance increase policy (`PERFINCPOL`) | E-cores (class 0) | 2 | - | 2 | **2** | Same as before | Active (E-core only) | 2 = Rocket (jump straight up). E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 19 | Performance increase policy (`PERFINCPOL1`) | P-cores (class 1) | 2 | 2 | 2 | **2** | Same as before | Moot | 2 = Rocket. P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 20 | Processor idle demote threshold (%) (`IDLEDEMOTE`) | all / n.a. | - | 1 | 1 | **1** | Added (OverTweak) | Unclear | 1. Microsoft: upper busy threshold before demoting to a LIGHTER idle state. Low value = cores readily go to shallow idle. Community posts describe the direction both ways, so treat as unverified; measure DPC/ISR latency if it matters. |
 | 21 | Core parking distribution threshold (`CPDISTRIBUTION`) | all / n.a. | - | 0 | 0 | **0** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 22 | Performance time check interval (ms) (`PERFCHECK`) | all / n.a. | - | 5000 | 5000 | **5000** | Added (OverTweak) | Active | 5000 (Windows default 30). Fewer OS timer wake-ups for the performance engine. Safe because clocks are pinned. |
@@ -107,19 +110,19 @@ Everything else in "Final" equals the merged plan from last turn (OverTweak valu
 | 33 | Maximum processor frequency (MHz) (`PROCFREQMAX`) | E-cores (class 0) | 0 | - | 0 | **0** | Same as before | Active | 0 = no cap. |
 | 34 | Maximum processor frequency (MHz) (`PROCFREQMAX1`) | P-cores (class 1) | 0 | - | 0 | **0** | Same as before | Active | 0 = no cap. |
 | 35 | Processor idle promote threshold (%) (`IDLEPROMOTE`) | all / n.a. | - | 0 | 0 | **0** | Added (OverTweak) | Unclear | 0. Microsoft: lower busy threshold before promoting to a DEEPER idle state; 0 means cores effectively never promote. Same caveat as idle demote. |
-| 36 | Performance history count (`PERFHISTORY`) | E-cores (class 0) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 37 | Performance history count (`PERFHISTORY1`) | P-cores (class 1) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 36 | Performance history count (`PERFHISTORY`) | E-cores (class 0) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Active (E-core only) | E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 37 | Performance history count (`PERFHISTORY1`) | P-cores (class 1) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 38 | Hetero decrease time (class 1 parking) (`HETERODECREASETIME`) | P-cores (class 1) | - | 1 | 1 | **1** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 39 | Heterogeneous policy in effect (`HETEROPOLICY`) | all / n.a. | 0 | 0 | 0 | **0** | Same as before | Active | 0 = the Windows 11 default; community guidance says 2 and 3 enable/disable P or E cores and should not be used. |
 | 40 | Short-running thread arch class upper limit (`SHORTTHREADARCHCLASSUPPERTHRESHOLD`) | all / n.a. | - | 0 | 0 | **255** | Added (OverTweak) | Active (risk) | Microsoft: short threads cannot run on cores whose class is higher than this. Default 255. OverTweak had 0, which on a plain reading excludes class-1 P-cores. Set back to 255. **[differs from OverTweak: I changed it; differs from last turn's file]** |
-| 41 | Minimum processor state (%) (`PROCTHROTTLEMIN`) | E-cores (class 0) | 100 | 100 | 100 | **100** | Same as before | Active | 100 = E-cores pinned at max clock. Costs heat/power; they are not the cores running your game. |
+| 41 | Minimum processor state (%) (`PROCTHROTTLEMIN`) | E-cores (class 0) | 100 | 100 | 100 | **5** | Changed | Active | 5% floor lets E-cores scale down when idle; all E-cores remain unparked. |
 | 42 | Minimum processor state (%) (`PROCTHROTTLEMIN1`) | P-cores (class 1) | 5 | 100 | 100 | **100** | Changed | Active | 100 = P-cores pinned at max turbo. NOTE: my earlier plan had 5 here (I mislabelled it as E-cores); OverTweak fixed it. |
 | 43 | Processor performance autonomous mode (`PERFAUTONOMOUS`) | all / n.a. | 1 | 0 | 0 | **0** | Changed | Neutral | 0 = Windows requests performance levels; 1 = CPU decides (HWP). With min = max = 100% both give the same pinned clocks, so I found no evidence either is better. Kept at OverTweak's 0. |
 | 44 | Hetero thread scheduling policy (`SCHEDPOLICY`) | all / n.a. | 2 | 5 | 5 | **2** | Same as before | Active | 2 = Prefer performant processors (what Windows High Performance uses). 5 = Automatic lets the OS choose per QoS and has been measured sending busy threads to E-cores. Set to 2. **[differs from OverTweak: I changed it; differs from last turn's file]** |
 | 45 | Core parking over-utilisation threshold (%) (`CPOVERUTIL`) | all / n.a. | - | 5 | 5 | **5** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 46 | System cooling policy (`SYSCOOLPOL`) | all / n.a. | 1 | - | 1 | **1** | Same as before | Active | 1 = Active (fan first, then throttle). |
-| 47 | Performance increase time (`PERFINCTIME`) | E-cores (class 0) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 48 | Performance increase time (`PERFINCTIME1`) | P-cores (class 1) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 47 | Performance increase time (`PERFINCTIME`) | E-cores (class 0) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Active (E-core only) | E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 48 | Performance increase time (`PERFINCTIME1`) | P-cores (class 1) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 49 | Module unpark policy (`MODULEUNPARKPOLICY`) | all / n.a. | - | 1 | 1 | **1** | Added (OverTweak) | Moot | Applies to E-core clusters; irrelevant when nothing is parked. |
 | 50 | Complex unpark policy (`COMPLEXUNPARKPOLICY`) | all / n.a. | 1 | 1 | 1 | **1** | Same as before | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 51 | Hetero short-running thread scheduling policy (`SHORTSCHEDPOLICY`) | all / n.a. | 2 | 5 | 5 | **2** | Same as before | Active | 2 = Prefer performant processors. Same reasoning as the long-thread policy. **[differs from OverTweak: I changed it; differs from last turn's file]** |
@@ -130,8 +133,8 @@ Everything else in "Final" equals the merged plan from last turn (OverTweak valu
 | 56 | Processor idle time check (us) (`IDLECHECK`) | all / n.a. | - | 200000 | 200000 | **200000** | Added (OverTweak) | Active | 200000 (Windows default 50000): the idle-state logic runs less often. |
 | 57 | Core parking increase policy (`CPINCREASEPOL`) | all / n.a. | - | 2 | 2 | **2** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 58 | Autonomous activity window (us) (`PERFAUTONOMOUSWINDOW`) | all / n.a. | - | 0 | 0 | **0** | Added (OverTweak) | Moot | 0 = shortest window. Only used in autonomous mode, which is off. |
-| 59 | Performance decrease time (`PERFDECTIME`) | E-cores (class 0) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
-| 60 | Performance decrease time (`PERFDECTIME1`) | P-cores (class 1) | - | 1 | 1 | **1** | Added (OverTweak) | Moot | No effect while min = max = 100% on both core classes: Windows has no frequency decisions left to make. |
+| 59 | Performance decrease time (`PERFDECTIME`) | E-cores (class 0) | - | 1 (AC) | 1 (AC) | **1 (AC)** | Added (OverTweak) | Active (E-core only) | E-cores retain a 5% minimum and can scale dynamically; P-cores remain pinned at 100%. |
+| 60 | Performance decrease time (`PERFDECTIME1`) | P-cores (class 1) | - | 1 | 1 | **1** | Added (OverTweak) | Moot | P-cores are pinned at 100%, so this policy has no effect on P-core frequency decisions. |
 | 61 | Core parking decrease time (`CPDECREASETIME`) | all / n.a. | - | 1 | 1 | **1** | Added (OverTweak) | Moot | No effect: core parking is off (min cores 100% on both classes). |
 | 62 | Core parking max cores (%) (`CPMAXCORES`) | E-cores (class 0) | 100 | - | 100 | **100** | Same as before | Active | 100. |
 | 63 | Core parking max cores (%) (`CPMAXCORES1`) | P-cores (class 1) | 100 | - | 100 | **100** | Same as before | Active | 100. |

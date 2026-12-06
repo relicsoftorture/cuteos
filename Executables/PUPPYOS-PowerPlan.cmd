@@ -6,7 +6,7 @@ set G=77777777-7777-7777-7777-777777777777
 powercfg /delete %G% >nul 2>&1
 powercfg /duplicatescheme 381b4222-f694-41f0-9685-ff5bb260df2e %G% >nul
 if errorlevel 1 (echo Could not create the plan & exit /b 1)
-powercfg /changename %G% "PUPPYOS" "For all the good boys." >nul
+powercfg /changename %G% "PUPPYOS" "14700KF Low Latency v2" >nul
 rem Deep Sleep off (Idle Resiliency)
 powercfg /setacvalueindex %G% 2e601130-5351-4d9d-8e04-252966bad054 d502f7ee-1dc7-4efd-a55d-f04b6f5c0545 0 >nul 2>&1
 powercfg /setdcvalueindex %G% 2e601130-5351-4d9d-8e04-252966bad054 d502f7ee-1dc7-4efd-a55d-f04b6f5c0545 0 >nul 2>&1
@@ -164,8 +164,8 @@ powercfg /setacvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 7f2f5cfa-f10c
 powercfg /setdcvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 7f2f5cfa-f10c-4823-b5e1-e93ae85f46b5 0 >nul 2>&1
 powercfg /setacvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 828423eb-8662-4344-90f7-52bf15870f5a 255 >nul 2>&1
 powercfg /setdcvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 828423eb-8662-4344-90f7-52bf15870f5a 255 >nul 2>&1
-powercfg /setacvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 100 >nul 2>&1
-powercfg /setdcvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 100 >nul 2>&1
+powercfg /setacvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 5 >nul 2>&1
+powercfg /setdcvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 5 >nul 2>&1
 powercfg /setacvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964d 100 >nul 2>&1
 powercfg /setdcvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964d 100 >nul 2>&1
 powercfg /setacvalueindex %G% 54533251-82be-4824-96c1-47b60b740d00 8baa4a8a-14c6-4451-8e8b-14bdbd197537 0 >nul 2>&1
