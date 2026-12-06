@@ -4,7 +4,7 @@
       Power plan  - Auto (Low Latency while a game runs, Desktop otherwise) / always Low Latency /
                     always Desktop. Games: C:\ProgramData\PUPPYOS\puppytool.json ("games", process
                     names without .exe). Switch back to Desktop 30 s after the last game closes.
-      Repair PUPPYOS, Backup / Restore settings, Tools (Check, Flush DNS, clean
+      Repair PUPPYOS, Backup / Restore settings, Tools (Check, Raw Accel curves, Flush DNS, clean
       temp files, restart media bar, Manual folder).
     Icon colour: pink = Low Latency active, blue = Desktop active.
     Started at logon by the scheduled task "PUPPYTOOL". Log: C:\ProgramData\PUPPYOS\puppytool.log
@@ -80,7 +80,7 @@ Add-Item $menu 'Repair PUPPYOS' {
 } | Out-Null
 $bk = Add-Item $menu 'Backup' $null
 Add-Sub $bk 'Back up settings now' { Run-PS (Join-Path $PSScriptRoot 'PUPPYTOOL-Backup.ps1') '-Backup' -Visible } | Out-Null
-Add-Sub $bk 'Restore Afterburner profiles from last backup' { Run-PS (Join-Path $PSScriptRoot 'PUPPYTOOL-Backup.ps1') '-Restore' -Visible } | Out-Null
+Add-Sub $bk 'Restore Raw Accel + Afterburner from last backup' { Run-PS (Join-Path $PSScriptRoot 'PUPPYTOOL-Backup.ps1') '-Restore' -Visible } | Out-Null
 Add-Sub $bk 'Open backup folder' { $d = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PUPPYOS Backup'; New-Item -ItemType Directory $d -Force | Out-Null; Start-Process explorer.exe ('"' + $d + '"') } | Out-Null
 Add-Item $menu 'Clean now (temp + caches)' {
     $tray.ShowBalloonTip(2500, 'PUPPYTOOL', 'Cleaning in the background...', 'Info')
@@ -88,6 +88,10 @@ Add-Item $menu 'Clean now (temp + caches)' {
 } | Out-Null
 $tl = Add-Item $menu 'Tools' $null
 Add-Sub $tl 'Check PUPPYOS' { Run-PS (Join-Path $PT.Root 'Check-PUPPYOS.ps1') } | Out-Null
+Add-Sub $tl 'Raw Accel curves (switch)' {
+    $u = Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual\RawAccel\Alternatives\Use-Curve.ps1'
+    if (Test-Path $u) { Run-PS $u -Visible } else { $tray.ShowBalloonTip(3000, 'PUPPYTOOL', 'Use-Curve.ps1 not found in PUPPYOS Manual\RawAccel\Alternatives', 'Warning') }
+} | Out-Null
 Add-Sub $tl 'Flush DNS' { & ipconfig.exe /flushdns | Out-Null; $tray.ShowBalloonTip(2000, 'PUPPYTOOL', 'DNS cache flushed.', 'Info') } | Out-Null
 Add-Sub $tl 'Clean temp files' {
     $n = 0
