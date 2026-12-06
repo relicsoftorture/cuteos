@@ -47,19 +47,19 @@ jobs:
           [xml]$playbook = Get-Content -Raw playbook.conf
           if ($playbook.Playbook.Version -ne '3.36.4') { throw 'Unexpected playbook version.' }
           $order = Get-Content -Raw Configuration/custom.yml
-          if ($order -notmatch "(?m)^\\s*- !task: \\{path: 'puppyos\\\\00-nic\\.yml'\\}") { throw 'NIC driver task is not first.' }
-          if ((Get-Content -Raw Configuration/puppyos/00-nic.yml) -notmatch 'Install-NicDriver\\.ps1') { throw 'NIC-first stage does not invoke Install-NicDriver.ps1.' }
-          if ((Get-Content -Raw Configuration/puppyos/10-apps-and-tools.yml) -match 'Install-NicDriver\\.ps1') { throw 'NIC driver is still installed in the late apps stage.' }
+  if ($order -notmatch "(?m)^\s*- !task: \{path: 'puppyos\\00-nic\.yml'\}") { throw 'NIC driver task is not first.' }
+  if ((Get-Content -Raw Configuration/puppyos/00-nic.yml) -notmatch 'Install-NicDriver\.ps1') { throw 'NIC-first stage does not invoke Install-NicDriver.ps1.' }
+  if ((Get-Content -Raw Configuration/puppyos/10-apps-and-tools.yml) -match 'Install-NicDriver\.ps1') { throw 'NIC driver is still installed in the late apps stage.' }
           Write-Host 'Playbook XML and NIC-first ordering checks passed.'
       - name: Compile PUPPYTOOL using the Windows .NET Framework compiler
         shell: pwsh
         run: |
-          $csc = Join-Path $env:WINDIR 'Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           if (!(Test-Path $csc)) { throw 'Framework64 csc.exe not found' }
           $out = Join-Path $env:RUNNER_TEMP 'PUPPYTOOL.exe'
-          $manifest = Join-Path $PWD 'Executables\\PUPPYTOOL\\PUPPYTOOL.manifest'
-          $source = Join-Path $PWD 'Executables\\PUPPYTOOL\\PUPPYTOOL.cs'
-          $systemTools = Join-Path $PWD 'Executables\\PUPPYTOOL\\PUPPYTOOL-SystemTools.cs'
+          $manifest = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.manifest'
+          $source = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.cs'
+          $systemTools = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-SystemTools.cs'
           & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $source $systemTools
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw 'PUPPYTOOL compilation failed' }
           Write-Host 'PUPPYTOOL native build succeeded'
