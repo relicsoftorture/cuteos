@@ -6,7 +6,6 @@ using System.Drawing;
 using System.IO;
 using System.Management;
 using System.Linq;
-using System.Numerics;
 using System.Security.Principal;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -70,7 +69,7 @@ static class SystemTools
 
     sealed class AutorunItem
     {
-        public string Category, Name, Command, Location, Kind, KeyPath, FilePath;
+        public string Category, Name, Command, Location, Kind, KeyPath, FilePath; public bool Disabled;
         public RegistryHive Hive; public RegistryView View;
         public override string ToString(){return Name;}
     }
@@ -99,7 +98,7 @@ static class SystemTools
                 foreach(string n in k.GetValueNames()) {
                     object v=k.GetValue(n,null,RegistryValueOptions.DoNotExpandEnvironmentNames); if(v==null)continue;
                     string cmd=Convert.ToString(v); bool disabled=n.EndsWith(" [PUPPYTOOL disabled]",StringComparison.OrdinalIgnoreCase);
-                    AutorunItem it=new AutorunItem(); it.Category=cat; it.Name=disabled?n.Substring(0,n.Length-22):n; it.Command=cmd; it.Location=hive.ToString()+"\\"+path; it.Kind="reg"; it.KeyPath=path; it.Hive=hive; it.View=view; items.Add(it);
+                    AutorunItem it=new AutorunItem(); it.Category=cat; it.Name=disabled?n.Substring(0,n.Length-" [PUPPYTOOL disabled]".Length):n; it.Disabled=disabled; it.Command=cmd; it.Location=hive.ToString()+"\\"+path; it.Kind="reg"; it.KeyPath=path; it.Hive=hive; it.View=view; items.Add(it);
                 }
             }} catch{}
         }
@@ -126,7 +125,7 @@ static class SystemTools
             grid.Rows.Clear();
             foreach(AutorunItem it in items) {
                 if(category.SelectedItem!=null && category.SelectedItem.ToString()!="All" && category.SelectedItem.ToString()!=it.Category)continue;
-                int n=grid.Rows.Add(it.Category,it.Name,it.Command,it.Location,it.Name.EndsWith(" [PUPPYTOOL disabled]")?"Disabled":"Enabled");
+                int n=grid.Rows.Add(it.Category,it.Name,it.Command,it.Location,it.Disabled?"Disabled":"Enabled");
                 grid.Rows[n].Tag=it;
             }
             status.Text=items.Count+" entries found. Select an entry to disable it or restore a disabled entry.";
@@ -171,7 +170,7 @@ static class SystemTools
             Label(this,"Choose logical processors Windows should classify through SmallProcessorMask. Topology varies by CPU; verify core mapping before applying.",20,338,850,36,Theme.Muted);
             small=new CheckedListBox(); small.Location=new Point(20,382); small.Size=new Size(850,150); small.BackColor=Theme.Card; small.ForeColor=Theme.Text; small.CheckOnClick=true; small.BorderStyle=BorderStyle.FixedSingle;
             uint mask=ReadSmall();
-            for(int i=0;i<n;i++)small.Items.Add("CPU "+i,((mask>>i)&1)!=0); Controls.Add(small);
+            for(int i=0;i<n&&i<32;i++)small.Items.Add("CPU "+i,((mask>>i)&1)!=0); Controls.Add(small);
             info=Label(this,"Current settings are read from the registry. Applying changes requires administrator rights and a restart.",20,548,850,38,Theme.Muted);
             Ui.Button(this,"Refresh",20,620,110,36,false,delegate{RefreshValues();});
             Ui.Button(this,"Apply (reboot)",140,620,160,36,true,delegate{Apply();});
@@ -279,7 +278,7 @@ static class SystemTools
                 Scan();
             }catch(Exception ex){MessageBox.Show(this,ex.Message,"Apply failed",MessageBoxButtons.OK,MessageBoxIcon.Error);}
         }
-        static string Safe(string s){return Math.Abs(s.GetHashCode()).ToString("X8");}
+        static string Safe(string s){using(System.Security.Cryptography.SHA256 h=System.Security.Cryptography.SHA256.Create()){byte[] b=h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(s));return BitConverter.ToString(b).Replace("-","").Substring(0,16);}}
         void Restore()
         {
             DeviceRow d=Selected();if(d==null||!Admin()){RequireAdmin(this);return;}
