@@ -859,7 +859,9 @@ class Hud : Form
         Sec(c, "INPUT & AUDIO", 332);
         Act(c, "Footstep EQ setup", "install / re-attach", "eqsetup", 16, 404);
         Act(c, "Timer test", "find the best resolution", "timertest", 194, 404);
-        Note(c, "Tools check their official page for a newer version first, then open." + Environment.NewLine + "New lxeoz versions open their VirusTotal report first.", 462);
+        Sec(c, "CPU & INTERRUPT SCHEDULING", 462);
+        Btn(c, "CPU scheduler", "reserved sets / small mask", 16, 482, 170, 44, delegate { app.Action("scheduler"); });
+        Btn(c, "Interrupt affinity", "MSI / device / CPU policy", 194, 482, 170, 44, delegate { app.Action("interrupts"); });
 
         // ---- Tools: apps, backups, PUPPYTOOL itself
         Panel t2 = pages[2];
@@ -882,9 +884,7 @@ class Hud : Form
         Sec(t2, "POWER PLANS", 404);
         Btn(t2, "Power plan editor", "every setting, plain words - create / edit", 16, 424, 348, 44, delegate { app.Action("powerplans"); });
         Sec(t2, "SYSTEM TOOLS", 476);
-        Btn(t2, "Autoruns", "startup entries", 16, 496, 108, 46, delegate { app.Action("autoruns"); });
-        Btn(t2, "CPU scheduler", "reserved sets / mask", 136, 496, 108, 46, delegate { app.Action("scheduler"); });
-        Btn(t2, "Interrupts", "MSI / device affinity", 256, 496, 108, 46, delegate { app.Action("interrupts"); });
+        Btn(t2, "Autoruns", "startup entries", 16, 496, 348, 46, delegate { app.Action("autoruns"); });
 
         // ---- RPC: Discord Rich Presence
         Panel rp = pages[3];
