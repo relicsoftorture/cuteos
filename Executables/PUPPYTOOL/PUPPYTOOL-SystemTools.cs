@@ -80,7 +80,7 @@ static class SystemTools
         {
             Label(this,"CATEGORY",20,78,100,20,Theme.Muted);
             category=new ComboBox(); category.DropDownStyle=ComboBoxStyle.DropDownList; category.Location=new Point(20,100); category.Size=new Size(230,30);
-            category.Items.AddRange(new object[]{"All","Registry Run","RunOnce","Startup folders","Winlogon","AppInit"}); category.SelectedIndex=0;
+            category.Items.AddRange(new object[]{"All","Registry Run","RunOnce","Startup folders"}); category.SelectedIndex=0;
             category.BackColor=Theme.Panel; category.ForeColor=Theme.Text; Controls.Add(category); category.SelectedIndexChanged+=delegate{LoadRows();};
             grid=Grid(this,20,140,1000,430); AddCol(grid,"category","Location",110); AddCol(grid,"name","Entry",100); AddCol(grid,"command","Image path / command",260); AddCol(grid,"source","Registry / folder",190); AddCol(grid,"state","State",65);
             status=Label(this,"Only common logon auto-start entries are listed in this first view. System services and boot drivers are not changed here.",20,580,1000,34,Theme.Muted);
@@ -118,8 +118,6 @@ static class SystemTools
             AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\Run","Registry Run");
             AddReg(RegistryHive.CurrentUser,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\RunOnce","RunOnce");
             AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows\CurrentVersion\RunOnce","RunOnce");
-            AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows NT\CurrentVersion\Winlogon","Winlogon");
-            AddReg(RegistryHive.LocalMachine,RegistryView.Registry64,@"Software\Microsoft\Windows NT\CurrentVersion\Windows","AppInit");
             AddFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup));
             AddFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup));
             grid.Rows.Clear();
@@ -128,7 +126,7 @@ static class SystemTools
                 int n=grid.Rows.Add(it.Category,it.Name,it.Command,it.Location,it.Disabled?"Disabled":"Enabled");
                 grid.Rows[n].Tag=it;
             }
-            status.Text=items.Count+" entries found. Select an entry to disable it or restore a disabled entry.";
+            status.Text=items.Count+" standard Run/RunOnce and Startup-folder entries found. Winlogon core values and AppInit settings are intentionally excluded.";
         }
         AutorunItem Selected(){return grid.SelectedRows.Count>0?grid.SelectedRows[0].Tag as AutorunItem:null;}
         void Toggle(bool restore)
