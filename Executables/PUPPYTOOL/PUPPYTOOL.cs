@@ -153,7 +153,7 @@ static class GameDetect
 
     static readonly string[] Libraries = new string[] { @"\steamapps\common\", @"\epic games\", @"\riot games\", @"\xboxgames\", @"\gog galaxy\games\", @"\gog games\", @"\ea games\", @"\electronic arts\", @"\ubisoft game launcher\games\", @"\battle.net\", @"\games\" };
     static readonly string[] NotGames = new string[] { "steam", "steamwebhelper", "epicgameslauncher", "epicwebhelper", "epiconlineservicesuserhelper", "riotclientservices", "riotclientux", "riotclientuxrender", "riot client", "unrealcefsubprocess", "crashreportclient", "easyanticheat", "easyanticheat_eos", "beservice", "vgtray", "battle.net", "agent", "eadesktop", "upc", "galaxyclient",
-        "explorer", "chrome", "msedge", "firefox", "opera", "brave", "vivaldi", "vlc", "mpc-hc64", "mpc-be64", "potplayermini64", "mpv", "spotify", "discord", "obs64", "applicationframehost", "textinputhost", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "lockapp", "powershell", "cmd", "windowsterminal", "code", "devenv", "notepad", "puppytool", "msiafterburner", "rawaccel", "taskmgr", "systemsettings" };
+        "explorer", "chrome", "msedge", "firefox", "opera", "brave", "vivaldi", "vlc", "mpc-hc64", "mpc-be64", "potplayermini64", "mpv", "spotify", "discord", "obs64", "applicationframehost", "textinputhost", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "lockapp", "powershell", "cmd", "windowsterminal", "code", "devenv", "notepad", "puppytool", "msiafterburner", "taskmgr", "systemsettings" };
 
     // never games: anything from Vain (Vain Tools / Toolbox / Governor - their window can cover the
     // whole screen and looked "fullscreen"), plus the user's "Never a game" list from settings
@@ -857,7 +857,6 @@ class Hud : Form
         Tl(c, "biosedit", "BiosEditor", "BIOS settings (lxeoz)", 16, 276);
         Tl(c, "scewin", "SCEWIN export", "hidden BIOS dump", 194, 276);
         Sec(c, "INPUT & AUDIO", 332);
-        Tl(c, "rawaccel", "Raw Accel", "mouse curve", 16, 352);
         Act(c, "Mouse tuner", "finds your best curve", "curves", 194, 352);
         Act(c, "Footstep EQ setup", "install / re-attach", "eqsetup", 16, 404);
         Act(c, "Timer test", "find the best resolution", "timertest", 194, 404);
@@ -5007,7 +5006,7 @@ static class Booster
     static readonly string[] Never = new string[] { "system", "idle", "registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "lsaiso", "svchost", "dwm",
         "fontdrvhost", "audiodg", "explorer", "shellexperiencehost", "startmenuexperiencehost", "searchhost", "searchapp", "textinputhost", "ctfmon", "sihost", "taskhostw",
         "runtimebroker", "applicationframehost", "conhost", "dllhost", "wudfhost", "memory compression", "msmpeng", "nissrv", "securityhealthservice", "securityhealthsystray",
-        "vgc", "vgtray", "vgk", "easyanticheat", "easyanticheat_eos", "beservice", "faceit", "faceitclient", "puppytool", "powershell", "pwsh", "rawaccel", "writer",
+        "vgc", "vgtray", "vgk", "easyanticheat", "easyanticheat_eos", "beservice", "faceit", "faceitclient", "puppytool", "powershell", "pwsh",
         "msiafterburner", "rtss", "rtsshooksloader64", "encoderserver", "nvcontainer", "nvdisplay.container", "nvidia overlay", "nvidia share", "obs64", "obs32",
         "taskmgr", "lockapp", "logonui", "userinit", "presentmon", "nvidia-smi", "wscript", "cmd" };
     // E-core optimizer: Windows' own batch workers (session 0). They never serve the game, so while it
@@ -6352,28 +6351,10 @@ class TrayApp : ApplicationContext
         catch { return false; }
     }
     // ---- settings stamp for the match diary
-    static string CurveKey()
-    {
-        try
-        {
-            string t = File.ReadAllText(Path.Combine(Config.Root, "rawaccel-settings.json"));
-            Func<string, string> num = delegate(string k)
-            {
-                System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(t, "\"" + k + "\"\\s*:\\s*([-0-9.]+)");
-                return m.Success ? m.Groups[1].Value : "?";
-            };
-            System.Text.RegularExpressions.Match md = System.Text.RegularExpressions.Regex.Match(t, "\"mode\"\\s*:\\s*\"(\\w+)\"");
-            string mode = md.Success ? md.Groups[1].Value : "?";
-            if (mode == "noaccel") return "off";
-            return "sync " + num("syncSpeed") + "/mot " + num("motivity") + "/gam " + num("gamma") + "/smo " + num("smooth");
-        }
-        catch { return "?"; }
-    }
     string SettingsStamp()
     {
         return "boost " + (cfg.ThreadBoost ? "on" + (Core0Active() ? "+core0" : "") : "off") +
                " | timer " + (cfg.TimerOn && cfg.TimerRes > 0 ? TimerRes.Ms(cfg.TimerRes) : "off") +
-               " | curve " + CurveKey() +
                " | eq " + (EqInstalled && cfg.FootstepEq ? "on" : "off");
     }
     static bool c0Checked = false, c0Active = false;
@@ -6768,7 +6749,7 @@ class TrayApp : ApplicationContext
                 {
                     string tuner = Path.Combine(Dir, "PUPPYOS-AimTuner.exe");
                     if (File.Exists(tuner)) { try { Process.Start(tuner); } catch (Exception ex) { Balloon("Aim Tuner could not start: " + ex.Message); } }
-                    else Ps(Path.Combine(manual, @"RawAccel\Alternatives\Use-Curve.ps1"), "", true);
+                    else Balloon("PUPPYOS Aim Tuner is not installed.");
                 }
                 break;
             case "dns":
