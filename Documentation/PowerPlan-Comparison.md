@@ -6,6 +6,14 @@ Columns: **Before** = the plan inside PUPPYOS_1; **OverTweak** = your OverTweak_
 
 **Selected 14700KF profile:** P-core minimum processor state stays at 100%; E-core minimum is 5%. All P- and E-cores remain unparked. This keeps the performance cores immediately available while allowing the 12 E-cores to scale down when idle, reducing unnecessary heat and preserving boost headroom.
 
+## Comparison with the newly supplied .pow
+
+- The upload contains 47 CPU-setting entries and stores AC values only; the PUPPYOS export contains 65 CPU-setting entries with AC and DC values. The upload is therefore not a complete replacement for both power states.
+- Its long- and short-running heterogeneous scheduling policies are both 0 (automatic). PUPPYOS uses 2 for both, which explicitly prefers performant processors. I kept 2 so foreground/game-critical work is biased toward the P-cores.
+- The upload leaves processor minimum state unset. The merged profile explicitly uses 100% on P-cores and 5% on E-cores, while keeping all cores unparked.
+- The upload sets idle-demote and idle-promote thresholds to 100. Their latency effect is not sufficiently clear to justify adopting them; I retained PUPPYOS's documented values (1 and 0).
+- I kept the PUPPYOS settings for boost, C-states, NVMe/PCIe, USB, and core parking rather than copying ambiguous or incomplete overrides from the upload.
+
 **Counts:** 136 settings. Same as before: 59. Changed from before: 7. Added: 70.
 
 ## Corrections to my earlier work
