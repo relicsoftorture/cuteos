@@ -105,8 +105,10 @@ static class SystemTools
         void AddFolder(string path)
         {
             try { if(!Directory.Exists(path))return; foreach(string f in Directory.GetFiles(path)) {
-                string ext=Path.GetExtension(f).ToLowerInvariant(); if(ext!=".lnk"&&ext!=".url"&&ext!=".bat"&&ext!=".cmd"&&ext!=".exe")continue;
-                AutorunItem it=new AutorunItem(); it.Category="Startup folders"; it.Name=Path.GetFileName(f); it.Command=f; it.Location=path; it.Kind="file"; it.FilePath=f; items.Add(it);
+                bool disabled=f.EndsWith(".puppy-disabled",StringComparison.OrdinalIgnoreCase);
+                string original=disabled?f.Substring(0,f.Length-".puppy-disabled".Length):f;
+                string ext=Path.GetExtension(original).ToLowerInvariant(); if(ext!=".lnk"&&ext!=".url"&&ext!=".bat"&&ext!=".cmd"&&ext!=".exe")continue;
+                AutorunItem it=new AutorunItem(); it.Category="Startup folders"; it.Name=Path.GetFileName(original); it.Disabled=disabled; it.Command=original; it.Location=path; it.Kind="file"; it.FilePath=original; items.Add(it);
             }}catch{}
         }
         void LoadRows()
@@ -259,6 +261,7 @@ static class SystemTools
         void Apply()
         {
             DeviceRow d=Selected();if(d==null)return;if(!Admin()){RequireAdmin(this);return;}
+            if(policy.SelectedIndex==4 && !cpus.CheckedItems.Cast<object>().Any()){MessageBox.Show(this,"Choose at least one CPU for Specified processors.");return;}
             if(msi.Checked && !d.Msi && MessageBox.Show(this,"This driver currently does not report MSI as enabled. Forcing MSI can cause a device to stop working if its driver or hardware does not support it. Continue?","MSI compatibility warning",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes)return;
             try{
                 using(RegistryKey k=Registry.LocalMachine.CreateSubKey(d.Path+@"\MessageSignaledInterruptProperties")){
@@ -269,7 +272,7 @@ static class SystemTools
                 using(RegistryKey k=Registry.LocalMachine.CreateSubKey(d.Path+@"\Affinity Policy")){
                     BackupValue("IRQ-"+Safe(d.Id),k,"DevicePolicy");BackupValue("IRQ-"+Safe(d.Id),k,"AssignmentSetOverride");
                     int pol=policy.SelectedIndex;k.SetValue("DevicePolicy",pol,RegistryValueKind.DWord);
-                    if(pol==4){byte[] b=new byte[8];bool any=false;for(int i=0;i<cpus.Items.Count&&i<64;i++)if(cpus.GetItemChecked(i)){b[i/8]|=(byte)(1<<(i%8));any=true;}if(!any){MessageBox.Show(this,"Choose at least one CPU for Specified processors.");return;}k.SetValue("AssignmentSetOverride",b,RegistryValueKind.Binary);}
+                    if(pol==4){byte[] b=new byte[8];bool any=false;for(int i=0;i<cpus.Items.Count&&i<64;i++)if(cpus.GetItemChecked(i)){b[i/8]|=(byte)(1<<(i%8));any=true;}if(!any)throw new InvalidOperationException("Choose at least one CPU for Specified processors.");k.SetValue("AssignmentSetOverride",b,RegistryValueKind.Binary);}
                     else k.DeleteValue("AssignmentSetOverride",false);
                 }
                 info.Text="Saved for "+d.Name+". Restart the device or reboot Windows to apply driver settings.";
