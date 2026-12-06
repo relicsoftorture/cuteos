@@ -1,9 +1,10 @@
 <#
     PUPPYTOOL-Backup.ps1 -Backup | -Restore
     Backup: Documents\PUPPYOS Backup\<date>\ - hidden BIOS settings (NVRAM, SCEWIN export),
+    Raw Accel (active curve, PUPPYOS master, all curves),
     MSI Afterburner profiles (GPU tune + fan curve), NVIDIA base profile, PUPPYTOOL settings,
     PUPPYOS reports/logs, BIOS notes. Keeps the 10 newest backups.
-    Restore: Afterburner profiles from the newest backup.
+    Restore: Raw Accel + Afterburner from the newest backup.
 #>
 param([switch]$Backup, [switch]$Restore)
 $ErrorActionPreference = 'Continue'
@@ -11,12 +12,19 @@ $ErrorActionPreference = 'Continue'
 function L($m) { PT-Log 'backup.log' $m }
 $base = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PUPPYOS Backup'
 New-Item -ItemType Directory -Path $base -Force | Out-Null
+$ra = Join-Path $env:ProgramFiles 'RawAccel'
 $abDir = Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner'
 
 if ($Restore) {
     $last = Get-ChildItem $base -Directory | Sort-Object Name -Descending | Select-Object -First 1
     if (-not $last) { L 'no backup found'; Read-Host 'No backup found. Enter to close' | Out-Null; exit }
     L ("===== Restore from {0} =====" -f $last.Name)
+    $m = Join-Path $last.FullName 'RawAccel\rawaccel-settings.json'
+    if (Test-Path $m) {
+        Copy-Item $m (Join-Path $PT.Root 'rawaccel-settings.json') -Force
+        $apply = Join-Path $PT.Root 'Apply-RawAccel.ps1'; if (Test-Path $apply) { & $apply }
+        L 'Raw Accel curve restored and applied'
+    }
     $p = Join-Path $last.FullName 'Afterburner\Profiles'
     if ((Test-Path $p) -and (Test-Path $abDir)) {
         Get-Process MSIAfterburner -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -31,12 +39,18 @@ if ($Restore) {
 
 $dst = Join-Path $base (Get-Date -Format 'yyyy-MM-dd_HHmm')
 L "===== Backup to $dst ====="
+New-Item -ItemType Directory -Path (Join-Path $dst 'RawAccel') -Force | Out-Null
+foreach ($f in (Join-Path $ra 'settings.json'), (Join-Path $PT.Root 'rawaccel-settings.json')) {
+    if (Test-Path $f) { Copy-Item $f (Join-Path $dst 'RawAccel') -Force }
+}
+$alt = Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual\RawAccel\Alternatives'
+if (Test-Path $alt) { Copy-Item $alt (Join-Path $dst 'RawAccel\Alternatives') -Recurse -Force }
 if (Test-Path (Join-Path $abDir 'Profiles')) {
     New-Item -ItemType Directory -Path (Join-Path $dst 'Afterburner') -Force | Out-Null
     Copy-Item (Join-Path $abDir 'Profiles') (Join-Path $dst 'Afterburner\Profiles') -Recurse -Force
 }
 New-Item -ItemType Directory -Path (Join-Path $dst 'PUPPYOS') -Force | Out-Null
-foreach ($f in 'PUPPYOS-Base.nip', 'puppytool.json', 'check.txt', 'mtu.log') {
+foreach ($f in 'PUPPYOS-Base.nip', 'puppytool.json', 'check.txt', 'mtu.log', 'rawaccel-apply.log') {
     $s = Join-Path $PT.Root $f; if (Test-Path $s) { Copy-Item $s (Join-Path $dst 'PUPPYOS') -Force }
 }
 # hidden BIOS settings (NVRAM) via AMI SCEWIN - read-only export
