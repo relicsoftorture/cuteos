@@ -881,6 +881,10 @@ class Hud : Form
         Act(t2, "Thread boost log", "what it moved, why", "boostlog", 194, 352);
         Sec(t2, "POWER PLANS", 404);
         Btn(t2, "Power plan editor", "every setting, plain words - create / edit", 16, 424, 348, 44, delegate { app.Action("powerplans"); });
+        Sec(t2, "SYSTEM TOOLS", 476);
+        Btn(t2, "Autoruns", "startup entries", 16, 496, 108, 46, delegate { app.Action("autoruns"); });
+        Btn(t2, "CPU scheduler", "reserved sets / mask", 136, 496, 108, 46, delegate { app.Action("scheduler"); });
+        Btn(t2, "Interrupts", "MSI / device affinity", 256, 496, 108, 46, delegate { app.Action("interrupts"); });
 
         // ---- RPC: Discord Rich Presence
         Panel rp = pages[3];
@@ -6751,6 +6755,9 @@ class TrayApp : ApplicationContext
             case "timertest": hud.Hide(); RunTimerTest(); break;
             case "latency": hud.Hide(); new LatencyForm(this).Show(); break;
             case "powerplans": hud.Hide(); new PowerForm().Show(); break;
+            case "autoruns": hud.Hide(); SystemTools.OpenAutoruns(); break;
+            case "scheduler": hud.Hide(); SystemTools.OpenScheduler(); break;
+            case "interrupts": hud.Hide(); SystemTools.OpenInterrupts(); break;
             case "boostlog": hud.Hide(); OpenBoostLog(); break;
             case "driver": hud.Hide(); Ps(Path.Combine(Dir, "PUPPYTOOL-DriverModder.ps1"), "", false); break;
             case "diary":
