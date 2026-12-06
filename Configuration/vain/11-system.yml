@@ -80,9 +80,9 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'NoAUAsDefaultShutdownOption', type: REG_DWORD, data: '1'} #Do not adjust default option to 'Install Updates and Shut Down' in Shut Down Windows dialog box
   - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\StorageHealth', value: 'AllowDiskHealthModelUpdates', type: REG_DWORD, data: '0'} #DisAllow downloading updates to the Disk Failure Prediction Model
 
-  # OEM Information
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'Model', type: REG_SZ, data: 'VAIN'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'Manufacturer', type: REG_SZ, data: 'Flashhez'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'SupportURL', type: REG_SZ, data: 'https://vain.zone'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion', value: 'EditionSubVersion', type: REG_SZ, data: 'VAIN'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion', value: 'RegisteredOrganization', type: REG_SZ, data: 'VAIN'}
+  # PUPPYOS system identity (keep ProductName as the real Windows edition for servicing compatibility)
+  - !registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation', value: 'Model', type: REG_SZ, data: 'PUPPYOS'}
+  - !registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation', value: 'Manufacturer', type: REG_SZ, data: 'PUPPYOS'}
+  - !registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', value: 'EditionSubVersion', type: REG_SZ, data: 'PUPPYOS'}
+  - !registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', value: 'RegisteredOrganization', type: REG_SZ, data: 'PUPPYOS'}
+  - !powerShell: {command: 'Remove-ItemProperty -Path ''HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation'' -Name ''SupportURL'' -Force -ErrorAction SilentlyContinue', runas: currentUserElevated, wait: true}
