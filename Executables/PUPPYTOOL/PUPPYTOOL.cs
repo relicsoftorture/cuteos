@@ -962,16 +962,27 @@ class PSeg : Control
 }
 
 // Native WinForms scroll host with animated wheel movement and a custom muted scrollbar.
+// Wheel-only scroll host. Native Win32 scrollbars are disabled at the window-style
+// level; scrolling remains available through the mouse wheel over any child control.
 class SmoothScrollPanel : Panel, IMessageFilter
 {
     readonly System.Windows.Forms.Timer motion = new System.Windows.Forms.Timer();
-    int targetY, dragStartY, dragStartScroll;
-    bool dragging, filterAdded;
+    int targetY;
+    bool filterAdded;
+    const int WM_MOUSEWHEEL = 0x020A, WM_SIZE = 0x0005, WM_STYLECHANGED = 0x007D;
+    const int GWL_STYLE = -16, WS_HSCROLL = 0x00100000, WS_VSCROLL = 0x00200000;
     [DllImport("user32.dll")] static extern bool ShowScrollBar(IntPtr hWnd, int wBar, bool show);
-    const int WM_MOUSEWHEEL = 0x020A;
+    [DllImport("user32.dll", EntryPoint="GetWindowLong")] static extern int GetWindowLong32(IntPtr hWnd, int index);
+    [DllImport("user32.dll", EntryPoint="SetWindowLong")] static extern int SetWindowLong32(IntPtr hWnd, int index, int value);
     protected override CreateParams CreateParams
     {
-        get { CreateParams cp = base.CreateParams; cp.Style |= 0x02000000 | 0x04000000; return cp; }
+        get
+        {
+            CreateParams cp = base.CreateParams;
+            cp.Style &= ~(WS_HSCROLL | WS_VSCROLL);
+            cp.Style |= 0x02000000 | 0x04000000;
+            return cp;
+        }
     }
     public SmoothScrollPanel()
     {
@@ -984,14 +995,19 @@ class SmoothScrollPanel : Panel, IMessageFilter
             int delta = targetY - current;
             if (Math.Abs(delta) <= 1) { AutoScrollPosition = new Point(0, targetY); motion.Stop(); }
             else AutoScrollPosition = new Point(0, current + Math.Max(1, (int)(Math.Abs(delta) * .28f)) * Math.Sign(delta));
-            HideNativeBar(); Invalidate();
+            HideNativeBars();
         };
     }
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         if (!filterAdded) { Application.AddMessageFilter(this); filterAdded = true; }
-        HideNativeBar();
+        HideNativeBars();
+    }
+    protected override void WndProc(ref Message m)
+    {
+        base.WndProc(ref m);
+        if (m.Msg == WM_SIZE || m.Msg == WM_STYLECHANGED) HideNativeBars();
     }
     protected override void Dispose(bool disposing)
     {
@@ -1002,7 +1018,18 @@ class SmoothScrollPanel : Panel, IMessageFilter
         }
         base.Dispose(disposing);
     }
-    void HideNativeBar() { if (IsHandleCreated) ShowScrollBar(Handle, 3, false); }
+    void HideNativeBars()
+    {
+        if (!IsHandleCreated) return;
+        try
+        {
+            int style = GetWindowLong32(Handle, GWL_STYLE);
+            int clean = style & ~(WS_HSCROLL | WS_VSCROLL);
+            if (clean != style) SetWindowLong32(Handle, GWL_STYLE, clean);
+            ShowScrollBar(Handle, 3, false);
+        }
+        catch { }
+    }
     int MaxScroll { get { return Math.Max(0, DisplayRectangle.Height - ClientSize.Height); } }
     void Wheel(int delta)
     {
@@ -1018,46 +1045,7 @@ class SmoothScrollPanel : Panel, IMessageFilter
         int delta = unchecked((short)((m.WParam.ToInt64() >> 16) & 0xffff));
         Wheel(delta); m.Result = IntPtr.Zero; return true;
     }
-    protected override void OnMouseDown(MouseEventArgs e)
-    {
-        base.OnMouseDown(e);
-        if (e.Button != MouseButtons.Left || MaxScroll <= 0) return;
-        Rectangle thumb = ThumbBounds();
-        if (thumb.Contains(e.Location)) { dragging = true; dragStartY = e.Y; dragStartScroll = -AutoScrollPosition.Y; Capture = true; }
-        else if (e.X >= Width - 14) { targetY = (int)((e.Y / (float)Math.Max(1, Height)) * MaxScroll); motion.Start(); }
-    }
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        base.OnMouseMove(e);
-        if (!dragging) return;
-        int travel = Math.Max(1, Height - ThumbBounds().Height);
-        targetY = Math.Max(0, Math.Min(MaxScroll, dragStartScroll + (int)((e.Y - dragStartY) * (MaxScroll / (float)travel))));
-        AutoScrollPosition = new Point(0, targetY); HideNativeBar(); Invalidate();
-    }
-    protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); dragging = false; Capture = false; }
-    Rectangle ThumbBounds()
-    {
-        int max = MaxScroll;
-        if (max <= 0) return Rectangle.Empty;
-        int total = DisplayRectangle.Height;
-        int h = Math.Max(34, (int)(Height * (ClientSize.Height / (float)Math.Max(1, total))));
-        int y = (int)((Height - h) * (-AutoScrollPosition.Y / (float)max));
-        return new Rectangle(Width - 9, y + 3, 5, h - 6);
-    }
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-        int max = MaxScroll; if (max <= 0) return;
-        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        Rectangle track = new Rectangle(Width - 10, 4, 7, Height - 8);
-        using (GraphicsPath p = Theme.Round(track, 4))
-        using (SolidBrush b = new SolidBrush(Color.FromArgb(35, Theme.Line))) e.Graphics.FillPath(b, p);
-        Rectangle thumb = ThumbBounds();
-        using (GraphicsPath p = Theme.Round(thumb, 4))
-        using (SolidBrush b = new SolidBrush(Theme.Low)) e.Graphics.FillPath(b, p);
-    }
 }
-
 class Hud : Form
 {
     readonly TrayApp app;
@@ -8018,33 +8006,64 @@ class TrayApp : ApplicationContext
         bool have = File.Exists(IncaControl.Exe);
         if (!GitHub.HasToken)
         {
-            if (have) { try { IncaControl.Launch(); } catch (Exception ex) { Balloon("INCA Control could not start: " + ex.Message); } }
-            else { Balloon("INCA Control downloads from your private GitHub repo. Add incacontrol to your read-only token."); new GitHubForm(this).Show(); }
+            if (have)
+            {
+                try { IncaControl.Launch(); }
+                catch (Exception ex) { MessageBox.Show(this, "INCA Control could not start:\n" + ex.Message, "INCA Control", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            }
+            else
+            {
+                MessageBox.Show(this, "INCA Control is hosted in your private GitHub repository. Save a token with Contents: Read-only access to relicsoftorture/incacontrol, then click INCA Control again.", "INCA Control setup required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                new GitHubForm(this).Show();
+            }
             return;
         }
-        if (updBusy) { Balloon("An update check is already running."); return; }
+        if (updBusy)
+        {
+            MessageBox.Show(this, "An INCA Control download or update is already in progress.", "INCA Control", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
         updBusy = true;
-        Balloon(have ? "Checking INCA Control for updates..." : "Downloading INCA Control...");
+        Balloon(have ? "Checking INCA Control, then launching..." : "Downloading INCA Control...");
         SynchronizationContext ui = SynchronizationContext.Current;
         bool gameNow = activeGame.Length > 0;
         ThreadPool.QueueUserWorkItem(delegate
         {
-            string msg = "";
+            string failure = "";
+            string wait = "";
             try
             {
                 bool changed;
-                string why = IncaControl.Update(gameNow, out changed);
-                if (changed) msg = "INCA Control updated.";
-                else if (why.Length > 0) msg = "INCA Control update " + why + ".";
-                else msg = "INCA Control is up to date.";
+                wait = IncaControl.Update(gameNow, out changed);
             }
-            catch (Exception ex) { msg = "INCA Control update failed: " + ex.Message; Log.W(msg); }
+            catch (Exception ex)
+            {
+                failure = ex.Message;
+                Log.W("INCA Control download/update failed: " + ex);
+            }
             SendOrPostCallback done = delegate(object o)
             {
                 updBusy = false;
-                Balloon(msg);
-                if (!File.Exists(IncaControl.Exe)) return;
-                try { IncaControl.Launch(); } catch (Exception ex) { Balloon("INCA Control could not start: " + ex.Message); }
+                if (failure.Length > 0)
+                {
+                    MessageBox.Show(this, "INCA Control could not be downloaded or updated.\n\n" + failure, "INCA Control download failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                if (wait.Length > 0)
+                {
+                    MessageBox.Show(this, "INCA Control cannot be updated right now: " + wait + ".\nClose the game or INCA Control and click again.", "INCA Control update deferred", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                try
+                {
+                    IncaControl.Launch();
+                    Balloon("INCA Control launched.");
+                }
+                catch (Exception ex)
+                {
+                    Log.W("INCA Control launch failed: " + ex);
+                    MessageBox.Show(this, "INCA Control was downloaded, but Windows could not start it.\n\n" + ex.Message, "INCA Control launch failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             };
             if (ui != null) ui.Post(done, null); else done(null);
         });
