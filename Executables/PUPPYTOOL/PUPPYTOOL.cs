@@ -20,18 +20,18 @@ using System.Windows.Forms;
 
 static class Theme
 {
-    // CuteTool visual direction: premium charcoal surfaces with restrained violet and rose accents.
-    public static readonly Color Bg = Color.FromArgb(14, 12, 21);
-    public static readonly Color Panel = Color.FromArgb(24, 20, 34);
-    public static readonly Color PanelHi = Color.FromArgb(39, 32, 54);
-    public static readonly Color Accent = Color.FromArgb(169, 125, 239);
-    public static readonly Color Accent2 = Color.FromArgb(242, 151, 203);
-    public static readonly Color Text = Color.FromArgb(248, 243, 252);
-    public static readonly Color Muted = Color.FromArgb(172, 160, 188);
-    public static readonly Color Low = Color.FromArgb(177, 126, 242);
-    public static readonly Color Desk = Color.FromArgb(239, 145, 194);
-    public static readonly Color Card = Color.FromArgb(19, 16, 28);
-    public static readonly Color Line = Color.FromArgb(57, 45, 75);
+    // CuteTool visual direction: near-black graphite with restrained dusty lavender and mauve-pink accents.
+    public static readonly Color Bg = Color.FromArgb(12, 11, 16);
+    public static readonly Color Panel = Color.FromArgb(24, 22, 29);
+    public static readonly Color PanelHi = Color.FromArgb(39, 36, 46);
+    public static readonly Color Accent = Color.FromArgb(190, 169, 199);
+    public static readonly Color Accent2 = Color.FromArgb(211, 174, 202);
+    public static readonly Color Text = Color.FromArgb(241, 237, 243);
+    public static readonly Color Muted = Color.FromArgb(171, 164, 177);
+    public static readonly Color Low = Color.FromArgb(165, 148, 178);
+    public static readonly Color Desk = Color.FromArgb(190, 166, 187);
+    public static readonly Color Card = Color.FromArgb(17, 16, 22);
+    public static readonly Color Line = Color.FromArgb(76, 70, 82);
     // the PUPPYTOOL paw (tray icon, HUD, Discord picture) - vectors, so it's sharp at any size
     public static void Paw(Graphics g, RectangleF box, Color c1, Color c2, bool edge)
     {
@@ -343,9 +343,24 @@ class VButton : Control
     public bool Tab;                        // tab bar: a pill when selected
     public bool Primary, Compact;           // 3.34.0: gradient main button / plain centred button
     bool hover, down;
-    public VButton() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true); BackColor = Color.Transparent; Cursor = Cursors.Hand; }
-    protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
-    protected override void OnMouseLeave(EventArgs e) { hover = false; down = false; Invalidate(); base.OnMouseLeave(e); }
+    float hoverAmount;
+    readonly System.Windows.Forms.Timer hoverTimer = new System.Windows.Forms.Timer();
+    public VButton()
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent; Cursor = Cursors.Hand;
+        hoverTimer.Interval = 15;
+        hoverTimer.Tick += delegate
+        {
+            hoverAmount += hover ? 0.16f : -0.16f;
+            if (hoverAmount >= 1f) { hoverAmount = 1f; hoverTimer.Stop(); }
+            if (hoverAmount <= 0f) { hoverAmount = 0f; hoverTimer.Stop(); }
+            Invalidate();
+        };
+    }
+    protected override void OnMouseEnter(EventArgs e) { hover = true; hoverTimer.Start(); Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hover = false; down = false; hoverTimer.Start(); Invalidate(); base.OnMouseLeave(e); }
+    protected override void Dispose(bool disposing) { if (disposing) hoverTimer.Dispose(); base.Dispose(disposing); }
     protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
     protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
     protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
@@ -362,12 +377,12 @@ class VButton : Control
                 if (Primary && Enabled)
                 {
                     using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(0, 0, Width + 1, Height), Theme.Low, Theme.Accent, 0f)) g.FillPath(lb, p);
-                    if (hover || down) using (SolidBrush hb = new SolidBrush(Color.FromArgb(down ? 44 : 26, 255, 255, 255))) g.FillPath(hb, p);
+                    if (hoverAmount > 0.01f || down) using (SolidBrush hb = new SolidBrush(Color.FromArgb(down ? 48 : (int)(34f * hoverAmount), 255, 255, 255))) g.FillPath(hb, p);
                 }
                 else
                 {
-                    using (SolidBrush b = new SolidBrush(!Enabled ? Color.FromArgb(26, 15, 43) : down ? Theme.PanelHi : hover ? Color.FromArgb(40, 23, 66) : Theme.Panel)) g.FillPath(b, p);
-                    using (Pen pen = new Pen(Enabled && hover ? Color.FromArgb(150, Theme.Accent) : Theme.Line, 1f)) g.DrawPath(pen, p);
+                    using (SolidBrush b = new SolidBrush(!Enabled ? Color.FromArgb(27, 25, 32) : down ? Theme.PanelHi : hover ? Color.FromArgb(48, 43, 55) : Theme.Panel)) g.FillPath(b, p);
+                    using (Pen pen = new Pen(Enabled && hoverAmount > 0.01f ? Color.FromArgb((int)(90 + 100 * hoverAmount), Theme.Accent) : Theme.Line, 1f + hoverAmount * 0.35f)) g.DrawPath(pen, p);
                 }
             }
             sf.Alignment = StringAlignment.Center;
@@ -378,7 +393,7 @@ class VButton : Control
         if (Tab)
         {
             if (Selected) using (GraphicsPath p = Theme.Round(r, Height / 2f - 1)) using (LinearGradientBrush lb = new LinearGradientBrush(r, Theme.Low, Theme.Accent, 0f)) g.FillPath(lb, p);
-            else if (hover) using (GraphicsPath p = Theme.Round(r, Height / 2f - 1)) using (SolidBrush hb = new SolidBrush(Theme.PanelHi)) g.FillPath(hb, p);
+            else if (hoverAmount > 0.01f) using (GraphicsPath p = Theme.Round(r, Height / 2f - 1)) using (SolidBrush hb = new SolidBrush(Color.FromArgb((int)(Theme.PanelHi.A * hoverAmount), Theme.PanelHi))) g.FillPath(hb, p);
             sf.Alignment = StringAlignment.Center;
             using (Font f = new Font("Segoe UI Semibold", 9f)) using (SolidBrush tb = new SolidBrush(Selected ? Color.White : (hover ? Theme.Text : Theme.Muted)))
                 g.DrawString(Text, f, tb, new RectangleF(0, 0, Width, Height), sf);
@@ -387,11 +402,11 @@ class VButton : Control
         bool hi = Selected || (Toggle && On);
         using (GraphicsPath p = Theme.Round(r, 10))
         {
-            Color fill = down ? Theme.PanelHi : (hover ? Color.FromArgb(38, 22, 63) : Theme.Panel);
+            Color fill = down ? Theme.PanelHi : (hoverAmount > 0.01f ? Color.FromArgb((int)(22 + 24 * hoverAmount), 22, 63) : Theme.Panel);
             if (Selected && !down) fill = Color.FromArgb(56, 30, 96);
             using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, p);
             if (hi) using (LinearGradientBrush lb = new LinearGradientBrush(r, Theme.Low, Theme.Accent, 0f)) using (Pen pen = new Pen(lb, 1.4f)) g.DrawPath(pen, p);
-            else using (Pen pen = new Pen(hover ? Color.FromArgb(110, Theme.Accent) : Theme.Line, 1f)) g.DrawPath(pen, p);
+            else using (Pen pen = new Pen(hoverAmount > 0.01f ? Color.FromArgb((int)(Theme.Line.A + (150 - Theme.Line.A) * hoverAmount), Theme.Accent) : Theme.Line, 1f + hoverAmount * 0.45f)) g.DrawPath(pen, p);
         }
         float x = 13;
         if (Dot != Color.Empty) { using (SolidBrush db = new SolidBrush(Dot)) g.FillEllipse(db, x, Height / 2f - 4, 8, 8); x += 15; }
@@ -455,7 +470,7 @@ class StatusCard : Control
         RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
         using (GraphicsPath p = Theme.Round(r, 12 * u))
         {
-            using (LinearGradientBrush lb = new LinearGradientBrush(r, Color.FromArgb(48, 20, 62), Theme.Panel, 0f)) g.FillPath(lb, p);
+            using (LinearGradientBrush lb = new LinearGradientBrush(r, Color.FromArgb(34, 29, 39), Theme.Panel, 0f)) g.FillPath(lb, p);
             using (Pen pen = new Pen(Theme.Line, 1f)) g.DrawPath(pen, p);
         }
         using (SolidBrush glow = new SolidBrush(Color.FromArgb(60, DotColor))) g.FillEllipse(glow, 11 * u, 13 * u, 16 * u, 16 * u);
@@ -640,21 +655,21 @@ class PWindow : Form
     {
         Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
         float k = Dpi; int W = ClientSize.Width, H = ClientSize.Height;
-        // soft pink glow behind the paw, gradient top edge
+        // restrained lavender glow behind the mark; keep window chrome neutral
         using (GraphicsPath gp = new GraphicsPath())
         {
             gp.AddEllipse(-70 * k, -90 * k, 280 * k, 200 * k);
-            using (PathGradientBrush pb = new PathGradientBrush(gp)) { pb.CenterColor = Color.FromArgb(40, Theme.Low); pb.SurroundColors = new Color[] { Color.FromArgb(0, Theme.Low) }; g.FillPath(pb, gp); }
+            using (PathGradientBrush pb = new PathGradientBrush(gp)) { pb.CenterColor = Color.FromArgb(18, Theme.Low); pb.SurroundColors = new Color[] { Color.FromArgb(0, Theme.Low) }; g.FillPath(pb, gp); }
         }
         using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(0, 0, W + 1, 4), Theme.Low, Theme.Accent, 0f)) g.FillRectangle(lb, 0, 0, W, 3 * k);
         Theme.Paw(g, new RectangleF(20 * k, 19 * k, 34 * k, 34 * k), Theme.Low, Theme.Accent, true);
         using (Font f = Ui.Semi(14f)) using (SolidBrush b = new SolidBrush(Theme.Text)) g.DrawString(title, f, b, 64 * k, 12 * k);
         using (Font f = Ui.Reg(8.5f)) using (SolidBrush b = new SolidBrush(Theme.Muted)) g.DrawString(sub, f, b, 66 * k, 41 * k);
-        using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(20 * k, 0, W - 40 * k + 1, 2), Color.FromArgb(110, Theme.Accent), Color.FromArgb(0, Theme.Accent), 0f))
+        using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(20 * k, 0, W - 40 * k + 1, 2), Color.FromArgb(70, Theme.Accent), Color.FromArgb(0, Theme.Accent), 0f))
         using (Pen p = new Pen(lb, 1f)) g.DrawLine(p, 20 * k, (HeadH - 4) * k, W - 20 * k, (HeadH - 4) * k);
         DrawBtn(g, CloseRect, hoverBtn == 1, true);
         if (canMin) DrawBtn(g, MinRect, hoverBtn == 2, false);
-        if (!dwmRound) using (Pen p = new Pen(Color.FromArgb(110, Theme.Accent), 1f)) g.DrawRectangle(p, 0, 0, W - 1, H - 1);
+        if (!dwmRound) using (Pen p = new Pen(Color.FromArgb(70, Theme.Accent), 1f)) g.DrawRectangle(p, 0, 0, W - 1, H - 1);
     }
     void DrawBtn(Graphics g, Rectangle r, bool hot, bool close)
     {
@@ -715,7 +730,7 @@ class PCard : Panel
         RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
         using (GraphicsPath p = Theme.Round(r, 12 * k))
         {
-            using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(0, 0, Width, Height + 1), Color.FromArgb(33, 18, 54), Theme.Card, 90f)) g.FillPath(lb, p);
+            using (LinearGradientBrush lb = new LinearGradientBrush(new RectangleF(0, 0, Width, Height + 1), Color.FromArgb(30, 27, 36), Theme.Card, 90f)) g.FillPath(lb, p);
             using (Pen pen = new Pen(Theme.Line, 1f)) g.DrawPath(pen, p);
         }
         if (Title.Length == 0) return;
@@ -1042,7 +1057,7 @@ class Hud : Form
         Theme.Paw(g, new RectangleF(20 * k, 18 * k, 42 * k, 42 * k), Theme.Low, Theme.Accent, true);
         using (Pen p = new Pen(Theme.Line, 1f)) g.DrawLine(p, 18 * k, 98 * k, Width - 18 * k, 98 * k);
         using (Pen p = new Pen(Theme.Line, 1f)) g.DrawLine(p, 18 * k, 736 * k, Width - 18 * k, 736 * k);
-        using (Pen p = new Pen(Color.FromArgb(95, Theme.Accent), 1.2f)) using (GraphicsPath gp = Theme.Round(new RectangleF(0.75f, 0.75f, Width - 2.5f, Height - 2.5f), 18 * k)) g.DrawPath(p, gp);
+        using (Pen p = new Pen(Color.FromArgb(75, Theme.Accent), 1.2f)) using (GraphicsPath gp = Theme.Round(new RectangleF(0.75f, 0.75f, Width - 2.5f, Height - 2.5f), 18 * k)) g.DrawPath(p, gp);
     }
     float DeviceDpiScale() { using (Graphics g = CreateGraphics()) return g.DpiX / 96f; }
     static bool core0Checked = false, core0Active = false;
