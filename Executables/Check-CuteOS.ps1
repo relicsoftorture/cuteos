@@ -77,9 +77,9 @@ $ral = Join-Path $PD 'rawaccel-apply.log'
 $raLast = if (Test-Path $ral) { (Get-Content $ral -Tail 1) } else { '' }
 Row 'Raw Accel applies at logon' ([bool](Get-ScheduledTask -TaskName 'CuteOS Raw Accel') -and $raLast -match 'writer exit 0') $(if ($raLast) { ($raLast -replace '^\S+\s+\S+\s+', '') } elseif ((Get-Service rawaccel).Status -eq 'Running') { 'driver running, not applied yet - sign out/in' } else { 'driver NOT running - reboot once' })
 if (Test-Path (Join-Path $env:ProgramFiles 'EqualizerAPO\Configurator.exe')) {
-    $eqs = Join-Path $PD 'footstep-eq-status.txt'
+    $eqs = Join-Path $PD 'music-eq-status.txt'
     $eqLine = if (Test-Path $eqs) { (Get-Content $eqs -TotalCount 1) } else { '' }
-    Row 'Footstep EQ (Equalizer APO) after boot' ([bool](Get-ScheduledTask -TaskName 'CuteOS Footstep EQ' -ErrorAction SilentlyContinue) -and $eqLine -like 'OK*') $(if ($eqLine) { $eqLine } else { 'boot task not run yet - update CuteTool, then reboot' })
+    Row 'Music EQ (Equalizer APO) after boot' ([bool](Get-ScheduledTask -TaskName 'CuteOS Music EQ' -ErrorAction SilentlyContinue) -and $eqLine -like 'OK*') $(if ($eqLine) { $eqLine } else { 'boot task not run yet - update CuteTool, then reboot' })
 }
 $abt = Get-ScheduledTask -TaskName 'CuteOS Afterburner'
 Row 'Afterburner at logon (profile 1)' ([bool]$abt) $(if (Test-Path (Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner\MSIAfterburner.exe')) { 'installed' } else { 'not installed' })
@@ -95,7 +95,6 @@ $ptp = @($ptp | Where-Object { $_ })
 Row 'PUPPYTOOL (tray)' ([bool]$ptp.Count) $(if ($ptp.Count) { 'running - right-click the P icon in the tray' } elseif (Get-ScheduledTask -TaskName 'PUPPYTOOL') { 'not running - starts at sign-in, or Start menu > PUPPYTOOL' } else { 'not installed' })
 Row 'CuteOS Low Latency plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777777')) 'used while a game runs'
 Row 'CuteOS Desktop plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777778')) 'default plan outside games'
-Row 'CuteOS Desktop is active by default' ([bool]((powercfg /getactivescheme) -match '77777777-7777-7777-7777-777777777778')) 'Desktop should be active outside games'
 $cl = Join-Path $PD 'puppytool-clean.json'
 $clj = $null; try { $clj = Get-Content $cl -Raw | ConvertFrom-Json } catch { }
 Row 'Startup cleaner' ([bool]$clj) $(if ($clj) { "last run $($clj.last), $($clj.freedMB) MB freed" } else { 'not run yet - runs 90 s after sign-in' })

@@ -9,13 +9,13 @@
     nvtoolkit   NvToolKit (lxeoz, GitHub)
     nvpi        NVIDIA Profile Inspector (Orbmu2k, GitHub)
     nvclean     NVCleanstall (TechPowerUp, SourceForge mirror)
-    cru         Custom Resolution Utility (ToastyX, monitortests.com) + auto-import of the PUPPYOS XG270 fastscan profile
+    cru         Custom Resolution Utility (ToastyX, monitortests.com) + auto-import of the CuteOS XG270 fastscan profile
     restart64   CRU's graphics-driver restart (applies CRU changes without a reboot; not while a game runs)
     hwinfo      HWiNFO64 portable (hwinfo.com)
     rawaccel    Raw Accel GUI (checks GitHub, tells you when a new version exists)
     afterburner MSI Afterburner (has its own updater)
     scewin      SCEWIN export of the hidden BIOS settings (AMI publishes no updates)
-    nvprofile   Re-import the PUPPYOS NVIDIA profile (updates Profile Inspector first)
+    nvprofile   Re-import the CuteOS NVIDIA profile (updates Profile Inspector first)
 #>
 param([Parameter(Mandatory = $true)][string]$Tool, [switch]$NoLaunch)
 $ErrorActionPreference = 'Continue'
@@ -25,7 +25,7 @@ $Root = Join-Path $env:ProgramData 'PUPPYOS'
 $TR = Join-Path $Root 'Tools'
 $Manual = Join-Path $env:PUBLIC 'Desktop\CuteOS Manual'
 $UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-$Host.UI.RawUI.WindowTitle = "PUPPYTOOL - $Tool"
+$Host.UI.RawUI.WindowTitle = "CuteTool - $Tool"
 function L($m, [string]$c = 'Gray') {
     Write-Host $m -ForegroundColor $c
     Add-Content -LiteralPath (Join-Path $Root 'tools.log') -Value ('{0}  [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Tool, $m) -ErrorAction SilentlyContinue
@@ -202,7 +202,7 @@ switch ($Tool) {
             L ('Importing NVIDIA profile: ' + $nip)
             & $e.FullName -silentImport $nip
             if ($LASTEXITCODE -ne 0) { Fail ('NVIDIA Profile Inspector import failed with exit code ' + $LASTEXITCODE) }
-            L 'PUPPYOS NVIDIA profile imported - restart your games' 'Green'; Start-Sleep 2; exit 0
+            L 'CuteOS NVIDIA profile imported - restart your games' 'Green'; Start-Sleep 2; exit 0
         }
         if (-not $NoLaunch) { Start-Process $e.FullName -WorkingDirectory $e.DirectoryName }; Done
     }
@@ -232,10 +232,10 @@ switch ($Tool) {
     'cru' {
         Update-Cru
         $e = Find-Exe 'cru' 'CRU.exe'; if (-not $e) { Fail 'CRU.exe not found' }
-        # PUPPYOS XG270 fastscan profile: imported automatically (keep/revert window, 20 s auto-revert)
+        # CuteOS XG270 fastscan profile: imported automatically (keep/revert window, 20 s auto-revert)
         $ap = Join-Path $PSScriptRoot 'Apply-CRU-Profile.ps1'
         if (Test-Path $ap) {
-            if ($NoLaunch) { & $ap -Install } else { L 'applying the PUPPYOS fastscan profile...' 'Cyan'; & $ap }
+            if ($NoLaunch) { & $ap -Install } else { L 'applying the CuteOS fastscan profile...' 'Cyan'; & $ap }
         }
         if (-not $NoLaunch) { Start-Process $e.FullName -WorkingDirectory $e.DirectoryName }; Done
     }
