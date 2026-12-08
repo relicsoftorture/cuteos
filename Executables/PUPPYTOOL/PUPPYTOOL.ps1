@@ -87,7 +87,7 @@ Add-Item $menu 'Clean now (temp + caches)' {
     Run-PS (Join-Path $PSScriptRoot 'PUPPYTOOL-Clean.ps1') '-Now'
 } | Out-Null
 $tl = Add-Item $menu 'Tools' $null
-Add-Sub $tl 'Check CuteOS' { Run-PS (Join-Path $PT.Root 'Check-PUPPYOS.ps1') } | Out-Null
+Add-Sub $tl 'Check CuteOS' { Run-PS (Join-Path $PT.Root 'Check-CuteOS.ps1') } | Out-Null
 Add-Sub $tl 'Raw Accel curves (switch)' {
     $u = Join-Path $env:PUBLIC 'Desktop\CuteOS Manual\RawAccel\Alternatives\Use-Curve.ps1'
     if (Test-Path $u) { Run-PS $u -Visible } else { $tray.ShowBalloonTip(3000, 'CuteTool', 'Use-Curve.ps1 not found in CuteOS Manual\RawAccel\Alternatives', 'Warning') }

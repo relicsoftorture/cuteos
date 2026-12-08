@@ -5,7 +5,7 @@
     opens the installed copy. Tools live in C:\ProgramData\PUPPYOS\Tools\<id>\ (version.txt).
     Log: C:\ProgramData\PUPPYOS\tools.log
 
-    biosedit    BiosEditor (lxeoz, GitHub)          - SCEWIN from PUPPYOS Manual is copied next to it
+    biosedit    BiosEditor (lxeoz, GitHub)          - SCEWIN from CuteOS Manual is copied next to it
     nvtoolkit   NvToolKit (lxeoz, GitHub)
     nvpi        NVIDIA Profile Inspector (Orbmu2k, GitHub)
     nvclean     NVCleanstall (TechPowerUp, SourceForge mirror)
@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $Root = Join-Path $env:ProgramData 'PUPPYOS'
 $TR = Join-Path $Root 'Tools'
-$Manual = Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual'
+$Manual = Join-Path $env:PUBLIC 'Desktop\CuteOS Manual'
 $UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 $Host.UI.RawUI.WindowTitle = "PUPPYTOOL - $Tool"
 function L($m, [string]$c = 'Gray') {
@@ -226,7 +226,7 @@ switch ($Tool) {
         } catch { L ("update check failed: " + $_.Exception.Message) 'Yellow' }
         $e = Find-Exe 'nvclean' 'NVCleanstall*.exe'
         if (-not $e) { L 'opening the TechPowerUp download page instead' 'Yellow'; Start-Process 'https://www.techpowerup.com/download/techpowerup-nvcleanstall/'; Start-Sleep 2; exit 1 }
-        L 'Guide: PUPPYOS Manual\NVCleanstall\README.md' 'DarkGray'
+        L 'Guide: CuteOS Manual\NVCleanstall\README.md' 'DarkGray'
         if (-not $NoLaunch) { Start-Process $e.FullName -WorkingDirectory $e.DirectoryName }; Done
     }
     'cru' {
@@ -299,7 +299,7 @@ switch ($Tool) {
     }
     'scewin' {
         $sce = Get-ChildItem $Manual -Directory -Filter 'SCEWIN*' -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $sce) { Fail 'SCEWIN folder not found in PUPPYOS Manual' }
+        if (-not $sce) { Fail 'SCEWIN folder not found in CuteOS Manual' }
         $exe = Join-Path $sce.FullName 'SCEWIN_64.exe'
         if (-not (Test-Path $exe)) { Fail 'SCEWIN_64.exe not found' }
         L 'SCEWIN is a fixed tool from AMI (no updates)' 'DarkGray'

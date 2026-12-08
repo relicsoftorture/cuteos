@@ -68,5 +68,5 @@ New-ItemProperty -Path $wu -Name TargetReleaseVersionInfo -PropertyType String -
 L 'feature-upgrade block (stay on 23H2) set'
 
 L 'done - opening the check report'
-$chk = Join-Path $PT.Root 'Check-PUPPYOS.ps1'
+$chk = Join-Path $PT.Root 'Check-CuteOS.ps1'
 if (Test-Path $chk) { & $chk }

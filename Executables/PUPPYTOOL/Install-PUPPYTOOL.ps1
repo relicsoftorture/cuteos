@@ -58,8 +58,8 @@ foreach ($f in 'version.txt', 'CuteOS-Hero.jpg', 'Install-PUPPYTOOL.ps1', 'PUPPY
     if ((Test-Path $src) -and ((Resolve-Path $src).Path -ne (Join-Path $PT.Dir $f))) { Copy-Item -LiteralPath $src -Destination $PT.Dir -Force }
 }
 # extras from the release zip (..\Extras) or the playbook (..\)
-foreach ($c in (Join-Path $PSScriptRoot '..\Extras\Check-PUPPYOS.ps1'), (Join-Path $PSScriptRoot '..\Check-PUPPYOS.ps1')) {
-    if (Test-Path $c) { Copy-Item $c (Join-Path $PT.Root 'Check-PUPPYOS.ps1') -Force; break }
+foreach ($c in (Join-Path $PSScriptRoot '..\Extras\Check-CuteOS.ps1'), (Join-Path $PSScriptRoot '..\Check-CuteOS.ps1')) {
+    if (Test-Path $c) { Copy-Item $c (Join-Path $PT.Root 'Check-CuteOS.ps1') -Force; break }
 }
 # 3.32.0: the media bar is built into PUPPYTOOL (Tray customization) - the old standalone one is retired by PUPPYTOOL itself
 # PawnIO modules (CPU temperature, LGPL-2.1, SHA-256 checked by PUPPYTOOL before use)
