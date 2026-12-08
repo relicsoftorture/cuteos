@@ -1,5 +1,5 @@
 ---
-# PUPPYOS task order. NIC bootstrap is intentionally first: install the wired NIC driver
+# CuteOS task order. NIC bootstrap is intentionally first: install the wired NIC driver
 # before Vain changes service startup modes, network services, or driver-search policy.
 actions:
   - !task: {path: 'puppyos\00-nic.yml'}
