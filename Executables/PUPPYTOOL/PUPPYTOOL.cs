@@ -4909,7 +4909,7 @@ static class GitHub
             HttpWebResponse h = ex.Response as HttpWebResponse;
             if (h != null && (int)h.StatusCode == 401) return "GitHub says the token is wrong or expired.";
             if (h != null && (int)h.StatusCode == 404) return "The token cannot access relicsoftorture/" + repo + ". Edit the fine-grained token and grant it access to this repository.";
-            if (h != null && (int)h.StatusCode == 403) return "GitHub denied access to relicsoftorture/" + repo + ". Check token repository selection and Contents: Read-only permission.";
+            if (h != null && (int)h.StatusCode == 403) return "GitHub denied access to relicsoftorture/" + repo + ". Check token repository selection and the required Contents permission.";
             return ex.Message;
         }
         catch (Exception ex) { return ex.Message; }
@@ -4919,7 +4919,9 @@ static class GitHub
         string err = TestRepo("puppytool");
         if (err.Length > 0) return err;
         err = TestRepo("trinity");
-        return err.Length > 0 ? err : TestRepo("incacontrol");
+        if (err.Length > 0) return err;
+        err = TestRepo("incacontrol");
+        return err.Length > 0 ? err : TestRepo("cuteos");
     }
     public static Version Ver(string s) { Version v; s = (s ?? "").Trim().TrimStart('v', 'V'); return Version.TryParse(s, out v) ? v : new Version(0, 0); }
     public static Version Installed(GhApp a) { try { return Ver(File.ReadAllText(a.VersionFile)); } catch { return new Version(0, 0); } }
