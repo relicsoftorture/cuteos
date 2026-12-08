@@ -1,5 +1,5 @@
 @echo off
-rem Shows which PUPPYOS parts applied. Read-only - changes nothing. The result opens in Notepad.
+rem Shows which CuteOS components are active. Read-only - changes nothing. The result opens in Notepad.
 if not exist "%ProgramData%\PUPPYOS\Check-PUPPYOS.ps1" (
   echo Check-PUPPYOS.ps1 is missing from %ProgramData%\PUPPYOS
   pause

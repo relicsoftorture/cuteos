@@ -1,6 +1,6 @@
 <#
-    Check-PUPPYOS.ps1 - PUPPYOS
-    Read-only. Shows in plain words which PUPPYOS parts applied. Changes nothing.
+    CuteOS system check
+    Read-only. Shows in plain words which CuteOS components are active. Changes nothing.
     Started by "Check PUPPYOS.bat" on the desktop. Also saved to C:\ProgramData\PUPPYOS\check.txt
 #>
 $ErrorActionPreference = 'SilentlyContinue'
@@ -15,7 +15,7 @@ $PD = Join-Path $env:ProgramData 'PUPPYOS'
 
 # wallpaper
 $wp = Reg 'HKCU:\Control Panel\Desktop' 'Wallpaper'
-Row 'Wallpaper' ($wp -like '*PUPPYOS*') "$wp"
+Row 'Wallpaper' ($wp -like '*CuteOS*') "$wp"
 
 # manual folder
 $man = Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual'
@@ -93,7 +93,8 @@ Row 'Device Cleanup' (Test-Path (Join-Path $env:ProgramFiles 'DeviceCleanup')) '
 $ptp = @(Get-Process PUPPYTOOL -ErrorAction SilentlyContinue) + @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match '[\\/]PUPPYTOOL\.ps1' })
 $ptp = @($ptp | Where-Object { $_ })
 Row 'PUPPYTOOL (tray)' ([bool]$ptp.Count) $(if ($ptp.Count) { 'running - right-click the P icon in the tray' } elseif (Get-ScheduledTask -TaskName 'PUPPYTOOL') { 'not running - starts at sign-in, or Start menu > PUPPYTOOL' } else { 'not installed' })
-Row 'PUPPYOS Desktop plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777778')) 'used by PUPPYTOOL when no game runs'
+Row 'CuteOS Low Latency plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777777')) 'used while a game runs'
+Row 'CuteOS Desktop plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777778')) 'default plan outside games'
 $cl = Join-Path $PD 'puppytool-clean.json'
 $clj = $null; try { $clj = Get-Content $cl -Raw | ConvertFrom-Json } catch { }
 Row 'Startup cleaner' ([bool]$clj) $(if ($clj) { "last run $($clj.last), $($clj.freedMB) MB freed" } else { 'not run yet - runs 90 s after sign-in' })
@@ -123,14 +124,14 @@ $ml = Join-Path $PD 'mtu.log'
 $mtuLine = if (Test-Path $ml) { @(Select-String -Path $ml -Pattern '-> MTU \d+|not changed' | Select-Object -Last 1) } else { @() }
 Row 'Auto MTU' ([bool]$mtuLine.Count) $(if ($mtuLine.Count) { ($mtuLine[0].Line -replace '^\S+\s+\S+\s+', '') } else { 'not run yet - runs once at first sign-in' })
 
-$hdr = "PUPPYOS check - {0}`r`n[ OK ] = applied   [ -- ] = not applied`r`n" -f (Get-Date)
+$hdr = "CuteOS check - {0}`r`n[ OK ] = applied   [ -- ] = not applied`r`n" -f (Get-Date)
 $text = $hdr + ($out -join "`r`n")
 Write-Host $text
 # Save and open the result in Notepad, so it never just flashes and closes - whether started from
 # the desktop .bat or by double-clicking this .ps1.
 $file = Join-Path $PD 'check.txt'
 try { Set-Content -LiteralPath $file -Value $text -Encoding UTF8 -ErrorAction Stop }
-catch { $file = Join-Path ([Environment]::GetFolderPath('Desktop')) 'PUPPYOS-check.txt'; Set-Content -LiteralPath $file -Value $text -Encoding UTF8 }
+catch { $file = Join-Path ([Environment]::GetFolderPath('Desktop')) 'CuteOS-check.txt'; Set-Content -LiteralPath $file -Value $text -Encoding UTF8 }
 $opened = $false
 try { Start-Process notepad.exe -ArgumentList ('"' + $file + '"') -ErrorAction Stop; $opened = $true } catch { }
 if (-not $opened) { Write-Host ''; Write-Host "Saved to $file"; Read-Host 'Press Enter to close' | Out-Null }
