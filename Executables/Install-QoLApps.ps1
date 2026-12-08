@@ -98,14 +98,21 @@ if ($healthy) {
         # running" at a later start).
         $running = { @(Get-Process Discord, Update -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" }).Count -gt 0 }
         foreach ($try in 1, 2) {
-            if ($try -eq 2 -and ((Test-Path (Join-Path $dc 'Update.exe')) -or (& $running))) { Log 'Discord: not retrying - an install is already there / running'; break }
-            $p = Start-Process -FilePath $f -ArgumentList '-s' -PassThru
+            if ($try -eq 2) {
+                if (& $running) { Log 'Discord: not retrying while the updater is still running'; break }
+                if (Test-Path -LiteralPath $dc) {
+                    Remove-Item -LiteralPath $dc -Recurse -Force -ErrorAction SilentlyContinue
+                    if (Test-Path -LiteralPath $dc) { Log 'Discord: retry skipped because the partial app directory could not be cleared'; break }
+                }
+                if (Test-Path -LiteralPath $sqTemp) { Remove-Item -LiteralPath $sqTemp -Recurse -Force -ErrorAction SilentlyContinue }
+            }
+            $p = Start-Process -FilePath $f -ArgumentList @('-s') -PassThru -WindowStyle Hidden
             $ok = $false
             for ($i = 0; $i -lt 120; $i++) {
                 Start-Sleep -Seconds 2
                 if ((Test-Path (Join-Path $dc 'Update.exe')) -and (Get-ChildItem -LiteralPath $dc -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
                         Where-Object { Test-Path (Join-Path $_.FullName 'Discord.exe') })) { $ok = $true; break }
-                if ($p.HasExited -and $i -gt 15) { break }
+                if ($p.HasExited -and $i -gt 15 -and -not (& $running)) { break }
             }
             Log ("Discord install attempt {0}: {1}" -f $try, $(if ($ok) { 'installed' } else { 'NOT finished' }))
             if ($ok) { break }
