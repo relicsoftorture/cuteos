@@ -82,8 +82,7 @@ if (Test-Path -LiteralPath $dc) {
 }
 $sqTemp = Join-Path $env:LOCALAPPDATA 'SquirrelTemp'
 if (Test-Path -LiteralPath $sqTemp) { Remove-Item -LiteralPath $sqTemp -Recurse -Force -ErrorAction SilentlyContinue }
-{
-    $f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' 'DiscordSetup.exe'
+$f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' 'DiscordSetup.exe'
     if ($f -and (Test-Signed $f 'Discord')) {
         # 3.19: don't wait for the installer to exit - it can hang after installing (seen: 10 min
         # wait, then skipped). Watch for the installed files instead, max 4 minutes, one retry.
@@ -126,8 +125,6 @@ if (Test-Path -LiteralPath $sqTemp) { Remove-Item -LiteralPath $sqTemp -Recurse 
         }
     } elseif ($f) { Log 'Discord installer signature not as expected - NOT installed' }
     if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
-}
-
 # ---------------------------------------------------------------- 3. (3.23: Discord Fixer removed)
 # Discord keeps its normal desktop shortcut; remove a Fixer left over from an older PUPPYOS
 $oldFix = Join-Path $env:LOCALAPPDATA 'Discord\DiscordFixer.exe'
