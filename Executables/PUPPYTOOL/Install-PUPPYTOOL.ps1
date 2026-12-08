@@ -116,7 +116,9 @@ try {
 } catch { L ('logon task failed: ' + $_.Exception.Message) }
 try {
     $w = New-Object -ComObject WScript.Shell
-    $l = $w.CreateShortcut((Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\PUPPYTOOL.lnk'))
+    $oldShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\PUPPYTOOL.lnk'
+    if (Test-Path $oldShortcut) { Remove-Item -LiteralPath $oldShortcut -Force -ErrorAction SilentlyContinue }
+    $l = $w.CreateShortcut((Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\CuteTool.lnk'))
     if (Test-Path $exe) { $l.TargetPath = $exe; $l.Arguments = '' }
     else { $l.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'; $l.Arguments = '"' + (Join-Path $PT.Dir 'PUPPYTOOL.vbs') + '"' }
     $l.WorkingDirectory = $PT.Dir

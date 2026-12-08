@@ -90,7 +90,7 @@ $tl = Add-Item $menu 'Tools' $null
 Add-Sub $tl 'Check CuteOS' { Run-PS (Join-Path $PT.Root 'Check-PUPPYOS.ps1') } | Out-Null
 Add-Sub $tl 'Raw Accel curves (switch)' {
     $u = Join-Path $env:PUBLIC 'Desktop\CuteOS Manual\RawAccel\Alternatives\Use-Curve.ps1'
-    if (Test-Path $u) { Run-PS $u -Visible } else { $tray.ShowBalloonTip(3000, 'CuteTool', 'Use-Curve.ps1 not found in PUPPYOS Manual\RawAccel\Alternatives', 'Warning') }
+    if (Test-Path $u) { Run-PS $u -Visible } else { $tray.ShowBalloonTip(3000, 'CuteTool', 'Use-Curve.ps1 not found in CuteOS Manual\RawAccel\Alternatives', 'Warning') }
 } | Out-Null
 Add-Sub $tl 'Flush DNS' { & ipconfig.exe /flushdns | Out-Null; $tray.ShowBalloonTip(2000, 'CuteTool', 'DNS cache flushed.', 'Info') } | Out-Null
 Add-Sub $tl 'Clean temp files' {
@@ -101,7 +101,7 @@ Add-Sub $tl 'Clean temp files' {
     }
     $tray.ShowBalloonTip(2500, 'CuteTool', ("Removed {0} temp items (files in use were skipped)." -f $n), 'Info')
 } | Out-Null
-Add-Sub $tl 'Open CuteOS Manual' { Start-Process explorer.exe ('"' + (Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual') + '"') } | Out-Null
+Add-Sub $tl 'Open CuteOS Manual' { Start-Process explorer.exe ('"' + (Join-Path $env:PUBLIC 'Desktop\CuteOS Manual') + '"') } | Out-Null
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 Add-Item $menu 'Exit CuteTool' { $script:quit = $true; $tray.Visible = $false; [System.Windows.Forms.Application]::Exit() } | Out-Null
 $tray.ContextMenuStrip = $menu
