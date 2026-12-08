@@ -1,11 +1,11 @@
 ---
-# PUPPYOS 3.32.0 - the settings ticked in the "PUPPYOS tweak checklist" (AwayTweaks, the Away .bat
+# CuteOS 3.32.0 - the settings ticked in the "PUPPYOS tweak checklist" (AwayTweaks, the Away .bat
 # files and deathPlaybook, compared against PUPPYOS). Only values PUPPYOS did not set before;
 # where PUPPYOS already had a different value, PUPPYOS keeps its own (see the Conflicts sheet).
 # NIC keywords, netsh, the GPU driver key, memory compression, bcdedit and non-Microsoft
 # scheduled tasks are in Executables\Apply-Checklist.ps1 (run at the end of this file).
 actions:
-  - !status: {status: 'PUPPYOS: checklist tweaks'}
+  - !status: {status: 'CuteOS: checklist tweaks'}
   # ---- registry
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowCopilotButton', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\Shell\Copilot\BingChat', value: 'IsUserEligible', type: REG_DWORD, data: '0'}

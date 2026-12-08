@@ -1,5 +1,5 @@
 ---
-# PUPPYOS tweak sets, in the order they apply (a later section wins if two ever set the same value;
+# CuteOS tweak sets, in the order they apply (a later section wins if two ever set the same value;
 # today none do - zero conflicts across the playbook).
 #   1. envy    2. nvrx    3. Hyyote (in-depth guide only)    4. Opline
 
@@ -9,7 +9,7 @@ actions:
   # ==========================================================================
   # Tweaks from the user-supplied Envy config (0__Envy_-_Copy.bat) that were NOT already in the playbook.
   # Values that already existed with the same data were skipped. Values that exist with a DIFFERENT data were left untouched (pending user decision).
-  - !status: {status: 'PUPPYOS: Envy config tweaks (new values only)'}
+  - !status: {status: 'CuteOS: Envy config tweaks (new values only)'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NoLazyMode', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '10'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnergySaverState', type: REG_DWORD, data: '0'}
@@ -97,7 +97,7 @@ actions:
   # 2. NVRX  (was 12-nvrx-extras.yml)
   # ==========================================================================
   # nvrx-derived additions (reimplemented as plain values). Conflicts with existing playbook values were NOT applied: playbook wins.
-  - !status: {status: 'PUPPYOS: nvrx-derived performance extras'}
+  - !status: {status: 'CuteOS: nvrx-derived performance extras'}
   # Keep the MMCSS service available; ThreadBoost opts DWM in at runtime with DwmEnableMMCSS.
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\MMCSS', value: 'Start', type: REG_DWORD, data: '2'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', type: REG_DWORD, data: '0'}
@@ -133,7 +133,7 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\sfloppy', value: 'Start', type: REG_DWORD, data: '4'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\scfilter', value: 'Start', type: REG_DWORD, data: '4'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\SpatialGraphFilter', value: 'Start', type: REG_DWORD, data: '4'}
-  - !status: {status: 'PUPPYOS: nvrx-derived ads/tips, sync and experiments off'}
+  - !status: {status: 'CuteOS: nvrx-derived ads/tips, sync and experiments off'}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo', value: 'Enabled', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'DisableSearchBoxSuggestions', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'DisableSearchBoxSuggestions', type: REG_DWORD, data: '1'}
@@ -210,7 +210,7 @@ actions:
   #
   # Only existing services are touched; nothing is created. Per-user services (*UserSvc) are disabled
   # on their template, which stops the per-user copies from the next logon.
-  - !status: {status: 'PUPPYOS: Hyyote in-depth guide (services and drivers)'}
+  - !status: {status: 'CuteOS: Hyyote in-depth guide (services and drivers)'}
   - !powerShell: {command: '$log = Join-Path $env:ProgramData "PUPPYOS\hyyote-guide.log"; New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null; $names = @("AppMgmt","ApxSvc","BITS","CDPSvc","CDPUserSvc","CredentialEnrollmentManagerUserSvc","DevicesFlowUserSvc","StorSvc","WpnService","WpnUserService","amdgpio2","amdi2c","AmdK8","AmdPPM","amdsata","amdsbs","amdxata","AppleSSD","BthEnum","BthLEEnum","BthMini","BTHMODEM","BTHPORT","BTHUSB","HidBatt","HidBth","i8042prt","Microsoft_Bluetooth_AvrcpTransport","RFCOMM","swenum","WacomPen"); foreach ($n in $names) { $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$n"; if (Test-Path $k) { $old = (Get-ItemProperty -Path $k -Name Start -ErrorAction SilentlyContinue).Start; Set-ItemProperty -Path $k -Name Start -Value 4 -Type DWord -ErrorAction SilentlyContinue; Add-Content -Path $log -Value ("{0}  {1}: Start {2} -> 4" -f (Get-Date -Format s), $n, $old) } else { Add-Content -Path $log -Value ("{0}  {1}: not present, skipped" -f (Get-Date -Format s), $n) } }', runas: currentUserElevated, wait: true}
 
   # ==========================================================================
@@ -221,7 +221,7 @@ actions:
   #
   # NVIDIA: Opline's values win, including the preemption-off doctrine, as chosen.
   # Everything else: only values that do NOT conflict with what PUPPYOS already sets.
-  - !status: {status: 'PUPPYOS: Opline selections'}
+  - !status: {status: 'CuteOS: Opline selections'}
 
   # ---- NVIDIA registry (Opline values, preemption OFF)
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}

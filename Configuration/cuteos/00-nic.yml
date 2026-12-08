@@ -4,5 +4,5 @@
 # actions can change services or driver-search policy needed by Plug and Play.
 # This stage is intentionally offline/local: no downloads or Windows Update dependency.
 actions:
-  - !status: {status: 'PUPPYOS: installing network driver before system tweaks'}
+  - !status: {status: 'CuteOS: installing network driver before system tweaks'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-NicDriver.ps1"', runas: currentUserElevated, exeDir: true, wait: true}

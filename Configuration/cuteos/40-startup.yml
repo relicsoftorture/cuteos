@@ -5,5 +5,5 @@
 # Log: %ProgramData%\PUPPYOS\install-startup.log
 
 actions:
-  - !status: {status: 'PUPPYOS: NVIDIA profile, IMOD'}
+  - !status: {status: 'CuteOS: NVIDIA profile, IMOD'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\PUPPYOS-Install-Startup.ps1"', runas: currentUserElevated, wait: true}
