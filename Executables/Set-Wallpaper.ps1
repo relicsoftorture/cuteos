@@ -15,7 +15,7 @@ function Log([string]$m) {
     Write-Host $line
     try { Add-Content -LiteralPath $LogPath -Value $line -Encoding UTF8 } catch { }
 }
-$p = Join-Path $env:SystemRoot 'Web\Wallpaper\PUPPYOS\wallpaper.png'
+$p = Join-Path $env:SystemRoot 'Web\Wallpaper\CuteOS\CuteOS-Wallpaper.png'
 Log ("user={0} file={1} exists={2}" -f $env:USERNAME, $p, (Test-Path $p))
 if (-not (Test-Path -LiteralPath $p)) { Log 'ERROR: wallpaper file missing - cannot apply'; exit 1 }
 
