@@ -1,5 +1,5 @@
 <#
-    PUPPYTOOL.ps1 - PUPPYOS tray tool
+    PUPPYTOOL.ps1 - CuteOS tray tool
     Tray icon (right-click):
       Power plan  - Auto (Low Latency while a game runs, Desktop otherwise) / always Low Latency /
                     always Desktop. Games: C:\ProgramData\PUPPYOS\puppytool.json ("games", process
@@ -47,7 +47,7 @@ function New-PTIcon([string]$hex) {
 $icoLow = New-PTIcon '#FF5AA0'; $icoDesk = New-PTIcon '#5B8DEF'
 
 $tray = New-Object System.Windows.Forms.NotifyIcon
-$tray.Icon = $icoLow; $tray.Visible = $true; $tray.Text = 'PUPPYTOOL'
+$tray.Icon = $icoLow; $tray.Visible = $true; $tray.Text = 'CuteTool'
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 function Add-Item($parent, [string]$text, [scriptblock]$action) {
     $i = New-Object System.Windows.Forms.ToolStripMenuItem $text
@@ -74,7 +74,7 @@ $mDesk = Add-Sub $pp 'Always PUPPYOS Desktop (quiet, turbo off)' { Set-Mode 'Des
 Add-Sub $pp 'Edit game list...' { Start-Process notepad.exe ('"' + $PT.Config + '"') } | Out-Null
 if (-not $hasDesk) { $mAuto.Enabled = $false; $mDesk.Enabled = $false }
 
-Add-Item $menu 'Repair PUPPYOS' {
+Add-Item $menu 'Repair CuteOS' {
     $tray.ShowBalloonTip(3000, 'PUPPYTOOL', 'Repairing PUPPYOS... the check report opens when done.', 'Info')
     Run-PS (Join-Path $PSScriptRoot 'PUPPYTOOL-Repair.ps1')
 } | Out-Null
@@ -89,7 +89,7 @@ Add-Item $menu 'Clean now (temp + caches)' {
 $tl = Add-Item $menu 'Tools' $null
 Add-Sub $tl 'Check PUPPYOS' { Run-PS (Join-Path $PT.Root 'Check-PUPPYOS.ps1') } | Out-Null
 Add-Sub $tl 'Raw Accel curves (switch)' {
-    $u = Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual\RawAccel\Alternatives\Use-Curve.ps1'
+    $u = Join-Path $env:PUBLIC 'Desktop\CuteOS Manual\RawAccel\Alternatives\Use-Curve.ps1'
     if (Test-Path $u) { Run-PS $u -Visible } else { $tray.ShowBalloonTip(3000, 'PUPPYTOOL', 'Use-Curve.ps1 not found in PUPPYOS Manual\RawAccel\Alternatives', 'Warning') }
 } | Out-Null
 Add-Sub $tl 'Flush DNS' { & ipconfig.exe /flushdns | Out-Null; $tray.ShowBalloonTip(2000, 'PUPPYTOOL', 'DNS cache flushed.', 'Info') } | Out-Null

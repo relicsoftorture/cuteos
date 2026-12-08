@@ -72,18 +72,24 @@ else {
 
 # ---------------------------------------------------------------- 2. Discord
 $dc = Join-Path $env:LOCALAPPDATA 'Discord'
-# A broken Electron/Squirrel update can leave Discord with a valid Update.exe but missing or
-# mismatched app files, producing a main-process JavaScript error. Reinstall the app binaries
-# cleanly during PUPPYOS setup while preserving the user's %APPDATA%\\discord profile.
-Get-Process Discord, Update -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" } | Stop-Process -Force -ErrorAction SilentlyContinue
-if (Test-Path -LiteralPath $dc) {
-    Remove-Item -LiteralPath $dc -Recurse -Force -ErrorAction SilentlyContinue
-    Log 'Discord: removed previous app binaries for a clean repair (user profile preserved)'
-}
-$sqTemp = Join-Path $env:LOCALAPPDATA 'SquirrelTemp'
-if (Test-Path -LiteralPath $sqTemp) { Remove-Item -LiteralPath $sqTemp -Recurse -Force -ErrorAction SilentlyContinue }
-$f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' 'DiscordSetup.exe'
+# Keep a healthy existing install. For a broken install, download and verify the official installer
+# before stopping Discord or removing any application files. The user's %APPDATA%\\discord profile is preserved.
+$existingApp = Get-ChildItem -LiteralPath $dc -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName 'Discord.exe') } | Select-Object -First 1
+$healthy = (Test-Path (Join-Path $dc 'Update.exe')) -and ($null -ne $existingApp)
+if ($healthy) {
+    Log 'Discord: existing installation is healthy - skipped'
+} else {
+    $f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' 'DiscordSetup.exe'
     if ($f -and (Test-Signed $f 'Discord')) {
+        Get-Process Discord, Update -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $dc) {
+            Remove-Item -LiteralPath $dc -Recurse -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $dc) { throw 'Discord: could not remove the broken app directory; refusing to run installer over a partial install' }
+            Log 'Discord: removed broken app binaries for a clean repair (user profile preserved)'
+        }
+        $sqTemp = Join-Path $env:LOCALAPPDATA 'SquirrelTemp'
+        if (Test-Path -LiteralPath $sqTemp) { Remove-Item -LiteralPath $sqTemp -Recurse -Force -ErrorAction SilentlyContinue }
         # 3.19: don't wait for the installer to exit - it can hang after installing (seen: 10 min
         # wait, then skipped). Watch for the installed files instead, max 4 minutes, one retry.
         # 3.24.1: the installer and Discord's first-start updater are never killed mid-way any more, and
@@ -123,8 +129,9 @@ $f = Get-File 'https://discord.com/api/downloads/distributions/app/installers/la
                 Get-Process Discord -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dc*" } | Stop-Process -Force -ErrorAction SilentlyContinue
             }
         }
-    } elseif ($f) { Log 'Discord installer signature not as expected - NOT installed' }
+    } elseif ($f) { Log 'Discord installer signature not as expected - NOT installed; existing app files were left untouched' }
     if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+}
 # ---------------------------------------------------------------- 3. (3.23: Discord Fixer removed)
 # Discord keeps its normal desktop shortcut; remove a Fixer left over from an older PUPPYOS
 $oldFix = Join-Path $env:LOCALAPPDATA 'Discord\DiscordFixer.exe'

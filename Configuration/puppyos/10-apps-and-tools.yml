@@ -7,28 +7,25 @@
 # Logs: %ProgramData%\PUPPYOS\extras.log
 
 actions:
-  - !status: {status: 'PUPPYOS: apps and tools'}
+  - !status: {status: 'CuteOS: apps and tools'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # PUPPYOS Media Bar (own window, no Windhawk). Log: media-bar.log
   # Remove remnants from older PUPPYOS builds that included Raw Accel.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Remove-RawAccel.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # Everything search + Discord (downloaded, signature / checksum checked). Log: qol-apps.log
-  - !status: {status: 'PUPPYOS: installing Everything and Discord'}
+  - !status: {status: 'CuteOS: installing Everything and Discord'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-QoLApps.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # Device Cleanup (Uwe Sieber), downloaded from the author's site, not run. Log: devicecleanup.log
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-DeviceCleanup.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
-  # Manual folder (CRU guide + SCEWIN) -> Desktop\PUPPYOS Manual for every user
-  - !cmd: {command: 'if exist "%CD%\Manual" xcopy /e /i /y /q "%CD%\Manual" "%PUBLIC%\Desktop\PUPPYOS Manual"', runas: currentUserElevated, exeDir: true, wait: true}
+  # Manual folder (CRU guide + SCEWIN) -> Desktop\CuteOS Manual for every user
+  - !cmd: {command: 'if exist "%CD%\Manual" xcopy /e /i /y /q "%CD%\Manual" "%PUBLIC%\Desktop\CuteOS Manual"', runas: currentUserElevated, exeDir: true, wait: true}
   # Check-PUPPYOS.bat: plain-language report of what applied -> Desktop
-  - !cmd: {command: 'copy /y "%CD%\Check-PUPPYOS.bat" "%PUBLIC%\Desktop\Check PUPPYOS.bat"', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'copy /y "%CD%\Check-PUPPYOS.bat" "%PUBLIC%\Desktop\Check CuteOS.bat"', runas: currentUserElevated, exeDir: true, wait: true}
   - !cmd: {command: 'if not exist "%ProgramData%\PUPPYOS" mkdir "%ProgramData%\PUPPYOS"', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'copy /y "%CD%\PUPPYOS-Base.nip" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Check-PUPPYOS.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-GPU.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\nvidiaProfileInspector.exe" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Tools\XHCI-IMOD-Interval.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Install-Extras.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-IMOD.bat" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Install-Startup.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\Apply-Network.ps1" "%ProgramData%\PUPPYOS\" >nul & copy /y "%CD%\PUPPYOS-Network.bat" "%ProgramData%\PUPPYOS\" >nul', runas: currentUserElevated, exeDir: true, wait: true}
-  # Install and apply the bundled PUPPYOS wallpaper for the signed-in user.
-  # Keep the copy and apply steps separate so a failed copy cannot be hidden by a later command.
-  - !cmd: {command: 'if not exist "C:\Windows\Web\Wallpaper\PUPPYOS" mkdir "C:\Windows\Web\Wallpaper\PUPPYOS"', runas: currentUserElevated, wait: true}
-  - !cmd: {command: 'copy /y "%CD%\wallpaper.png" "C:\Windows\Web\Wallpaper\PUPPYOS\wallpaper.png" >nul', runas: currentUserElevated, exeDir: true, wait: true}
-  - !cmd: {command: 'copy /y "%CD%\Set-Wallpaper.ps1" "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1" >nul', runas: currentUserElevated, exeDir: true, wait: true}
-  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1"', runas: currentUserElevated, wait: true}
+  # Install the requested CuteOS anime wallpaper only when the replacement asset is present.
+  # The legacy wallpaper.png is intentionally not copied or applied.
+  - !cmd: {command: 'if exist "%CD%\CuteOS-Wallpaper.png" (if not exist "C:\Windows\Web\Wallpaper\CuteOS" mkdir "C:\Windows\Web\Wallpaper\CuteOS" & copy /y "%CD%\CuteOS-Wallpaper.png" "C:\Windows\Web\Wallpaper\CuteOS\CuteOS-Wallpaper.png" >nul & copy /y "%CD%\Set-Wallpaper.ps1" "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1" >nul & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1") else (echo CuteOS wallpaper asset not present; leaving the current wallpaper unchanged)', runas: currentUserElevated, exeDir: true, wait: true}
   # Import the bundled NVIDIA profile during setup (same .nip used by PUPPYTOOL).
   - !cmd: {command: '"%ProgramData%\\PUPPYOS\\nvidiaProfileInspector.exe" -silentImport "%ProgramData%\\PUPPYOS\\PUPPYOS-Base.nip"', runas: currentUserElevated, wait: true}
   # Apply a predictable ACL to the shared tools folder and reset child inheritance.
@@ -41,6 +38,8 @@ actions:
   - !cmd: {command: 'if exist "%SystemRoot%\IMOD\xHCIImodDisable.exe" (echo xHCI IMOD tool OK at %SystemRoot%\IMOD) else (echo xHCI IMOD tool MISSING at %SystemRoot%\IMOD)', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'if exist "%SystemRoot%\rwe" rmdir /s /q "%SystemRoot%\rwe"', runas: currentUserElevated, wait: true}
   # PUPPYTOOL tray app, settings backup/restore and tools.
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-PowerPlans.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # CuteTool tray app, settings backup/restore and tools.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\Install-PUPPYTOOL.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # CRU profile import, with automatic revert on first sign-in.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\PUPPYTOOL\PUPPYTOOL-Tools.ps1" -Tool cru -NoLaunch', runas: currentUserElevated, wait: true}

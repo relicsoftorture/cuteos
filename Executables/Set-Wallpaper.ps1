@@ -1,6 +1,6 @@
 <#
-    Set-Wallpaper.ps1 - PUPPYOS
-    Sets C:\Windows\Web\Wallpaper\PUPPYOS\wallpaper.png as the desktop wallpaper (Fill) for the
+    Set-Wallpaper.ps1 - CuteOS
+    Sets C:\Windows\Web\Wallpaper\CuteOS\CuteOS-Wallpaper.png as the desktop wallpaper (Fill) for the
     account running the install, and applies it right away.
     (3.9.0 did this inline in the YAML; AME stripped the quotes around "user32.dll", the C# failed to
     compile and the wallpaper was never applied.)
@@ -27,13 +27,13 @@ try {
 
     $src = @'
 using System.Runtime.InteropServices;
-public static class PuppyWallpaperNative {
+public static class CuteOSWallpaperNative {
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern int SystemParametersInfoW(int uAction, int uParam, string lpvParam, int fuWinIni);
 }
 '@
-    if (-not ('PuppyWallpaperNative' -as [type])) { Add-Type -TypeDefinition $src -ErrorAction Stop }
-    $r = [PuppyWallpaperNative]::SystemParametersInfoW(20, 0, $p, 3)   # SPI_SETDESKWALLPAPER, update ini + broadcast
+    if (-not ('CuteOSWallpaperNative' -as [type])) { Add-Type -TypeDefinition $src -ErrorAction Stop }
+    $r = [CuteOSWallpaperNative]::SystemParametersInfoW(20, 0, $p, 3)   # SPI_SETDESKWALLPAPER, update ini + broadcast
     if ($r -eq 0) {
         $win32 = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
         throw "SystemParametersInfoW failed (Win32 error $win32)"
