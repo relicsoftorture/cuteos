@@ -2,8 +2,8 @@
 # CuteOS task order. NIC bootstrap is intentionally first: install the wired NIC driver
 # before Vain changes service startup modes, network services, or driver-search policy.
 actions:
-  - !task: {path: 'puppyos\00-nic.yml'}
-  - !task: {path: 'puppyos\00-start.yml'}
+  - !task: {path: 'cuteos\00-nic.yml'}
+  - !task: {path: 'cuteos\00-start.yml'}
   - !task: {path: 'vain\01-setup.yml'}
   - !task: {path: 'vain\02-security.yml'}
   - !task: {path: 'vain\03-apps.yml'}
@@ -16,10 +16,10 @@ actions:
   - !task: {path: 'vain\10-explorer.yml'}
   - !task: {path: 'vain\11-system.yml'}
   - !task: {path: 'vain\12-finalize.yml'}
-  - !task: {path: 'puppyos\10-apps-and-tools.yml'}
+  - !task: {path: 'cuteos\10-apps-and-tools.yml'}
   - !task: {path: 'vain\13-network.yml'}
-  - !task: {path: 'puppyos\20-tweaks.yml'}
-  - !task: {path: 'puppyos\25-checklist.yml'}
-  - !task: {path: 'puppyos\30-network.yml'}
-  - !task: {path: 'puppyos\40-startup.yml'}
-  - !task: {path: 'puppyos\99-finish.yml'}
+  - !task: {path: 'cuteos\20-tweaks.yml'}
+  - !task: {path: 'cuteos\25-checklist.yml'}
+  - !task: {path: 'cuteos\30-network.yml'}
+  - !task: {path: 'cuteos\40-startup.yml'}
+  - !task: {path: 'cuteos\99-finish.yml'}
