@@ -81,7 +81,7 @@ static class SystemTools
     {
         DataGridView grid; List<AutorunItem> items=new List<AutorunItem>(); ComboBox category; TextBox search; Label status;
         static readonly string[] Categories=new string[]{"Everything","Logon","Scheduled Tasks","Image Hijacks","Startup folders"};
-        const string DisabledSuffix=" [PUPPYTOOL disabled]";
+        const string DisabledSuffix=" [CuteTool disabled]";
         public AutorunsForm():base("CuteTool Autoruns","Find and manage apps that start with Windows. Changes can be restored.",1120,760,true)
         {
             Label(this,"CATEGORY",20,78,100,20,Theme.Muted).Visible=false;
@@ -333,7 +333,7 @@ static class SystemTools
                 try { string dest=it.FilePath+".puppy-disabled"; if(restore){if(File.Exists(dest))File.Move(dest,it.FilePath);} else if(File.Exists(it.FilePath))File.Move(it.FilePath,dest); }
                 catch(Exception ex){MessageBox.Show(this,ex.Message,"Autoruns",MessageBoxButtons.OK,MessageBoxIcon.Error);}
             } else if(it.Kind=="task") {
-                try { string action=restore?"/Enable":"/Disable"; ProcessStartInfo psi=new ProcessStartInfo("schtasks.exe","/Change /TN \""+it.TaskName+"\" "+action); psi.UseShellExecute=false;psi.CreateNoWindow=true;Process p=Process.Start(psi);p.WaitForExit();if(p.ExitCode!=0)throw new InvalidOperationException("Task Scheduler rejected the change. Run PuppyTool as administrator."); }
+                try { string action=restore?"/Enable":"/Disable"; ProcessStartInfo psi=new ProcessStartInfo("schtasks.exe","/Change /TN \""+it.TaskName+"\" "+action); psi.UseShellExecute=false;psi.CreateNoWindow=true;Process p=Process.Start(psi);p.WaitForExit();if(p.ExitCode!=0)throw new InvalidOperationException("Task Scheduler rejected the change. Run CuteTool as administrator."); }
                 catch(Exception ex){MessageBox.Show(this,ex.Message,"Autoruns",MessageBoxButtons.OK,MessageBoxIcon.Error);}
             }
             LoadRows();
