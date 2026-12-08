@@ -6,7 +6,7 @@
 $ErrorActionPreference = 'Stop'
 $lowGuid = '77777777-7777-7777-7777-777777777777'
 $desktopGuid = '77777777-7777-7777-7777-777777777778'
-$pow = Join-Path $PSScriptRoot 'PUPPYOS_Low_Latency.pow'
+$pow = Join-Path $PSScriptRoot 'CuteOS_Low_Latency.pow'
 $logRoot = Join-Path $env:ProgramData 'PUPPYOS'
 $log = Join-Path $logRoot 'powerplans.log'
 New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
@@ -23,7 +23,13 @@ if (-not (Test-Path -LiteralPath $pow)) { throw "Bundled Low Latency power plan 
 # Replace the managed Low Latency scheme with the bundled version under the stable GUID CuteTool expects.
 if (Has-Plan $lowGuid) { & powercfg.exe /delete $lowGuid | Out-Null }
 & powercfg.exe /import $pow $lowGuid
-if ($LASTEXITCODE -ne 0 -or -not (Has-Plan $lowGuid)) { throw 'Could not import the CuteOS Low Latency power plan.' }
+if ($LASTEXITCODE -ne 0 -or -not (Has-Plan $lowGuid)) {
+    Write-Log 'The .pow import failed; trying the command-based fallback.'
+    $fallback = Join-Path $PSScriptRoot 'CuteOS-PowerPlan.cmd'
+    if (-not (Test-Path -LiteralPath $fallback)) { throw 'The .pow import failed and the fallback script is missing.' }
+    & cmd.exe /c ('"' + $fallback + '"')
+    if ($LASTEXITCODE -ne 0 -or -not (Has-Plan $lowGuid)) { throw 'Both the .pow import and fallback plan creation failed.' }
+}
 & powercfg.exe /changename $lowGuid 'CuteOS Low Latency' 'CuteOS gaming plan: latency-focused settings'
 if ($LASTEXITCODE -ne 0) { throw 'Could not rename the Low Latency power plan.' }
 Write-Log 'Imported and named CuteOS Low Latency.'

@@ -1,12 +1,12 @@
 @echo off
-rem PUPPYOS power plan built with powercfg commands (fallback if importing the .pow fails). Same settings as PUPPYOS_Low_Latency.pow.
+rem CuteOS power plan built with powercfg commands (fallback if importing the .pow fails). Same settings as CuteOS_Low_Latency.pow.
 rem Settings that do not exist on this Windows build just print an error and are skipped.
 setlocal
 set G=77777777-7777-7777-7777-777777777777
 powercfg /delete %G% >nul 2>&1
 powercfg /duplicatescheme 381b4222-f694-41f0-9685-ff5bb260df2e %G% >nul
 if errorlevel 1 (echo Could not create the plan & exit /b 1)
-powercfg /changename %G% "PUPPYOS" "14700KF Low Latency v2" >nul
+powercfg /changename %G% "CuteOS Low Latency" "CuteOS gaming plan: latency-focused settings" >nul
 rem Deep Sleep off (Idle Resiliency)
 powercfg /setacvalueindex %G% 2e601130-5351-4d9d-8e04-252966bad054 d502f7ee-1dc7-4efd-a55d-f04b6f5c0545 0 >nul 2>&1
 powercfg /setdcvalueindex %G% 2e601130-5351-4d9d-8e04-252966bad054 d502f7ee-1dc7-4efd-a55d-f04b6f5c0545 0 >nul 2>&1
