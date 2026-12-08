@@ -4872,7 +4872,7 @@ static class GitHub
     public const string Owner = "relicsoftorture";
     static readonly string TokenFile = Path.Combine(Config.Root, "github-token.bin");
     public static readonly GhApp[] Apps = {
-        new GhApp("puppytool", "CuteTool", "PUPPYTOOL/version.txt", @"PUPPYTOOL\Install-PUPPYTOOL.ps1", Path.Combine(Config.Root, @"PUPPYTOOL\version.txt")) };
+        new GhApp("cutetool", "CuteTool", "PUPPYTOOL/version.txt", @"PUPPYTOOL\Install-PUPPYTOOL.ps1", Path.Combine(Config.Root, @"PUPPYTOOL\version.txt")) };
     // PUPPYTRINITY (relicsoftorture/trinity) ships a prebuilt zip instead - see class Trinity
     public static string Status = "";
     public static bool HasToken { get { return File.Exists(TokenFile); } }
@@ -4916,7 +4916,7 @@ static class GitHub
     }
     public static string Test()
     {
-        string err = TestRepo("puppytool");
+        string err = TestRepo("cutetool");
         if (err.Length > 0) return err;
         err = TestRepo("trinity");
         if (err.Length > 0) return err;
@@ -5253,7 +5253,7 @@ class GitHubForm : PWindow
     {
         app = a; TopMost = true;
         PCard access = new PCard(this, "UPDATE ACCESS", 20, 88, 520, 214);
-        Ui.Wrap(access, "CuteTool, Trinity and INCA Control update from private GitHub repositories. Grant access to relicsoftorture/cuteos with Contents: Read and write (power-plan publishing), and relicsoftorture/puppytool, /trinity and /incacontrol with Contents: Read-only (updates). The token is encrypted for your Windows account and is never stored as plain text.", 16, 42, 486, 66, Theme.Muted, 8.5f);
+        Ui.Wrap(access, "CuteTool, Trinity and INCA Control update from private GitHub repositories. Grant access to relicsoftorture/cuteos with Contents: Read and write (power-plan publishing), and relicsoftorture/cutetool, /trinity and /incacontrol with Contents: Read-only (updates). The token is encrypted for your Windows account and is never stored as plain text.", 16, 42, 486, 66, Theme.Muted, 8.5f);
         Ui.Text(access, "GitHub fine-grained token", 16, 118, Theme.Text, 8.5f, true);
         tok = new PInput(access, "", 16, 142, 486, 38, false); tok.Box.UseSystemPasswordChar = true;
         st = Ui.Wrap(access, (GitHub.HasToken ? "A token is saved. " : "No token saved yet. ") + GitHub.Status, 16, 184, 486, 24, Theme.Muted, 8f);
