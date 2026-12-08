@@ -13,7 +13,7 @@
        gaming), friend activity off.
        Note: SpotX blocks Spotify ads, which Spotify's terms don't allow - account risk is yours.
     5. MSI Afterburner (download.msi.com) - silent install (/S, may include RivaTuner), signature
-       checked (Micro-Star). Scheduled task "PUPPYOS Afterburner": at every logon, highest
+       checked (Micro-Star). Scheduled task "CuteOS Afterburner": at every logon, highest
        privileges, runs MSIAfterburner.exe -Profile1, so the GPU tune saved in profile slot 1
        launches and applies at start. Don't also tick "Start with Windows" inside Afterburner.
 
@@ -206,8 +206,8 @@ if (Test-Path $abExe) {
         $trg.Delay = 'PT10S'
         $prn = New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Highest
         $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
-        Register-ScheduledTask -TaskName 'PUPPYOS Afterburner' -Action $act -Trigger $trg -Principal $prn -Settings $set -Force | Out-Null
-        Log 'scheduled task "PUPPYOS Afterburner" (logon, highest, -Profile1) created'
+        Register-ScheduledTask -TaskName 'CuteOS Afterburner' -Action $act -Trigger $trg -Principal $prn -Settings $set -Force | Out-Null
+        Log 'scheduled task "CuteOS Afterburner" (logon, highest, -Profile1) created'
     } catch { Log ('Afterburner startup task failed: ' + $_.Exception.Message) }
 }
 
