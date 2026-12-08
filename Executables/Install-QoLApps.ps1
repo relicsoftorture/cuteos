@@ -201,6 +201,10 @@ else {
 }
 if (Test-Path $abExe) {
     try {
+        if (Get-ScheduledTask -TaskName 'PUPPYOS Afterburner' -ErrorAction SilentlyContinue) {
+            Unregister-ScheduledTask -TaskName 'PUPPYOS Afterburner' -Confirm:$false -ErrorAction SilentlyContinue
+            Log 'removed legacy PUPPYOS Afterburner task'
+        }
         $act = New-ScheduledTaskAction -Execute $abExe -Argument '-Profile1' -WorkingDirectory $abDir
         $trg = New-ScheduledTaskTrigger -AtLogOn
         $trg.Delay = 'PT10S'
