@@ -34,8 +34,15 @@ if ($LASTEXITCODE -ne 0 -or -not (Has-Plan $lowGuid)) {
 if ($LASTEXITCODE -ne 0) { throw 'Could not rename the Low Latency power plan.' }
 Write-Log 'Imported and named CuteOS Low Latency.'
 
-# Create a distinct Desktop scheme from Low Latency, retaining all other settings.
-if (-not (Has-Plan $desktopGuid)) {
+# Prefer a separately exported Desktop .pow when one is shipped. Otherwise create a distinct
+# Desktop scheme from Low Latency; PT-EnsureDesktopPlan applies the built-in desktop CPU policy.
+$desktopPow = Join-Path $PSScriptRoot 'CuteOS_Desktop.pow'
+if (Test-Path -LiteralPath $desktopPow) {
+    if (Has-Plan $desktopGuid) { & powercfg.exe /delete $desktopGuid | Out-Null }
+    & powercfg.exe /import $desktopPow $desktopGuid
+    if ($LASTEXITCODE -ne 0 -or -not (Has-Plan $desktopGuid)) { throw 'Could not import the bundled CuteOS Desktop power plan.' }
+    Write-Log 'Imported bundled CuteOS Desktop .pow.'
+} elseif (-not (Has-Plan $desktopGuid)) {
     & powercfg.exe /duplicatescheme $lowGuid $desktopGuid | Out-Null
     if ($LASTEXITCODE -ne 0 -or -not (Has-Plan $desktopGuid)) { throw 'Could not create the CuteOS Desktop power plan.' }
 }
