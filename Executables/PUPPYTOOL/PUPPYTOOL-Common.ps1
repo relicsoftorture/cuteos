@@ -63,7 +63,7 @@ function PT-EnsureDesktopPlan {
         }
         if (-not (PT-PlanExists $PT.DeskGuid)) { return $false }
     }
-    & powercfg.exe -changename $PT.DeskGuid 'CuteOS Desktop' 'PUPPYTOOL: quiet plan while no game runs (turbo off, CPU may idle)' | Out-Null
+    & powercfg.exe -changename $PT.DeskGuid 'CuteOS Desktop' 'CuteOS: quiet plan while no game runs (turbo off, CPU may idle)' | Out-Null
     # when a desktop plan was shipped, it already carries the wanted values - don't re-apply the built-in ones
     if (-not $haveShipped) {
     $sub = '54533251-82be-4824-96c1-47b60b740d00'
