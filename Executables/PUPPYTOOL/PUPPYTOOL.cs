@@ -1,7 +1,7 @@
 // PUPPYTOOL.cs - CuteOS tray tool + HUD (C# 5, built on your PC by Windows' own .NET compiler)
 // Left- or right-click the tray icon: HUD (tabs Home / Config / Tools / RPC). HUD > Tools > More...: quick menu.
 // Power plan: CuteOS 14700KF profile (P-core min 100%, E-core min 5%); Auto switches on game state.
-// Games / mode: C:\ProgramData\CuteOS\puppytool.json
+// Games / mode: C:\ProgramData\PUPPYOS\puppytool.json
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -1423,7 +1423,7 @@ class RpcSettings
     public static readonly string FilePath = Path.Combine(Config.Root, "discord-rpc.json");
     public bool On = false;
     public string AppId = "";
-    public string Details = "Who's a good boy?", State = "Chilling on CUTEOS";
+    public string Details = "Enjoying CuteOS", State = "Chilling on CuteOS";
     public string GameDetails = "Playing {game}", GameState = "CuteOS \u2022 {plan}";
     public bool HideInGame = false;
     public string LargeImage = "paw", LargeText = "CUTEOS {version}", SmallImage = "", SmallText = "";
@@ -4858,7 +4858,7 @@ static class Diary
 // ---------------------------------------------------------------- GitHub updates
 // PUPPYTOOL (and Trinity) update themselves from their private GitHub repos (relicsoftorture/...).
 // The repos are private, so a read-only GitHub token is needed - saved encrypted for this Windows
-// user (DPAPI) in C:\ProgramData\CuteOS\github-token.bin, never in plain text.
+// user (DPAPI) in C:\ProgramData\PUPPYOS\github-token.bin, never in plain text.
 // A push to the repo's main branch IS the update: PUPPYTOOL reads <repo>/<version file>, and when it
 // is newer than the installed one it downloads the repo (zipball of main) and runs the install script
 // inside it, elevated. Never while a game runs. PUPPYTOOL keeps the previous version for rollback.
@@ -5251,7 +5251,7 @@ class GitHubForm : PWindow
     {
         app = a; TopMost = true;
         PCard access = new PCard(this, "UPDATE ACCESS", 20, 88, 520, 214);
-        Ui.Wrap(access, "CuteTool, Trinity and INCA Control update from private GitHub repositories. Your fine-grained token must include relicsoftorture/puppytool, relicsoftorture/trinity and relicsoftorture/incacontrol, with Contents: Read-only permission. The token is encrypted for your Windows account and is never stored as plain text.", 16, 42, 486, 66, Theme.Muted, 8.5f);
+        Ui.Wrap(access, "CuteTool, Trinity and INCA Control update from private GitHub repositories. Grant access to relicsoftorture/cuteos with Contents: Read and write (power-plan publishing), and relicsoftorture/puppytool, /trinity and /incacontrol with Contents: Read-only (updates). The token is encrypted for your Windows account and is never stored as plain text.", 16, 42, 486, 66, Theme.Muted, 8.5f);
         Ui.Text(access, "GitHub fine-grained token", 16, 118, Theme.Text, 8.5f, true);
         tok = new PInput(access, "", 16, 142, 486, 38, false); tok.Box.UseSystemPasswordChar = true;
         st = Ui.Wrap(access, (GitHub.HasToken ? "A token is saved. " : "No token saved yet. ") + GitHub.Status, 16, 184, 486, 24, Theme.Muted, 8f);
@@ -7007,7 +7007,7 @@ class SendForm : PWindow
 {
     readonly string[] map; PSeg seg; PInput tb, nb;
     public string Target = "alongside", PlanTitle = "", Note = "";
-    public SendForm(string role, string defaultTitle) : base("Send to GitHub", "Commits to the puppyos repo (main) and publishes a new CuteOS release.", 470, 360, false)
+    public SendForm(string role, string defaultTitle) : base("Send to GitHub", "Commits to the CuteOS repo (main) and publishes a new CuteOS release.", 470, 360, false)
     {
         TopMost = true;
         string[] opts;
@@ -7252,7 +7252,7 @@ class TrayApp : ApplicationContext
     DateTime lastGame = DateTime.MinValue;
     bool hasDesk;
     ToolStripMenuItem mAuto, mLow, mDesk, mStatus;
-    static readonly string Dir = Path.Combine(Config.Root, "CuteTool");
+    static readonly string Dir = Path.Combine(Config.Root, "PUPPYTOOL");
 
     public TrayApp()
     {
@@ -7892,7 +7892,7 @@ class TrayApp : ApplicationContext
     int osUpd = 0; DateTime started = DateTime.Now;
     void OsUpdate()
     {
-        string marker = Path.Combine(Config.Root, "os-update-3.32.done"), script = Path.Combine(Dir, "CuteOS-Update-3.32.ps1");
+        string marker = Path.Combine(Config.Root, "os-update-3.32.done"), script = Path.Combine(Dir, "PUPPYOS-Update-3.32.ps1");
         if (osUpd == 0)
         {
             if (File.Exists(marker) || !File.Exists(script)) { osUpd = 2; return; }
