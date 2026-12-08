@@ -95,6 +95,7 @@ $ptp = @($ptp | Where-Object { $_ })
 Row 'PUPPYTOOL (tray)' ([bool]$ptp.Count) $(if ($ptp.Count) { 'running - right-click the P icon in the tray' } elseif (Get-ScheduledTask -TaskName 'PUPPYTOOL') { 'not running - starts at sign-in, or Start menu > PUPPYTOOL' } else { 'not installed' })
 Row 'CuteOS Low Latency plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777777')) 'used while a game runs'
 Row 'CuteOS Desktop plan' ([bool]((powercfg /list) -match '77777777-7777-7777-7777-777777777778')) 'default plan outside games'
+Row 'CuteOS Desktop is active by default' ([bool]((powercfg /getactivescheme) -match '77777777-7777-7777-7777-777777777778')) 'Desktop should be active outside games'
 $cl = Join-Path $PD 'puppytool-clean.json'
 $clj = $null; try { $clj = Get-Content $cl -Raw | ConvertFrom-Json } catch { }
 Row 'Startup cleaner' ([bool]$clj) $(if ($clj) { "last run $($clj.last), $($clj.freedMB) MB freed" } else { 'not run yet - runs 90 s after sign-in' })
