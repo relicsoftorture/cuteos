@@ -18,7 +18,7 @@ $wp = Reg 'HKCU:\Control Panel\Desktop' 'Wallpaper'
 Row 'Wallpaper' ($wp -like '*CuteOS*') "$wp"
 
 # manual folder
-$man = Join-Path $env:PUBLIC 'Desktop\PUPPYOS Manual'
+$man = Join-Path $env:PUBLIC 'Desktop\CuteOS Manual'
 Row 'Manual folder on desktop' (Test-Path (Join-Path $man 'CRU')) $man
 
 # NIC driver
