@@ -68,7 +68,7 @@ actions:
 
   # BCD Edit
   - !status: {status: 'Configuring BCDEDIT'}
-  - !run: {exe: 'bcdedit', args: '/set {current} description "PUPPYOS"'}
+  - !run: {exe: 'bcdedit', args: '/set {current} description "CuteOS"'}
   - !run: {exe: 'bcdedit', args: '/set bootmenupolicy Legacy'}
   - !run: {exe: 'bcdedit', args: '/set disabledynamictick yes'}
   - !run: {exe: 'bcdedit', args: '/deletevalue useplatformclock'}

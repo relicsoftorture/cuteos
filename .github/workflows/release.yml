@@ -23,10 +23,26 @@ on:
 permissions:
   contents: write
 jobs:
+  dock:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the CuteOS dock (Rust)
+        working-directory: tools/dock
+        run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cutedock
+          path: tools/dock/target/release/cutedock.exe
   release:
+    needs: dock
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cutedock
+          path: Executables/PUPPYTOOL
       - name: Build the .apbx
         run: |
           V=$(grep -o '<Version>[^<]*' playbook.conf | cut -d'>' -f2)
@@ -38,6 +54,8 @@ jobs:
         run: |
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Configuration/cuteos/00-nic.yml'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/Drivers/Realtek-2.5GbE/rt25cx21x64.inf'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cutedock.exe'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/Cursors/arrow.cur'
       - name: Publish the release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
