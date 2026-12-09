@@ -30,10 +30,18 @@ jobs:
       - name: Build the CuteOS dock (Rust)
         working-directory: tools/dock
         run: cargo build --release
+      - name: Build CuteShell (Rust)
+        working-directory: tools/cuteshell
+        run: cargo build --release
+      - name: Stage the Rust binaries flat
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory rustbin -Force | Out-Null
+          Copy-Item tools\dock\target\release\cutedock.exe, tools\cuteshell\target\release\cuteshell.exe, tools\cuteshell\target\release\cuteshell_tap.dll rustbin\
       - uses: actions/upload-artifact@v4
         with:
           name: cutedock
-          path: tools/dock/target/release/cutedock.exe
+          path: rustbin/*
   release:
     needs: dock
     runs-on: ubuntu-latest
@@ -55,6 +63,9 @@ jobs:
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Configuration/cuteos/00-nic.yml'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/Drivers/Realtek-2.5GbE/rt25cx21x64.inf'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cutedock.exe'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell.exe'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell_tap.dll'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/CuteOS-Wallpaper.png'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/Cursors/arrow.cur'
       - name: Publish the release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
