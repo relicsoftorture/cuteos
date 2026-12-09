@@ -14,7 +14,7 @@ actions:
   - !service: {name: 'onesyncsvc', operation: change, startup: 4} # Sync Host
   - !service: {name: 'ShellHWDetection', operation: change, startup: 4}
   - !service: {name: 'sysmain', operation: change, startup: 4}
-  - !service: {name: 'themes', operation: change, startup: 4}
+  - !service: {name: 'themes', operation: change, startup: 2} # CuteOS: needed to apply the CuteOS theme (Settings > Personalization > Themes)
   - !service: {name: 'Beep', operation: change, startup: 4}
   - !service: {name: 'CloudIdSvc', operation: change, startup: 4}
   - !service: {name: 'WPCMonSvc', operation: change, startup: 4} # Parental Controls

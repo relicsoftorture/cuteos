@@ -10,7 +10,9 @@ if [ -n "$1" ] && [ -d "$1/PUPPYTOOL" ]; then
   cp "$1/Extras/Apply-Checklist.ps1" "$1/Extras/PUPPYOS-Base.nip" Executables/
   # CuteOS dock (Rust) source - release.yml builds cutedock.exe into Executables/PUPPYTOOL
   if [ -d "$1/dock" ]; then rm -rf tools/dock && mkdir -p tools/dock && cp -r "$1/dock/Cargo.toml" "$1/dock/src" tools/dock/; fi
-  rm -f Executables/PUPPYTOOL/cutedock.exe
+  # CuteShell (Rust) source - release.yml builds cuteshell.exe + cuteshell_tap.dll into Executables/PUPPYTOOL
+  if [ -d "$1/cuteshell" ]; then rm -rf tools/cuteshell && mkdir -p tools/cuteshell && (cd "$1/cuteshell" && tar cf - Cargo.toml shell/Cargo.toml shell/src tap/Cargo.toml tap/src) | (cd tools/cuteshell && tar xf -); fi
+  rm -f Executables/PUPPYTOOL/cutedock.exe Executables/PUPPYTOOL/cuteshell.exe Executables/PUPPYTOOL/cuteshell_tap.dll
 fi
 V=$(grep -o '<Version>[^<]*' playbook.conf | cut -d'>' -f2)
 mkdir -p dist; rm -f "dist/CuteOS-$V.apbx"
