@@ -303,6 +303,7 @@ class Config
     public bool TimerOn = false; public bool TimerTested = false; public int TimerRes = 0;
     public bool Core0Owned = false;   // PUPPYTOOL set the core-0 reservation (so it may remove it again)
     public bool MusicEq = true;       // Equalizer APO music preset, active at all times (desktop and games); only if Equalizer APO is installed   // 100-ns units, 0 = no gain found   // games PUPPYTOOL gave High priority (IFEO), removed when Thread boost is switched off
+    public bool Dock = true;          // CuteOS dock (cutedock.exe, Rust): drops down from the top edge / Ctrl+Alt+Space
     public string TrinityDir = "";    // PUPPYTRINITY folder when it isn't the default (%LOCALAPPDATA%\Programs\PUPPYTRINITY)
     public bool GhAsked = false;      // GitHub token window shown once after install
     public DateTime Stamp = DateTime.MinValue;
@@ -331,7 +332,7 @@ class Config
             if (d.ContainsKey("highGames") && d["highGames"] is ArrayList) c.HighGames = Names(d["highGames"]);
             if (d.ContainsKey("notGames") && d["notGames"] is ArrayList) c.NotGames = Names(d["notGames"]);
             c.TimerOn = Flag(d, "timerOn", false); c.TimerTested = Flag(d, "timerTested", false); c.Core0Owned = Flag(d, "core0Owned", false);
-            c.MusicEq = Flag(d, "musicEq", true); c.GhAsked = Flag(d, "ghAsked", false);
+            c.MusicEq = Flag(d, "musicEq", true); c.Dock = Flag(d, "dock", true); c.GhAsked = Flag(d, "ghAsked", false);
             if (d.ContainsKey("trinityDir") && d["trinityDir"] != null) c.TrinityDir = d["trinityDir"].ToString();
             if (d.ContainsKey("timerRes") && d["timerRes"] != null) c.TimerRes = Convert.ToInt32(d["timerRes"]);
         }
@@ -344,7 +345,7 @@ class Config
         {
             Dictionary<string, object> d = new Dictionary<string, object>();
             d["mode"] = Mode; d["games"] = Games; d["switchBackSeconds"] = SwitchBack;
-            d["closeApps"] = CloseApps; d["closeList"] = CloseList; d["reopenApps"] = ReopenApps; d["matchReport"] = MatchReport; d["threadBoost"] = ThreadBoost; d["highGames"] = HighGames; d["notGames"] = NotGames; d["timerOn"] = TimerOn; d["timerTested"] = TimerTested; d["timerRes"] = TimerRes; d["core0Owned"] = Core0Owned;  d["musicEq"] = MusicEq;
+            d["closeApps"] = CloseApps; d["closeList"] = CloseList; d["reopenApps"] = ReopenApps; d["matchReport"] = MatchReport; d["threadBoost"] = ThreadBoost; d["highGames"] = HighGames; d["notGames"] = NotGames; d["timerOn"] = TimerOn; d["timerTested"] = TimerTested; d["timerRes"] = TimerRes; d["core0Owned"] = Core0Owned;  d["musicEq"] = MusicEq; d["dock"] = Dock;
             d["trinityDir"] = TrinityDir; d["ghAsked"] = GhAsked;
             File.WriteAllText(FilePath, new JavaScriptSerializer().Serialize(d));
             Stamp = File.GetLastWriteTimeUtc(FilePath);
@@ -1193,7 +1194,6 @@ class Hud : Form, IMessageFilter
         PCard apps = new PCard(t2, "APPLICATIONS", 0, 0, ContentW, 120);
         Tl(apps, "hwinfo", "HWiNFO", "hardware sensors", 14, 44, 246);
         Tl(apps, "trinity", "Trinity", "art finder", 276, 44, 246);
-        Tl(apps, "incacontrol", "INCA Control", "LAMZU INCA mouse utility", 538, 44, 246);
 
         PCard data = new PCard(t2, "BACKUP & CONFIGURATION", 0, 134, ContentW, 174);
         Act(data, "CuteOS Manual", "open documentation folder", "manual", 14, 44, 246);
@@ -1214,6 +1214,10 @@ class Hud : Form, IMessageFilter
         Act(tool, "More options", "rollback, exit and utilities", "more", 276, 44, 246);
         Act(tool, "Power plan editor", "inspect and edit Windows settings", "powerplans", 14, 100, 246);
         Act(tool, "Autoruns", "review startup entries", "autoruns", 276, 100, 246);
+
+        PCard look = new PCard(t2, "CUTEOS LOOK", 0, 778, ContentW, 120);
+        Act(look, "Cute look", "reapply cursors, sounds and accent", "cutelook", 14, 44, 246);
+        Act(look, "Cute dock", "top edge or Ctrl+Alt+Space - on/off", "dock", 276, 44, 246);
 
         // DISCORD RPC — enable, preview and setup in one place.
         Panel rp = pages[3];
@@ -1496,7 +1500,7 @@ class RpcSettings
     public string GameDetails = "Playing {game}", GameState = "CuteOS \u2022 {plan}";
     public bool HideInGame = false;
     public string LargeImage = "paw", LargeText = "CUTEOS {version}", SmallImage = "", SmallText = "";
-    public int Type = 0;     // 0 Playing, 2 Listening to, 3 Watching, 5 Competing in
+    public int Type = 3;     // 0 Playing, 2 Listening to, 3 Watching, 5 Competing in
     public int Timer = 2;    // 0 off, 1 since CuteTool started, 2 per game (desktop: since CuteTool started)
     public string B1Label = "", B1Url = "", B2Label = "", B2Url = "";
     public string SpotifyClientId = "";
@@ -1587,6 +1591,7 @@ static class DiscordRpc
     static Thread worker; static readonly AutoResetEvent wake = new AutoResetEvent(false);
     static System.IO.Pipes.NamedPipeClientStream pipe;
     static DateTime lastSend = DateTime.MinValue;
+    static DateTime lastRefresh = DateTime.MinValue;
     static bool typeRefused = false;
     public static volatile string Status = "Off";
     static readonly int Pid = Process.GetCurrentProcess().Id;
@@ -1617,7 +1622,9 @@ static class DiscordRpc
                 if (id == badId) continue;
                 if (pipe != null && sentId != id) Close();
                 if (pipe == null) { if (!Connect(id)) continue; sentJson = "\u0001"; typeRefused = false; }
-                if (json == sentJson) continue;
+                // Reassert unchanged presence every 30 s. Discord can drop an external RPC update
+                // when a detected game starts; this helps restore it without flooding the IPC rate limit.
+                if (json == sentJson && (DateTime.Now - lastRefresh).TotalSeconds < 30) continue;
                 double wait = 4500 - (DateTime.Now - lastSend).TotalMilliseconds;    // Discord: 5 updates per 20 s
                 if (wait > 0) Thread.Sleep((int)wait);
                 lock (gate) { json = wantJson; }
@@ -1632,6 +1639,7 @@ static class DiscordRpc
                     if (err.Length == 0) Log.W("discord rpc: Discord refused the activity type - shown as Playing");
                 }
                 sentJson = json;
+                if (err.Length == 0) lastRefresh = DateTime.Now;
                 if (err.Length > 0) { Status = "Discord rejected it: " + err; Log.W("discord rpc: " + err); }
                 else Status = "Connected" + (user.Length > 0 ? " as " + user : "") + (json == null ? " - nothing shown right now" : " - showing on your profile") + (typeRefused ? " (as Playing)" : "");
             }
@@ -5014,13 +5022,9 @@ static class GitHub
         if (err.Length > 0) return err;
         err = TestRepo("trinity");
         if (err.Length > 0) return err;
-        err = TestRepo("incacontrol");
-        if (err.Length > 0) return err;
         err = TestRepo("cuteos");
         if (err.Length > 0) return err;
-        err = TestContent("incacontrol", "download/SHA256.txt");
-        if (err.Length > 0) return err;
-        return TestContent("incacontrol", "download/INCA-Control.zip");
+        return "";
     }
     public static Version Ver(string s) { Version v; s = (s ?? "").Trim().TrimStart('v', 'V'); return Version.TryParse(s, out v) ? v : new Version(0, 0); }
     public static Version Installed(GhApp a) { try { return Ver(File.ReadAllText(a.VersionFile)); } catch { return new Version(0, 0); } }
@@ -5291,86 +5295,16 @@ static class Trinity
     }
 }
 
-// ---------------------------------------------------------------- INCA Control (LAMZU INCA mouse utility)
-static class IncaControl
-{
-    public static readonly string DefaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\INCA Control");
-    public static string Exe { get { return Path.Combine(DefaultDir, "MouseHub.exe"); } }
-    public static bool Running() { return Process.GetProcessesByName("MouseHub").Length > 0; }
-    static string Hash(string file)
-    {
-        using (System.Security.Cryptography.SHA256 sha = System.Security.Cryptography.SHA256.Create())
-        using (FileStream f = File.OpenRead(file))
-            return BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
-    }
-    // Returns a wait reason, or empty when up to date/updated. Downloads are SHA-256 verified before install.
-    public static string Update(bool gameRunning, out bool changed)
-    {
-        changed = false;
-        string[] parts = GitHub.RawText("incacontrol", "download/SHA256.txt").Split(new char[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-        string want = parts.Length > 0 ? parts[0].ToLowerInvariant() : "";
-        if (want.Length != 64) throw new Exception("INCA Control download/SHA256.txt has no valid SHA-256 checksum");
-        string exe = Exe;
-        if (File.Exists(exe) && Hash(exe) == want) return "";
-        if (gameRunning) return "waits until your game closes";
-        if (Running()) return "waits until you close INCA Control";
-        string tag = want.Substring(0, 12);
-        string zip = Path.Combine(Path.GetTempPath(), "INCA-Control-" + tag + ".zip");
-        string tmp = Path.Combine(Path.GetTempPath(), "INCA-Control-" + tag);
-        GitHub.RawFile("incacontrol", "download/INCA-Control.zip", zip);
-        if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
-        System.IO.Compression.ZipFile.ExtractToDirectory(zip, tmp);
-        File.Delete(zip);
-        try
-        {
-            string[] found = Directory.GetFiles(tmp, "MouseHub.exe", SearchOption.AllDirectories);
-            if (found.Length != 1) throw new Exception("INCA-Control.exe is missing or duplicated in the update package");
-            if (Hash(found[0]) != want) throw new Exception("INCA Control checksum mismatch; update was not installed");
-            Directory.CreateDirectory(Path.GetDirectoryName(exe));
-            if (File.Exists(exe)) File.Copy(exe, Path.Combine(Path.GetDirectoryName(exe), "MouseHub.prev.exe"), true);
-            File.Copy(found[0], exe, true);
-        }
-        finally { try { Directory.Delete(tmp, true); } catch { } }
-        Shortcut(exe);
-        changed = true;
-        Log.W("INCA Control updated (" + tag + ") in " + Path.GetDirectoryName(exe));
-        return "";
-    }
-    static void Shortcut(string exe)
-    {
-        try
-        {
-            string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "INCA Control.lnk");
-            Type t = Type.GetTypeFromProgID("WScript.Shell");
-            object sh = Activator.CreateInstance(t);
-            object l = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
-            Type lt = l.GetType();
-            lt.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, l, new object[] { exe });
-            lt.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, l, new object[] { Path.GetDirectoryName(exe) });
-            lt.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, l, new object[] { "INCA Control - LAMZU INCA mouse utility" });
-            lt.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, l, null);
-        }
-        catch (Exception ex) { Log.W("INCA Control shortcut: " + ex.Message); }
-    }
-    public static void Launch()
-    {
-        string exe = Exe;
-        if (!File.Exists(exe)) throw new FileNotFoundException("INCA Control executable was not found", exe);
-        if (Running()) return;
-        ProcessStartInfo si = new ProcessStartInfo();
-        si.FileName = "explorer.exe"; si.Arguments = "\"" + exe + "\""; si.UseShellExecute = true;
-        Process.Start(si);
-    }
-}
-
 class GitHubForm : PWindow
 {
     PInput tok; Label st; readonly TrayApp app;
-    public GitHubForm(TrayApp a) : base("GitHub updates", "Secure update access for CuteTool, Trinity and INCA Control.", 560, 390, false)
+    public GitHubForm(TrayApp a) : base("GitHub updates", "Secure update access for CuteTool and Trinity.", 560, 390, false)
     {
+        // Clear any error left in memory by an older build that still checked INCA Control.
+        GitHub.Status = "";
         app = a; TopMost = true;
         PCard access = new PCard(this, "UPDATE ACCESS", 20, 88, 520, 214);
-        Ui.Wrap(access, "CuteTool, Trinity and INCA Control update from private GitHub repositories. Grant access to relicsoftorture/cuteos with Contents: Read and write (power-plan publishing), and relicsoftorture/cutetool, /trinity and /incacontrol with Contents: Read-only (updates). The token is encrypted for your Windows account and is never stored as plain text.", 16, 42, 486, 66, Theme.Muted, 8.5f);
+        Ui.Wrap(access, "CuteTool and Trinity update from private GitHub repositories. Grant access to relicsoftorture/cuteos with Contents: Read and write (power-plan publishing), and relicsoftorture/cutetool and /trinity with Contents: Read-only (updates). The token is encrypted for your Windows account and is never stored as plain text.", 16, 42, 486, 66, Theme.Muted, 8.5f);
         Ui.Text(access, "GitHub fine-grained token", 16, 118, Theme.Text, 8.5f, true);
         tok = new PInput(access, "", 16, 142, 486, 38, false); tok.Box.UseSystemPasswordChar = true;
         st = Ui.Wrap(access, (GitHub.HasToken ? "A token is saved. " : "No token saved yet. ") + GitHub.Status, 16, 184, 486, 24, Theme.Muted, 8f);
@@ -7415,6 +7349,7 @@ class TrayApp : ApplicationContext
         menu = m;   // opened from HUD > More... (right-click now opens the HUD, like before)
         tray.Icon = icoLow; tray.Text = "CUTETOOL"; tray.Visible = true;
         MusicEq(false);   // apply the music EQ (on whenever enabled)
+        StartDock();
         ShowUpdateNotes();
         updTimer.Interval = 60000; updTimer.Tick += delegate { UpdateTick(); }; updTimer.Start();
         tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right) ToggleHud(); };
@@ -7663,14 +7598,6 @@ class TrayApp : ApplicationContext
         {
             List<string> found = new List<string>();
             GitHub.Status = "";   // 3.29.0: one failed check no longer sticks as "Last check failed" forever
-            // INCA Control is independently packaged; only install when the mouse utility is closed.
-            try
-            {
-                bool incaChanged; string incaWhy = IncaControl.Update(gameNow || activeGame.Length > 0, out incaChanged);
-                if (incaChanged) found.Add("INCA Control (done)");
-                else if (incaWhy.Length > 0) { Log.W("INCA Control update " + incaWhy); if (manual) found.Add("INCA Control update " + incaWhy); }
-            }
-            catch (Exception ex) { Log.W("update INCA Control: " + ex.Message); GitHub.Status = "Last check failed: INCA Control: " + ex.Message; }
             // 3.30.0: PUPPYTRINITY first - the PUPPYTOOL installer below stops this process
             try
             {
@@ -7730,6 +7657,17 @@ class TrayApp : ApplicationContext
     static bool EqInstalled { get { return File.Exists(Path.Combine(EqDir, "puppyos-music.txt")); } }
     public static bool EqReady { get { return EqInstalled; } }
     public static bool EqNeedsAttach { get { return EqInstalled && EqDetached(); } }
+    string DockExe { get { return Path.Combine(Dir, "cutedock.exe"); } }
+    void StartDock()
+    {
+        if (!cfg.Dock || !File.Exists(DockExe)) return;
+        try { if (Process.GetProcessesByName("cutedock").Length > 0) return; Process.Start(DockExe); }
+        catch (Exception ex) { Log.W("dock: " + ex.Message); }
+    }
+    void StopDock()
+    {
+        try { if (File.Exists(DockExe)) Process.Start(DockExe, "--quit"); } catch (Exception ex) { Log.W("dock: " + ex.Message); }
+    }
     void MusicEq(bool game)
     {
         if (!EqInstalled) return;
@@ -8087,7 +8025,6 @@ class TrayApp : ApplicationContext
         hud.Hide();
         if (id == "restart64" && activeGame.Length > 0) { Balloon("Close the game first - restarting the graphics driver would crash it."); return; }
         if (id == "trinity") { OpenTrinity(); return; }
-        if (id == "incacontrol") { OpenIncaControl(); return; }
         Ps(Path.Combine(Dir, "PUPPYTOOL-Tools.ps1"), "-Tool " + id, true);
     }
     // update check first (when a token is saved), then open - like the other tools
@@ -8119,74 +8056,7 @@ class TrayApp : ApplicationContext
             if (ui != null) ui.Post(go, null); else go(null);
         });
     }
-    // Check INCA Control for a verified update, then launch it without inheriting CuteTool elevation.
-    void OpenIncaControl()
-    {
-        bool have = File.Exists(IncaControl.Exe);
-        if (!GitHub.HasToken)
-        {
-            if (have)
-            {
-                try { IncaControl.Launch(); }
-                catch (Exception ex) { MessageBox.Show( "INCA Control could not start:\n" + ex.Message, "INCA Control", MessageBoxButtons.OK, MessageBoxIcon.Error); }
-            }
-            else
-            {
-                MessageBox.Show( "INCA Control is hosted in your private GitHub repository. Save a token with Contents: Read-only access to relicsoftorture/incacontrol, then click INCA Control again.", "INCA Control setup required", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                new GitHubForm(this).Show();
-            }
-            return;
-        }
-        if (updBusy)
-        {
-            MessageBox.Show( "An INCA Control download or update is already in progress.", "INCA Control", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        updBusy = true;
-        Balloon(have ? "Checking INCA Control, then launching..." : "Downloading INCA Control...");
-        SynchronizationContext ui = SynchronizationContext.Current;
-        bool gameNow = activeGame.Length > 0;
-        ThreadPool.QueueUserWorkItem(delegate
-        {
-            string failure = "";
-            string wait = "";
-            try
-            {
-                bool changed;
-                wait = IncaControl.Update(gameNow, out changed);
-            }
-            catch (Exception ex)
-            {
-                failure = ex.Message;
-                Log.W("INCA Control download/update failed: " + ex);
-            }
-            SendOrPostCallback done = delegate(object o)
-            {
-                updBusy = false;
-                if (failure.Length > 0)
-                {
-                    MessageBox.Show( "INCA Control could not be downloaded or updated.\n\n" + failure, "INCA Control download failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-                if (wait.Length > 0)
-                {
-                    MessageBox.Show( "INCA Control cannot be updated right now: " + wait + ".\nClose the game or INCA Control and click again.", "INCA Control update deferred", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-                try
-                {
-                    IncaControl.Launch();
-                    Balloon("INCA Control launched.");
-                }
-                catch (Exception ex)
-                {
-                    Log.W("INCA Control launch failed: " + ex);
-                    MessageBox.Show( "INCA Control was downloaded, but Windows could not start it.\n\n" + ex.Message, "INCA Control launch failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            };
-            if (ui != null) ui.Post(done, null); else done(null);
-        });
-    }
+
 
     // Manual Trinity-only update check. Uses the same SHA-256 verified package path as automatic updates,
     // but does not launch Trinity afterwards; the user can open it when ready.
@@ -8257,6 +8127,13 @@ class TrayApp : ApplicationContext
             case "latency": hud.Hide(); new LatencyForm(this).Show(); break;
             case "powerplans": hud.Hide(); new PowerForm().Show(); break;
             case "autoruns": hud.Hide(); SystemTools.OpenAutoruns(); break;
+            case "dock":
+                if (!File.Exists(DockExe)) { Balloon("The cute dock is missing - update CuteTool."); break; }
+                cfg.Dock = !cfg.Dock; cfg.Save();
+                if (cfg.Dock) { StartDock(); Balloon("Cute dock ON - rest the mouse on the top edge (middle) or press Ctrl+Alt+Space."); }
+                else { StopDock(); Balloon("Cute dock OFF."); }
+                break;
+            case "cutelook": hud.Hide(); Ps(Path.Combine(Dir, "CuteOS-Look.ps1"), "", false); Balloon("Applying the CuteOS look (cursors, sounds, accent) - sign out once if Start/taskbar colours lag."); break;
             case "screenshot": hud.Hide(); PuppyScreenshot.Capture(); break;
             case "scheduler": hud.Hide(); SystemTools.OpenScheduler(); break;
             case "interrupts": hud.Hide(); SystemTools.OpenInterrupts(); break;

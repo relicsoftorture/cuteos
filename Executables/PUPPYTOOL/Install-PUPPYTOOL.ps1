@@ -43,6 +43,7 @@ L ('===== Install-PUPPYTOOL {0}{1}{2} =====' -f $(try { (Get-Content (Join-Path 
 # stop a running PUPPYTOOL (native or script) so the new version starts. 3.24.2: matches only
 # ...\PUPPYTOOL.ps1 and never this script - "Install-PUPPYTOOL.ps1" used to match and kill itself
 Get-Process PUPPYTOOL -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process cutedock -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # CuteOS dock (CuteTool restarts it)
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match '[\\/]PUPPYTOOL\.ps1' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Milliseconds 600
 # keep the running version for rollback (not when this IS the rollback)
@@ -53,7 +54,7 @@ if ($FromUpdate -and -not $Rollback -and (Test-Path (Join-Path $PT.Dir 'PUPPYTOO
     Get-ChildItem $prev -Filter '*.exe' -Recurse | Remove-Item -Force -ErrorAction SilentlyContinue
     L ('previous version kept in {0}' -f $prev)
 }
-foreach ($f in 'version.txt', 'Install-PUPPYTOOL.ps1', 'PUPPYTOOL.cs', 'PUPPYTOOL-SystemTools.cs', 'PUPPYTOOL.ps1', 'PUPPYTOOL.vbs', 'PUPPYTOOL-Common.ps1', 'PUPPYTOOL-Repair.ps1', 'PUPPYTOOL-Backup.ps1', 'PUPPYTOOL-Clean.ps1', 'PUPPYTOOL-Hidden.vbs', 'PUPPYTOOL-PresentMon.ps1', 'Set-GPUFanCurve.ps1', 'PUPPYTOOL-Tools.ps1', 'Apply-CRU-Profile.ps1', 'PUPPYTOOL-MusicEQ.ps1', 'PUPPYTOOL-DriverModder.ps1', 'PUPPYOS-Update-3.32.ps1', 'PUPPYTOOL.manifest') {
+foreach ($f in 'version.txt', 'Install-PUPPYTOOL.ps1', 'PUPPYTOOL.cs', 'PUPPYTOOL-SystemTools.cs', 'PUPPYTOOL.ps1', 'PUPPYTOOL.vbs', 'PUPPYTOOL-Common.ps1', 'PUPPYTOOL-Repair.ps1', 'PUPPYTOOL-Backup.ps1', 'PUPPYTOOL-Clean.ps1', 'PUPPYTOOL-Hidden.vbs', 'PUPPYTOOL-PresentMon.ps1', 'Set-GPUFanCurve.ps1', 'PUPPYTOOL-Tools.ps1', 'Apply-CRU-Profile.ps1', 'PUPPYTOOL-MusicEQ.ps1', 'PUPPYTOOL-DriverModder.ps1', 'PUPPYOS-Update-3.32.ps1', 'PUPPYTOOL.manifest', 'CuteOS-LowLatency-Settings.cmd', 'CuteOS-Look.ps1', 'cutedock.exe') {
     $src = Join-Path $PSScriptRoot $f
     if ((Test-Path $src) -and ((Resolve-Path $src).Path -ne (Join-Path $PT.Dir $f))) { Copy-Item -LiteralPath $src -Destination $PT.Dir -Force }
 }
@@ -65,6 +66,9 @@ foreach ($c in (Join-Path $PSScriptRoot '..\Extras\Check-CuteOS.ps1'), (Join-Pat
 # PawnIO modules (CPU temperature, LGPL-2.1, SHA-256 checked by PUPPYTOOL before use)
 $pio = Join-Path $PSScriptRoot 'pawnio'
 if ((Test-Path $pio) -and ((Resolve-Path $pio).Path -ne (Join-Path $PT.Dir 'pawnio'))) { New-Item -ItemType Directory (Join-Path $PT.Dir 'pawnio') -Force | Out-Null; Copy-Item (Join-Path $pio '*') (Join-Path $PT.Dir 'pawnio') -Force }
+# CuteOS look: cursors + sounds (applied once below, CuteTool > Tools > Cute look reapplies)
+$look = Join-Path $PSScriptRoot 'Look'
+if ((Test-Path $look) -and ((Resolve-Path $look).Path -ne (Join-Path $PT.Dir 'Look'))) { Remove-Item (Join-Path $PT.Dir 'Look') -Recurse -Force -ErrorAction SilentlyContinue; Copy-Item $look (Join-Path $PT.Dir 'Look') -Recurse -Force }
 # OS update files: the checklist script + NVIDIA profile, from the release zip (..\Extras) or the playbook (..\)
 foreach ($f in 'Apply-Checklist.ps1', 'PUPPYOS-Base.nip') {
     foreach ($c in (Join-Path $PSScriptRoot ('..\Extras\' + $f)), (Join-Path $PSScriptRoot ('..\' + $f))) {
@@ -100,13 +104,96 @@ if (-not (Test-Path $PT.Config)) { PT-WriteConfig (PT-DefaultConfig) }
 $cruSrc = Join-Path $PSScriptRoot '..\Manual\CRU'
 if (-not (Test-Path $cruSrc)) { $cruSrc = Join-Path $PSScriptRoot '..\CRU' }
 if (Test-Path $cruSrc) { New-Item -ItemType Directory (Join-Path $PT.Root 'CRU') -Force | Out-Null; Copy-Item (Join-Path $cruSrc '*.bin') (Join-Path $PT.Root 'CRU') -Force }
+# CuteOS cursors, sounds, violet accent, theme + leftover PUPPYOS labels - once per install (marker), never on rollback
+$lookPs = Join-Path $PT.Dir 'CuteOS-Look.ps1'
+if ((-not $Rollback) -and (Test-Path $lookPs)) { try { & $lookPs -Once } catch { L ('CuteOS look: ' + $_.Exception.Message) } }
 # music EQ boot keeper (SYSTEM task) - only if Equalizer APO is installed
 $eqs = Join-Path $PT.Dir 'PUPPYTOOL-MusicEQ.ps1'
 if (Test-Path $eqs) { & $eqs -Register }
-# a desktop plan shipped by the power plan editor lives beside Executables; copy it in so PT-EnsureDesktopPlan uses it
+# CuteTool owns both managed power plans. The .pow import is preferred, but the
+# settings-only CuteOS command profile is authoritative and is reapplied on every install/update.
+$lowGuid = $PT.LowGuid
+$deskGuid = $PT.DeskGuid
+$hadDesk = PT-PlanExists $deskGuid
+$lowExists = PT-PlanExists $lowGuid
+if (-not $lowExists) {
+    $b64Path = Join-Path $PSScriptRoot 'CuteOS_Low_Latency.pow.b64'
+    if (Test-Path -LiteralPath $b64Path) {
+        $powPath = Join-Path $env:TEMP 'CuteOS_Low_Latency.pow'
+        try {
+            $raw = [Convert]::FromBase64String((Get-Content -LiteralPath $b64Path -Raw).Trim())
+            [IO.File]::WriteAllBytes($powPath, $raw)
+            $importOutput = & powercfg.exe /import $powPath $lowGuid 2>&1
+            $importExit = $LASTEXITCODE
+            $lowExists = PT-PlanExists $lowGuid
+            if ($lowExists) {
+                L ('Imported bundled Low Latency .pow (exit {0}); command profile will now enforce the canonical settings.' -f $importExit)
+            } else {
+                L ('Low Latency .pow import was rejected (exit {0}): {1}' -f $importExit, (($importOutput | Out-String).Trim() -replace '\s+', ' '))
+            }
+        } catch {
+            L ('Low Latency .pow extraction/import failed: ' + $_.Exception.Message)
+        } finally {
+            Remove-Item -LiteralPath $powPath -Force -ErrorAction SilentlyContinue
+        }
+    } else {
+        L ('Bundled Low Latency .pow missing: ' + $b64Path)
+    }
+}
+if (-not (PT-PlanExists $lowGuid)) {
+    # Never use SCHEME_MIN: it is missing on some Windows images. Duplicate the standard
+    # Balanced scheme, or the first scheme Windows can enumerate, under CuteOS's stable GUID.
+    $balancedGuid = '381b4222-f694-41f0-9685-ff5bb260df2e'
+    $fallbackOutput = & powercfg.exe /duplicatescheme $balancedGuid $lowGuid 2>&1
+    if ($LASTEXITCODE -ne 0 -or -not (PT-PlanExists $lowGuid)) {
+        L ('Balanced-scheme fallback failed: ' + (($fallbackOutput | Out-String).Trim() -replace '\s+', ' '))
+        $listed = & powercfg.exe /list 2>&1
+        $first = [regex]::Match(($listed | Out-String), '[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}')
+        if ($first.Success -and $first.Value -ne $lowGuid) {
+            $fallbackOutput = & powercfg.exe /duplicatescheme $first.Value $lowGuid 2>&1
+        }
+    }
+}
+if (PT-PlanExists $lowGuid) {
+    & powercfg.exe /changename $lowGuid 'CuteOS Low Latency' 'CuteOS gaming plan: latency-focused settings' 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { L 'Warning: Windows did not accept the requested Low Latency display name.' }
+    $settingsCmd = Join-Path $PSScriptRoot 'CuteOS-LowLatency-Settings.cmd'
+    if (-not (Test-Path -LiteralPath $settingsCmd)) {
+        $settingsCmd = Join-Path $PT.Dir 'CuteOS-LowLatency-Settings.cmd'
+    }
+    if (Test-Path -LiteralPath $settingsCmd) {
+        $applyOutput = & $env:ComSpec /d /c ('call "' + $settingsCmd + '" "' + $lowGuid + '"') 2>&1
+        $applyExit = $LASTEXITCODE
+        if ($applyExit -eq 0) {
+            L 'Applied the CuteOS command-based Low Latency profile (AC/DC values; unsupported Windows settings are skipped).'
+        } else {
+            L ('WARNING: CuteOS Low Latency settings script returned {0}: {1}' -f $applyExit, (($applyOutput | Out-String).Trim() -replace '\s+', ' '))
+        }
+    } else {
+        L ('WARNING: Low Latency settings script missing: ' + $settingsCmd)
+    }
+} else {
+    $listed = & powercfg.exe /list 2>&1
+    L ('WARNING: Unable to create Low Latency plan; powercfg schemes: ' + (($listed | Out-String).Trim() -replace '\s+', ' '))
+    L 'Installation will continue, but the Low Latency plan is unavailable until Windows power schemes are repaired.'
+}
+# Create the separate Desktop plan from Low Latency when it is missing, then apply the established
+# quiet profile (99% max CPU, 5% min, idle allowed, EPP 60/80). Existing user-edited plans survive.
 $deskPow = Join-Path (Split-Path $PSScriptRoot -Parent) 'CuteOS_Desktop.pow'
-if (Test-Path $deskPow) { Copy-Item -LiteralPath $deskPow -Destination (Join-Path $PT.Dir 'CuteOS_Desktop.pow') -Force }
-L ('Desktop power plan: {0}' -f (PT-EnsureDesktopPlan))
+if (Test-Path -LiteralPath $deskPow) { Copy-Item -LiteralPath $deskPow -Destination (Join-Path $PT.Dir 'CuteOS_Desktop.pow') -Force }
+$desktopOk = $false
+if (PT-PlanExists $lowGuid) { $desktopOk = PT-EnsureDesktopPlan }
+if (-not $desktopOk -or -not (PT-PlanExists $deskGuid)) {
+    L 'WARNING: CuteOS Desktop could not be created because Windows power schemes are unavailable. Continuing installation; power-plan switching will remain unavailable until repaired.'
+} else {
+    L 'CuteOS Desktop is installed and ready.'
+}
+# Match the previous fresh-install default only when CuteTool had to create the Desktop plan.
+if (-not $hadDesk) {
+    & powercfg.exe /setactive $deskGuid | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Both plans exist, but CuteTool could not activate CuteOS Desktop.' }
+}
+L ('Power plans: Low Latency={0}; Desktop={1}; active={2}' -f (PT-PlanExists $lowGuid), (PT-PlanExists $deskGuid), ((& powercfg.exe /getactivescheme | Out-String).Trim()))
 foreach ($old in (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\StartUp\PUPPYTOOL.lnk')) { if (Test-Path $old) { Remove-Item $old -Force } }
 try {
     PT-RegisterPuppytoolTask
