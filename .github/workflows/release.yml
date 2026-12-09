@@ -65,7 +65,7 @@ jobs:
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cutedock.exe'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell.exe'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell_tap.dll'
-          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/CuteOS-Wallpaper.png'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/CuteOS-Wallpaper.png'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/Cursors/arrow.cur'
       - name: Publish the release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
