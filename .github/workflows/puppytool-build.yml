@@ -61,6 +61,8 @@ jobs:
           $manifest = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.manifest'
           $source = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.cs'
           $systemTools = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-SystemTools.cs'
-          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $source $systemTools
+          $hardware = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-Hardware.cs'
+          $hardwareTune = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareTune.cs'
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $source $systemTools $hardware $hardwareTune
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw 'CuteTool compilation failed' }
           Write-Host 'CuteTool native build succeeded'
