@@ -1,0 +1,7 @@
+# CuteOS 3.40.52
+
+- **CuteShell colors every window:** title bars, borders and title text of every program use the CuteOS palette (Windows 11). It is set from outside with a documented Windows call: nothing is loaded into other programs, and nothing is touched while a game or other fullscreen app is in front. Games, launchers and anti-cheat programs are never touched. Edit or turn off in `cuteshell.ini` (`[theme]`, `windows = 0`); `cuteshell.exe restore` undoes it. Programs that draw their own title bar (Discord, Chrome) keep theirs.
+- **CuteOS Run box:** Win+R opens a CuteOS-styled Run box (history, paste, Ctrl+Shift+Enter as administrator). With a fullscreen app in front, Win+R goes to Windows' own Run. Off: `system.run_box = 0`.
+- **CuteOS About window:** `winver` opens a CuteOS About window with your edition, version and build. It works through a Windows Image File Execution Options redirect to `cuteshell.exe about`. Undo: `cuteshell.exe winver off` (as administrator). If `cuteshell.exe` is ever deleted, run that command, or `winver` won't open.
+- **Windows Terminal and console:** a CuteOS color scheme (also set as the default in Windows Terminal's `settings.json`, original saved as `settings.json.cuteos-backup`) and the classic console colors. Windows Terminal drops the comments in `settings.json` when it is rewritten; the backup keeps them.
+- The look script re-applies once after this update.
