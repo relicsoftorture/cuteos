@@ -55,8 +55,6 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceIdleResiliency', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceSoftParked', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'LatencyToleranceParked', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnableContextDelay', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnablePreemption', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'MaximumSharedReadyQueueSize', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'SleepStudyDisabled', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'GlobalTimerResolutionRequests', type: REG_DWORD, data: '1'}
@@ -100,11 +98,6 @@ actions:
   - !status: {status: 'CuteOS: nvrx-derived performance extras'}
   # Keep the MMCSS service available; ThreadBoost opts DWM in at runtime with DwmEnableMMCSS.
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\MMCSS', value: 'Start', type: REG_DWORD, data: '2'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDelay', type: REG_DWORD, data: '8'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDdiDelay', type: REG_DWORD, data: '8'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'EnableRuntimePowerManagement', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'MiracastForceDisable', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseSensitivity', type: REG_SZ, data: '10'}
   - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseTrails', type: REG_SZ, data: '0'}
   - !registryValue: {path: 'HKCU\Control Panel\Keyboard', value: 'KeyboardSpeed', type: REG_SZ, data: '31'}
@@ -118,7 +111,6 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\usbhub', value: 'DisableSelectiveSuspend', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'EnableLMHOSTS', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', value: 'SackOpts', type: REG_DWORD, data: '1'}
-  - !cmd: {command: 'netsh int tcp set global rsc=disabled >nul 2>&1', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'netsh int teredo set state disabled >nul 2>&1', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'netsh int isatap set state disabled >nul 2>&1', runas: currentUserElevated, wait: true}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HibernateChecksummingEnabled', type: REG_DWORD, data: '0'}
@@ -220,45 +212,9 @@ actions:
   # itself is NOT run: its line 7 downloads an unsigned exe from a third-party repo into System32.
   #
   # NVIDIA: Opline's values win, including the preemption-off doctrine, as chosen.
+  # (3.40.51: all GPU values moved to cuteos\21-gpu.yml and Executables\PUPPYOS-GPU.ps1)
   # Everything else: only values that do NOT conflict with what PUPPYOS already sets.
   - !status: {status: 'CuteOS: Opline selections'}
-
-  # ---- NVIDIA registry (Opline values, preemption OFF)
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\NVAPI', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'ComputePreemption', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableWriteCombining', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\NVTweak', value: 'DisplayPowerSaving', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'PlatformSupportMiracast', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'PowerSaverHsyncOn', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableTiledDisplay', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'DmaRemappingCompatible', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'AdaptiveShadingLevel', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\ControlSet001\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0000', value: 'AllowDeepCStates', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemption', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableCudaContextPreemption', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemption', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableCudaContextPreemption', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableCEPreemption', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemptionOnS3S4', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidGfxPreemption', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidGfxPreemptionVGPU', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidBufferPreemptionForHighTdrTimeout', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidBufferPreemption', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableAsyncMidBufferPreemption', type: REG_DWORD, data: '0'}
-
-  # ---- NVIDIA telemetry off
-  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\NvControlPanel2\Client', value: 'OptInOrOutPreference', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKCU\SOFTWARE\NVIDIA Corporation\NVControlPanel2\Client', value: 'OptInOrOutPreference', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID44231', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID64640', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID66610', type: REG_DWORD, data: '0'}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\Startup', value: 'SendTelemetryData', type: REG_DWORD, data: '0'}
-
-  # Windows-level GPU preemption, flipped to match Opline's NVIDIA doctrine.
-  # v3.5.0 had set this to 1 (Hyyote). Leaving it at 1 would be half-and-half.
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnablePreemption', type: REG_DWORD, data: '0'}
 
   # ---- Bluetooth off
   - !registryValue: {path: 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BluetoothUserService', value: 'Start', type: REG_DWORD, data: '4'}
@@ -322,7 +278,6 @@ actions:
   - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Keyboard', value: 'KeyboardSpeed', type: REG_SZ, data: '31'}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'LogPixels', type: REG_DWORD, data: '96'}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'Win8DpiScaling', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKU\.DEFAULT\Control Panel\Accessibility\Keyboard Response', value: 'Flags', type: REG_SZ, data: '0'}
 
   # Opline's "Disable Wi-Fi" menu also disabled eventlog, NlaSvc and netprofm.
   # Those are not Wi-Fi and are NOT shipped: Windows Event Log is a declared dependency of

@@ -19,7 +19,7 @@ actions:
   - !task: {path: 'cuteos\10-apps-and-tools.yml'}
   - !task: {path: 'vain\13-network.yml'}
   - !task: {path: 'cuteos\20-tweaks.yml'}
+  - !task: {path: 'cuteos\21-gpu.yml'}
   - !task: {path: 'cuteos\25-checklist.yml'}
-  - !task: {path: 'cuteos\30-network.yml'}
   - !task: {path: 'cuteos\40-startup.yml'}
   - !task: {path: 'cuteos\99-finish.yml'}

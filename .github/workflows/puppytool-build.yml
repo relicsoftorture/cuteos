@@ -52,6 +52,30 @@ jobs:
           if ((Get-Content -Raw Configuration/cuteos/00-nic.yml) -notmatch 'Install-NicDriver\.ps1') { throw 'NIC-first stage does not invoke Install-NicDriver.ps1.' }
           if ((Get-Content -Raw Configuration/cuteos/10-apps-and-tools.yml) -match 'Install-NicDriver\.ps1') { throw 'NIC driver is still installed in the late apps stage.' }
           Write-Host 'Playbook XML and NIC-first ordering checks passed.'
+      - name: Every task and script the playbook references exists (3.40.51 removed/merged files)
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($m in [regex]::Matches((Get-Content -Raw Configuration/custom.yml), "path: '([^']+)'")) { $f = Join-Path 'Configuration' $m.Groups[1].Value; if (-not (Test-Path $f)) { Write-Host "missing task $f"; $bad++ } }
+          foreach ($y in Get-ChildItem Configuration -Recurse -Filter *.yml) {
+            foreach ($m in [regex]::Matches((Get-Content -Raw $y.FullName), '%CD%\\([A-Za-z0-9_.\-\\]+\.(ps1|bat|cmd|reg|exe|nip))')) { $f = Join-Path 'Executables' $m.Groups[1].Value; if (-not (Test-Path $f)) { Write-Host "$($y.Name): missing $f"; $bad++ } }
+          }
+          if ($bad) { exit 1 }
+          Write-Host 'all referenced tasks and scripts exist'
+      - name: New app installs run for real (Steam, Prism Launcher, Notepad++ with the CuteOS look)
+        shell: powershell
+        run: |
+          & .\Executables\Install-QoLApps.ps1 -Only steam,prism,notepadpp
+          Get-Content (Join-Path $env:ProgramData 'PUPPYOS\qol-apps.log')
+          $bad = 0
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Steam\steam.exe")) { Write-Host 'Steam missing'; $bad++ }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\PrismLauncher\prismlauncher.exe") -and -not (Test-Path "$env:ProgramFiles\PrismLauncher\prismlauncher.exe")) { Write-Host 'Prism Launcher missing'; $bad++ }
+          if (-not (Test-Path "$env:ProgramFiles\Notepad++\notepad++.exe")) { Write-Host 'Notepad++ missing'; $bad++ }
+          if (-not (Test-Path "$env:ProgramFiles\Notepad++\themes\Draculassi.xml")) { Write-Host 'theme missing'; $bad++ }
+          $cfg = Join-Path $env:APPDATA 'Notepad++\config.xml'
+          if (-not (Test-Path $cfg) -or -not ((Get-Content $cfg -Raw) -match 'darkThemeName="Draculassi.xml"')) { Write-Host 'config not applied'; $bad++ }
+          if ((Get-Content "$env:ProgramFiles\Notepad++\themes\Draculassi.xml" -Raw) -notmatch 'Cascadia Mono') { Write-Host 'font not switched'; $bad++ }
+          if ($bad) { exit 1 }
       - name: Compile CuteTool using the Windows .NET Framework compiler
         shell: pwsh
         run: |

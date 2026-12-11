@@ -67,6 +67,11 @@ jobs:
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell_tap.dll'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/CuteOS-Wallpaper.png'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/Cursors/arrow.cur'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/CuteOS-Network.ps1'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/CuteOS-PowerPlans.ps1'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/NotepadPP/Draculassi.xml'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Configuration/cuteos/21-gpu.yml'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/Manual/CRU/XG270-PUPPYOS-240-hyyote.bin'
       - name: Publish the release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:

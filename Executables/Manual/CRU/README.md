@@ -64,6 +64,16 @@ Then remove every GPU-scaled resolution with **SRE** (link above).
 
 ## Ready-made profiles for the ViewSonic XG270 (built from its own EDID)
 
+**Default since 3.40.51: `XG270-PUPPYOS-240-hyyote.bin`** - Hyyote's method exactly: base block without
+detailed resolutions (the monitor's range limits 48-240 Hz stay, so G-SYNC keeps its range), one
+DisplayID 2.0 extension with a single Type VII timing: 1920x1080, horizontal 1 / 4 / 35 (total 1960),
+vertical 1 / 1 / 163 (total 1245), pixel clock 585.648 MHz = **exactly 240.000 Hz** (DisplayID stores
+the clock in 1 kHz steps; a normal EDID timing in 10 kHz steps can't hit 240.000 with these totals).
+No 60 / 144 Hz modes. The CTA block is gone, so audio over DisplayPort (the monitor's headphone jack) stops.
+CuteTool applies it with a keep/revert window: no click within 20 s -> `XG270-PUPPYOS-240-fastscan-only.bin`
+(the older fastscan 240 Hz timing alone, also no 60 / 144 Hz) -> if that isn't kept either, whatever
+you had before comes back.
+
 Import in CRU (Import...), then run `restart64.exe`. Choose 240 Hz in Settings > Display > Advanced display.
 - `XG270-PUPPYOS-240-standard.bin` - 1920x1080 @ exactly 240.000 Hz with the monitor's own blanking (start here).
 - `XG270-PUPPYOS-240-fastscan.bin` - same, with more vertical blanking (Hyyote: vertical total higher):

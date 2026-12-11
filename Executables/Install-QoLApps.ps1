@@ -17,11 +17,19 @@
        privileges, runs MSIAfterburner.exe -Profile1, so the GPU tune saved in profile slot 1
        launches and applies at start. Don't also tick "Start with Windows" inside Afterburner.
 
+    6. Steam - official installer (cdn.akamai.steamstatic.com), silent, signature checked (Valve).
+    7. Prism Launcher - latest GitHub release setup, silent; checked against the SHA-256 GitHub
+       publishes for the file (or a Valid signature).
+    8. Notepad++ - latest GitHub release (x64 installer), silent, signature/SHA-256 checked; then the
+       CuteOS Notepad++ look: config.xml (dark mode, Draculassi theme) + Draculassi.xml, with the
+       free Cascadia Mono font (Microsoft, OFL licence) installed if Windows doesn't have it yet.
+
     The installers are not bundled (their sites were not reachable when this was built), so each
     one only runs if its digital signature is Valid and from the expected publisher.
     Needs internet; anything that fails is logged and skipped.
     Log: C:\ProgramData\PUPPYOS\qol-apps.log
 #>
+param([string[]]$Only)   # e.g. -Only steam,prism,notepadpp (CI / re-runs); empty = everything
 $ErrorActionPreference = 'Continue'
 $Root = Join-Path $env:ProgramData 'PUPPYOS'
 if (-not (Test-Path $Root)) { New-Item -ItemType Directory -Path $Root -Force | Out-Null }
@@ -32,6 +40,7 @@ function Log([string]$m) {
     try { Add-Content -LiteralPath $LogPath -Value $line -Encoding UTF8 } catch { }
 }
 Log ("===== Install-QoLApps (user {0}) =====" -f $env:USERNAME)
+function Want([string]$n) { return (-not $Only) -or ($Only -contains $n) }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ProgressPreference = 'SilentlyContinue'
 
@@ -50,6 +59,7 @@ function Test-Signed([string]$file, [string]$publisherPattern) {
 }
 
 # ---------------------------------------------------------------- 1. Everything
+if (Want 'everything') {
 $evDir = Join-Path $env:ProgramFiles 'Everything'
 if (Test-Path (Join-Path $evDir 'Everything.exe')) { Log 'Everything already installed' }
 else {
@@ -70,7 +80,9 @@ else {
     if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
 }
 
+}
 # ---------------------------------------------------------------- 2. Discord
+if (Want 'discord') {
 $dc = Join-Path $env:LOCALAPPDATA 'Discord'
 # Keep a healthy existing install. For a broken install, download and verify the official installer
 # before stopping Discord or removing any application files. The user's %APPDATA%\\discord profile is preserved.
@@ -139,14 +151,18 @@ if ($healthy) {
     } elseif ($f) { Log 'Discord installer signature not as expected - NOT installed; existing app files were left untouched' }
     if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
 }
+}
 # ---------------------------------------------------------------- 3. (3.23: Discord Fixer removed)
+if (Want 'fixer') {
 # Discord keeps its normal desktop shortcut; remove a Fixer left over from an older PUPPYOS
 $oldFix = Join-Path $env:LOCALAPPDATA 'Discord\DiscordFixer.exe'
 if (Test-Path $oldFix) { Remove-Item $oldFix -Force -ErrorAction SilentlyContinue }
 $oldLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Discord (Fixer).lnk'
 if (Test-Path $oldLnk) { Remove-Item $oldLnk -Force -ErrorAction SilentlyContinue }
 
+}
 # ---------------------------------------------------------------- 4. Spotify + SpotX
+if (Want 'spotify') {
 $spx = Join-Path $env:TEMP 'spotx-run.ps1'
 $got = $false
 foreach ($u in 'https://raw.githubusercontent.com/SpotX-Official/SpotX/refs/heads/main/run.ps1', 'https://spotx-official.github.io/SpotX/run.ps1') {
@@ -173,7 +189,9 @@ if ($got) {
     } else { Log 'Spotify not found after SpotX - prefs not written' }
 }
 
+}
 # ---------------------------------------------------------------- 5. MSI Afterburner
+if (Want 'afterburner') {
 $abDir = Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner'
 $abExe = Join-Path $abDir 'MSIAfterburner.exe'
 if (Test-Path $abExe) { Log 'MSI Afterburner already installed' }
@@ -213,6 +231,104 @@ if (Test-Path $abExe) {
         Register-ScheduledTask -TaskName 'CuteOS Afterburner' -Action $act -Trigger $trg -Principal $prn -Settings $set -Force | Out-Null
         Log 'scheduled task "CuteOS Afterburner" (logon, highest, -Profile1) created'
     } catch { Log ('Afterburner startup task failed: ' + $_.Exception.Message) }
+}
+
+}
+# ---------------------------------------------------------------- shared: GitHub latest release asset
+function Get-GitHubAsset([string]$repo, [string]$pattern, [string]$name) {
+    try {
+        $rel = Invoke-RestMethod -Uri ("https://api.github.com/repos/{0}/releases/latest" -f $repo) -UseBasicParsing -TimeoutSec 60 -UserAgent $UA -ErrorAction Stop
+        $a = @($rel.assets | Where-Object { $_.name -match $pattern }) | Select-Object -First 1
+        if (-not $a) { Log ("{0}: no asset matching {1} in {2}" -f $repo, $pattern, $rel.tag_name); return $null }
+        Log ("{0} {1}: {2}" -f $repo, $rel.tag_name, $a.name)
+        $f = Get-File $a.browser_download_url $name
+        if (-not $f) { return $null }
+        $want = "$($a.digest)"
+        if ($want -match '^sha256:([0-9a-fA-F]{64})$') {
+            $got = (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash
+            if ($got -ne $Matches[1].ToUpper()) { Log ("{0}: SHA-256 mismatch - NOT used" -f $a.name); Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue; return $null }
+            Log ("{0}: SHA-256 matches GitHub" -f $a.name)
+            return @{ File = $f; Verified = $true }
+        }
+        return @{ File = $f; Verified = $false }
+    } catch { Log ("{0}: {1}" -f $repo, $_.Exception.Message); return $null }
+}
+function Run-Installer([string]$label, [string]$file, [string]$arguments) {
+    $p = Start-Process -FilePath $file -ArgumentList $arguments -PassThru -WindowStyle Hidden
+    if ($p.WaitForExit(600000)) { Log ("{0} installer exit code {1}" -f $label, $p.ExitCode) } else { $p | Stop-Process -Force; Log ("{0} installer timed out" -f $label) }
+}
+
+# ---------------------------------------------------------------- 6. Steam
+if (Want 'steam') {
+$steamExe = Join-Path ${env:ProgramFiles(x86)} 'Steam\steam.exe'
+if (Test-Path $steamExe) { Log 'Steam already installed' }
+else {
+    $f = Get-File 'https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe' 'SteamSetup.exe'
+    if ($f -and (Test-Signed $f 'Valve')) { Run-Installer 'Steam' $f '/S' }
+    elseif ($f) { Log 'Steam installer signature not as expected - NOT installed' }
+    if ($f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+    Log ("Steam installed: {0}" -f (Test-Path $steamExe))
+}
+
+}
+# ---------------------------------------------------------------- 7. Prism Launcher
+if (Want 'prism') {
+$prismExe = @((Join-Path $env:LOCALAPPDATA 'Programs\PrismLauncher\prismlauncher.exe'), (Join-Path $env:ProgramFiles 'PrismLauncher\prismlauncher.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($prismExe) { Log "Prism Launcher already installed ($prismExe)" }
+else {
+    $r = Get-GitHubAsset 'PrismLauncher/PrismLauncher' '^PrismLauncher-Windows-MSVC-Setup-[\d\.]+\.exe$' 'PrismLauncher-Setup.exe'
+    if ($r) {
+        $ok = $r.Verified -or ((Get-AuthenticodeSignature -LiteralPath $r.File).Status -eq 'Valid')
+        if ($ok) { Run-Installer 'Prism Launcher' $r.File '/S' } else { Log 'Prism Launcher: could not verify the download - NOT installed' }
+        Remove-Item -LiteralPath $r.File -Force -ErrorAction SilentlyContinue
+    }
+}
+
+}
+# ---------------------------------------------------------------- 8. Notepad++ + CuteOS look
+if (Want 'notepadpp') {
+$nppDir = Join-Path $env:ProgramFiles 'Notepad++'
+if (Test-Path (Join-Path $nppDir 'notepad++.exe')) { Log 'Notepad++ already installed' }
+else {
+    $r = Get-GitHubAsset 'notepad-plus-plus/notepad-plus-plus' '^npp\.[\d\.]+\.Installer\.x64\.exe$' 'npp-Installer.x64.exe'
+    if ($r) {
+        $sig = Get-AuthenticodeSignature -LiteralPath $r.File
+        $subj = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '' }
+        if ($r.Verified -or ($sig.Status -eq 'Valid' -and $subj -match 'Notepad\+\+|Don HO')) { Run-Installer 'Notepad++' $r.File '/S' }
+        else { Log 'Notepad++: could not verify the download - NOT installed' }
+        Remove-Item -LiteralPath $r.File -Force -ErrorAction SilentlyContinue
+    }
+}
+if (Test-Path (Join-Path $nppDir 'notepad++.exe')) {
+    # Cascadia Mono for the theme (Windows 11 may already have it)
+    $fontDir = Join-Path $env:SystemRoot 'Fonts'
+    if (-not (Test-Path (Join-Path $fontDir 'CascadiaMono.ttf'))) {
+        $r = Get-GitHubAsset 'microsoft/cascadia-code' '^CascadiaCode-[\d\.]+\.zip$' 'CascadiaCode.zip'
+        if ($r -and $r.Verified) {
+            $x = Join-Path $env:TEMP 'CascadiaCode'
+            try {
+                Expand-Archive -LiteralPath $r.File -DestinationPath $x -Force
+                $ttf = Get-ChildItem $x -Recurse -Filter 'CascadiaMono.ttf' | Select-Object -First 1
+                if ($ttf) {
+                    Copy-Item -LiteralPath $ttf.FullName -Destination (Join-Path $fontDir 'CascadiaMono.ttf') -Force
+                    New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' -Name 'Cascadia Mono (TrueType)' -Value 'CascadiaMono.ttf' -PropertyType String -Force | Out-Null
+                    Log 'Cascadia Mono font installed'
+                }
+            } catch { Log ('Cascadia Mono: ' + $_.Exception.Message) }
+            Remove-Item -LiteralPath $r.File, $x -Recurse -Force -ErrorAction SilentlyContinue
+        } elseif ($r) { Remove-Item -LiteralPath $r.File -Force -ErrorAction SilentlyContinue; Log 'Cascadia Mono: not verified - skipped (Notepad++ uses its default font)' }
+    } else { Log 'Cascadia Mono already present' }
+    $src = Join-Path $PSScriptRoot 'NotepadPP'
+    if (Test-Path (Join-Path $src 'config.xml')) {
+        $cfgDir = Join-Path $env:APPDATA 'Notepad++'
+        New-Item -ItemType Directory -Path $cfgDir -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $nppDir 'themes') -Force | Out-Null
+        Get-Process 'notepad++' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Copy-Item -LiteralPath (Join-Path $src 'config.xml') -Destination (Join-Path $cfgDir 'config.xml') -Force
+        Copy-Item -LiteralPath (Join-Path $src 'Draculassi.xml') -Destination (Join-Path $nppDir 'themes\Draculassi.xml') -Force
+        Log 'Notepad++ look applied (config.xml + Draculassi theme)'
+    }
+}
 }
 
 Log 'done.'
