@@ -78,7 +78,7 @@ actions:
   - !run: {exe: 'bcdedit', args: '/set {current} disableelamdrivers yes'}
   - !run: {exe: 'bcdedit', args: '/set {current} integrityservices disable'}
   - !run: {exe: 'powercfg', args: '-h off'}
-  - !run: {exe: 'label', args: '%systemdrive% vain'}
+  - !run: {exe: 'label', args: '%systemdrive% cuteos'}
 
   # HyperV
   - !status: {status: 'Disabling HyperV'}

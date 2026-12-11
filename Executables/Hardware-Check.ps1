@@ -19,9 +19,9 @@ $rows = New-Object System.Collections.Generic.List[object]
 $inventory = [ordered]@{}
 
 function Add-CheckRow {
-    param([string]$Area,[string]$Detected,[string]$VainTweak,[string]$Gate,[string]$ExpectedBenefit,[string]$TradeOff,[string]$Decision)
+    param([string]$Area,[string]$Detected,[string]$ExtraTweak,[string]$Gate,[string]$ExpectedBenefit,[string]$TradeOff,[string]$Decision)
     $rows.Add([pscustomobject]@{
-        Area=$Area; Detected=$Detected; VainTweak=$VainTweak; HardwareOrDriverCheck=$Gate
+        Area=$Area; Detected=$Detected; ExtraTweak=$ExtraTweak; HardwareOrDriverCheck=$Gate
         ExpectedBenefit=$ExpectedBenefit; TradeOff=$TradeOff; Decision=$Decision
     }) | Out-Null
 }
@@ -44,9 +44,9 @@ $inventory.CPU = @($cpu | ForEach-Object { [pscustomobject]@{ Name=$_.Name; Manu
 $inventory.GPU = @($gpus | ForEach-Object { [pscustomobject]@{ Name=$_.Name; DriverVersion=$_.DriverVersion; DriverDate=$_.DriverDate; PNPDeviceID=$_.PNPDeviceID } })
 
 if (-not $isTargetBuild) {
-    Add-CheckRow 'OS compatibility' "Build $build" 'All Vain hardware-sensitive actions' 'This port is intended for build 22621 only.' 'None; this is a safety gate.' 'Applying 22H2-targeted settings on another build is unsupported.' 'AUDIT ONLY: hardware changes blocked because build is not 22621.'
+    Add-CheckRow 'OS compatibility' "Build $build" 'All CuteOS hardware-sensitive actions' 'This port is intended for build 22621 only.' 'None; this is a safety gate.' 'Applying 22H2-targeted settings on another build is unsupported.' 'AUDIT ONLY: hardware changes blocked because build is not 22621.'
 } else {
-    Add-CheckRow 'OS compatibility' "Build $build" 'All Vain hardware-sensitive actions' 'Build 22621 confirmed.' 'Allows checks to continue.' 'Does not prove each driver/setting is compatible.' 'Target build confirmed.'
+    Add-CheckRow 'OS compatibility' "Build $build" 'All CuteOS hardware-sensitive actions' 'Build 22621 confirmed.' 'Allows checks to continue.' 'Does not prove each driver/setting is compatible.' 'Target build confirmed.'
 }
 
 # Chassis and battery classification: never infer desktop from an unknown chassis code.
@@ -56,9 +56,9 @@ $formFactor = 'Unknown'
 if ($chassisTypes | Where-Object { $desktopCodes -contains $_ }) { $formFactor='Desktop/server-style chassis' }
 elseif (($chassisTypes | Where-Object { $laptopCodes -contains $_ }) -or $batteries.Count -gt 0) { $formFactor='Portable/tablet or battery-equipped system' }
 $inventory.System | Add-Member -NotePropertyName FormFactor -NotePropertyValue $formFactor -Force
-Add-CheckRow 'Chassis / ACPI' "$formFactor; ChassisTypes=$($chassisTypes -join ','); Battery=$($batteries.Count -gt 0)" 'Vain disables PCI standard ISA bridge and Microsoft ACPI WMI on ChassisTypes[0] <= 7.' 'Vain checks a chassis number but treats unknown values <=7 as desktop; this script requires a known desktop code.' 'No validated gaming/FPS gain from disabling these ACPI/platform interfaces.' 'May break sensor reporting, thermal/power management, WMI ACPI functions or platform services.' 'Detection only: ACPI/ISA devices and services are kept enabled.'
+Add-CheckRow 'Chassis / ACPI' "$formFactor; ChassisTypes=$($chassisTypes -join ','); Battery=$($batteries.Count -gt 0)" 'CuteOS disables PCI standard ISA bridge and Microsoft ACPI WMI on ChassisTypes[0] <= 7.' 'CuteOS checks a chassis number but treats unknown values <=7 as desktop; this script requires a known desktop code.' 'No validated gaming/FPS gain from disabling these ACPI/platform interfaces.' 'May break sensor reporting, thermal/power management, WMI ACPI functions or platform services.' 'Detection only: ACPI/ISA devices and services are kept enabled.'
 
-# Query Vain's specifically named ACPI/platform devices, but never disable them.
+# Query CuteOS's specifically named ACPI/platform devices, but never disable them.
 $targetNames = @('ACPI Processor Aggregator','ACPI Thermal Zone','ACPI Wake Alarm','Intel(R) Platform Monitoring Technology Device','PCI standard ISA bridge','Microsoft Windows Management Interface for ACPI')
 $pnpAll = @()
 try { $pnpAll = @(Get-PnpDevice -PresentOnly -ErrorAction Stop) } catch { }
@@ -76,13 +76,13 @@ foreach ($name in $targetNames) {
 $devicePowerRows = @()
 try { $devicePowerRows = @(Get-CimInstance -Namespace root/wmi -ClassName MSPower_DeviceEnable -ErrorAction Stop | Select-Object -First 100 | ForEach-Object { [pscustomobject]@{InstanceName=$_.InstanceName;Enabled=$_.Enable} }) } catch { }
 $inventory.DevicePowerManagement = [pscustomobject]@{ InterfaceAvailable=($devicePowerRows.Count -gt 0); Sample=$devicePowerRows }
-Add-CheckRow 'Per-device power management' "MSPower_DeviceEnable entries sampled=$($devicePowerRows.Count); interface present=$($devicePowerRows.Count -gt 0)" 'Vain sets Enable=$false for every MSPower_DeviceEnable instance and recursively changes many device power registry values.' 'Checks whether the WMI interface exists and records a sample; does not assume all devices should have power management disabled.' 'May reduce wake latency for a specific peripheral with a diagnosed issue; no general FPS/latency gain proven.' 'Can raise power use and interfere with sleep, battery life and device runtime power states.' 'Detection only: per-device power management remains unchanged.'
+Add-CheckRow 'Per-device power management' "MSPower_DeviceEnable entries sampled=$($devicePowerRows.Count); interface present=$($devicePowerRows.Count -gt 0)" 'CuteOS sets Enable=$false for every MSPower_DeviceEnable instance and recursively changes many device power registry values.' 'Checks whether the WMI interface exists and records a sample; does not assume all devices should have power management disabled.' 'May reduce wake latency for a specific peripheral with a diagnosed issue; no general FPS/latency gain proven.' 'Can raise power use and interfere with sleep, battery life and device runtime power states.' 'Detection only: per-device power management remains unchanged.'
 
 # USB host controllers and connected USB devices.
 $usbDevices = @($pnpAll | Where-Object { $_.Class -eq 'USB' -or $_.InstanceId -like 'USB\*' -or $_.InstanceId -like 'USB4\*' })
 $usbHosts = @($usbDevices | Where-Object { $_.FriendlyName -match 'Host Controller|eXtensible Host Controller|USB4 Host Router' })
 $inventory.USB = [pscustomobject]@{ PresentUsbPnpDevices=$usbDevices.Count; HostControllers=@($usbHosts | ForEach-Object { $_.FriendlyName }); Devices=@($usbDevices | Select-Object -First 80 | ForEach-Object { [pscustomobject]@{Name=$_.FriendlyName;Status=$_.Status;InstanceId=$_.InstanceId} }) }
-Add-CheckRow 'USB' "$($usbHosts.Count) host controller(s), $($usbDevices.Count) present USB PnP device(s)" 'Vain disables USB LPM / HCS0 idle and performs a broad per-device power-management registry sweep.' 'Detects actual enumerated USB devices/host controllers; Vain source applies global and per-instance writes without a per-controller validation.' 'Could reduce wake/resume delay for a specific problematic device; no reliable FPS or polling-rate gain.' 'Higher idle power, reduced battery life, possible sleep/resume or peripheral compatibility issues.' 'Detection only: USB power-management defaults retained.'
+Add-CheckRow 'USB' "$($usbHosts.Count) host controller(s), $($usbDevices.Count) present USB PnP device(s)" 'CuteOS disables USB LPM / HCS0 idle and performs a broad per-device power-management registry sweep.' 'Detects actual enumerated USB devices/host controllers; CuteOS source applies global and per-instance writes without a per-controller validation.' 'Could reduce wake/resume delay for a specific problematic device; no reliable FPS or polling-rate gain.' 'Higher idle power, reduced battery life, possible sleep/resume or peripheral compatibility issues.' 'Detection only: USB power-management defaults retained.'
 
 # Storage / NVMe / StorPort detection.
 $physicalDisks = @()
@@ -93,7 +93,7 @@ $diskSummary = @($physicalDisks | ForEach-Object { [pscustomobject]@{ FriendlyNa
 if ($diskSummary.Count -eq 0) { $diskSummary = @($winDisks | ForEach-Object { [pscustomobject]@{ FriendlyName=$_.Model; BusType='Unresolved by Get-PhysicalDisk'; MediaType=$_.MediaType; HealthStatus='Unknown'; OperationalStatus='Unknown' } }) }
 $nvmeDisks = @($diskSummary | Where-Object { $_.BusType -match 'NVMe' -or $_.FriendlyName -match 'NVMe' })
 $inventory.Storage = [pscustomobject]@{ Disks=$diskSummary; Controllers=@($storageControllers | ForEach-Object { [pscustomobject]@{Name=$_.FriendlyName;Status=$_.Status;InstanceId=$_.InstanceId} }); NvmeDetected=($nvmeDisks.Count -gt 0) }
-Add-CheckRow 'Storage / NVMe' "$($diskSummary.Count) disk(s); NVMe detected=$($nvmeDisks.Count -gt 0); $($storageControllers.Count) storage controller(s)" 'Vain sets stornvme IdlePowerMode / DisableDSTThrottle and writes DisableD3Cold / EnableIdlePowerManagement to all registry entries named StorPort.' 'This script checks actual disk bus/media and present storage controllers; Vain does not map each StorPort registry key to a specific safe device before changing it.' 'Possible lower storage idle-to-active latency in some drive/firmware cases; no reproducible general performance gain specified.' 'More power/heat, altered low-power states, possible sleep/resume or controller-specific issues.' 'Detection only: NVMe/StorPort power defaults retained.'
+Add-CheckRow 'Storage / NVMe' "$($diskSummary.Count) disk(s); NVMe detected=$($nvmeDisks.Count -gt 0); $($storageControllers.Count) storage controller(s)" 'CuteOS sets stornvme IdlePowerMode / DisableDSTThrottle and writes DisableD3Cold / EnableIdlePowerManagement to all registry entries named StorPort.' 'This script checks actual disk bus/media and present storage controllers; CuteOS does not map each StorPort registry key to a specific safe device before changing it.' 'Possible lower storage idle-to-active latency in some drive/firmware cases; no reproducible general performance gain specified.' 'More power/heat, altered low-power states, possible sleep/resume or controller-specific issues.' 'Detection only: NVMe/StorPort power defaults retained.'
 
 # Network adapters and driver-supported features.
 $netAdapters = @()
@@ -120,11 +120,11 @@ foreach ($nic in $netAdapters) {
     }
     $desc = "$($nic.Name) / $($nic.InterfaceDescription) / physical media $($nic.PhysicalMediaType) / $($nic.Status) / $($nic.LinkSpeed)"
     $driverGate = if ($im) { "Driver exposes '$($im.DisplayName)' with supported values: $(@($im.ValidDisplayValues) -join '; ')" } else { 'Driver does not expose an Interrupt Moderation advanced property; do not write unknown registry keywords.' }
-    Add-CheckRow 'Network adapter' $desc 'Vain modifies many class-wide NIC properties (RSS/LSO/RSC/offloads/interrupt moderation/EEE/power) and TCP globals.' $driverGate 'Disabling interrupt moderation may reduce packet batching delay in some wired gaming workloads; no guaranteed ping or FPS improvement.' 'Higher CPU/interrupt load; throughput can fall; settings differ by NIC vendor/driver. RSS/LSO/RSC are left at driver defaults.' 'Detection only unless the optional low-latency Ethernet checkbox is selected.'
+    Add-CheckRow 'Network adapter' $desc 'CuteOS modifies many class-wide NIC properties (RSS/LSO/RSC/offloads/interrupt moderation/EEE/power) and TCP globals.' $driverGate 'Disabling interrupt moderation may reduce packet batching delay in some wired gaming workloads; no guaranteed ping or FPS improvement.' 'Higher CPU/interrupt load; throughput can fall; settings differ by NIC vendor/driver. RSS/LSO/RSC are left at driver defaults.' 'Detection only unless the optional low-latency Ethernet checkbox is selected.'
 }
 $inventory.NetworkAdapters = $netRecords
 if ($netAdapters.Count -eq 0) {
-    Add-CheckRow 'Network adapter' 'No physical network adapters returned by Get-NetAdapter.' 'Vain class-wide NIC tweaks' 'No physical NIC inventory is available.' 'No performance gain can be estimated.' 'Forcing class-level settings could alter VPN/virtual/Wi-Fi adapters.' 'No network tweaks applied.'
+    Add-CheckRow 'Network adapter' 'No physical network adapters returned by Get-NetAdapter.' 'CuteOS class-wide NIC tweaks' 'No physical NIC inventory is available.' 'No performance gain can be estimated.' 'Forcing class-level settings could alter VPN/virtual/Wi-Fi adapters.' 'No network tweaks applied.'
 }
 
 # GPU detection / original PuppyOS NVIDIA profile helper.
@@ -139,7 +139,7 @@ Add-CheckRow 'GPU / NVIDIA' $gpuDetected 'PuppyOS includes NVIDIA Profile Inspec
 $hv = 'Unknown'
 try { $hv = [string](Get-CimInstance Win32_ComputerSystem).HypervisorPresent } catch { }
 $inventory.Virtualization = [pscustomobject]@{ HypervisorPresent=$hv }
-Add-CheckRow 'Virtualization / system role' "HypervisorPresent=$hv" 'Vain disables Hyper-V-related devices/services, VBS/HVCI, Credential Guard and DMA remapping.' 'Must inspect actual hypervisor, Windows features, security policy and user workload; hardware presence alone does not prove the feature is unused.' 'No universal gaming gain established from disabling virtualization/security features.' 'Can break WSL2, Hyper-V, Docker, VBS, Credential Guard, anti-cheat or DMA protections.' 'Detection only: virtualization and security features left unchanged.'
+Add-CheckRow 'Virtualization / system role' "HypervisorPresent=$hv" 'CuteOS disables Hyper-V-related devices/services, VBS/HVCI, Credential Guard and DMA remapping.' 'Must inspect actual hypervisor, Windows features, security policy and user workload; hardware presence alone does not prove the feature is unused.' 'No universal gaming gain established from disabling virtualization/security features.' 'Can break WSL2, Hyper-V, Docker, VBS, Credential Guard, anti-cheat or DMA protections.' 'Detection only: virtualization and security features left unchanged.'
 
 # Report all findings. No hardware changes are made in the default/audit path.
 $csv = Join-Path $reportRoot "Hardware-Tweak-Check-$stamp.csv"

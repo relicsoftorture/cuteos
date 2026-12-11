@@ -1,4 +1,4 @@
-# Apply-Envy-Extras.ps1 - disk write-cache values from the Envy config (equivalent of its "nvme" for-loop).
+# Apply-Disk-Extras.ps1 - disk write-cache values from the extra config (equivalent of its "nvme" for-loop).
 # Sets UserWriteCacheSetting=1 and CacheIsPowerProtected=1 under every DiskDrive device's "Device Parameters\Disk".
 # WARNING: CacheIsPowerProtected=1 tells Windows the drive's write cache survives power loss, so Windows stops
 # sending cache-flush commands. Drives without power-loss protection can lose data or corrupt NTFS on a power cut.

@@ -1,9 +1,9 @@
-PUPPYOS Vain 22H2 — manual notes
+PUPPYOS CuteOS 22H2 — manual notes
 
 1. Confirm Windows 11 22H2 build 22621 with winver.
 2. Create a restore point and full backup before applying.
 3. Keep Windows Defender, Firewall, UAC, Windows Update and recovery enabled.
-4. Apply the playbook with internet access; browser installation and the Vain updater require downloads.
+4. Apply the playbook with internet access; browser installation and the CuteOS updater require downloads.
 5. The hardware inventory runs automatically in audit-only mode. Read the CSV/JSON/text report under %ProgramData%\PUPPYOS\HardwareAudit.
 6. The optional low-latency wired Ethernet checkbox is off by default. Only enable it if you want to test lower packet-batching latency; it may increase CPU use and has no guaranteed ping/FPS gain.
 7. To undo that optional Ethernet value, run Restore-Hardware-Profile.ps1 from an elevated PowerShell window; the NIC may need restarting.

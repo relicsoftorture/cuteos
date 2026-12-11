@@ -7,7 +7,7 @@
   "Open Source Developer, Michael Maltsev" (Windhawk's author). Installed silently.
 - Mod: Taskbar Music Lounge 4.0.2 - album art, song name, artist, previous / play-pause / next.
   Works with any player (Spotify, browsers). HideFullscreen = true; all else default.
-- No taskbar theme: the taskbar stays Vain's, as chosen.
+- No taskbar theme: the taskbar stays CuteOS's, as chosen.
 - Anti-cheat: Windhawk skips games by default; VALORANT, Fortnite, Riot Client, Epic and EAC
   executables are also added to its exclusion list.
 - Log: C:\ProgramData\PUPPYOS\windhawk.log

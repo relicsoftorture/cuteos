@@ -89,7 +89,7 @@ telemetry and overlay components unless you need the overlay for Reflex stats.
 |---|---|
 | MPO disable (`HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode = 5`) | NVIDIA's documented workaround for windowed-mode stutter and flicker. Fixes a real bug but costs the multi-plane overlay path, so it is a trade, not a free win. Ask to have it added. |
 | HAGS off | The playbook sets `HwSchMode = 2` (on). On a 3060 Ti with Reflex, on vs off is a benchmark item, and off sometimes lowers DPC latency. Needs measuring on your machine. |
-| Per-game Vain Governor rules for Fortnite/Valorant | `12-finalize.yml` already has rules for Steam, EA and Ubisoft launchers. Adding the two game executables would need Vain Tools actually installed - see Taskbar-Troubleshooting.md. |
-| CPU mitigations | Already disabled by Vain. Nothing more to add. |
+| Per-game the old taskbar tool rules for Fortnite/Valorant | `12-finalize.yml` already has rules for Steam, EA and Ubisoft launchers. Adding the two game executables would need the old taskbar tool actually installed - see Taskbar-Troubleshooting.md. |
+| CPU mitigations | Already disabled by CuteOS. Nothing more to add. |
 
 Nothing in this file is applied automatically. None of it is tested on Windows.

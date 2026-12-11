@@ -2,7 +2,7 @@
 # ======================================================================
 #  01 - Setup
 #
-#  Imports the Vain power plan, Smart App Control,
+#  Imports the CuteOS power plan, Smart App Control,
 #  hosts, dark theme, wallpaper/lock screen, PowerShell, NGEN,
 #  user picture, removes the new Notepad and disables notifications.
 # ======================================================================
@@ -32,14 +32,14 @@ actions:
 
   # Wallpaper & Lockscreen
   - !status: {status: 'Changing Wallpaper & Lockscreen'}
-  # PUPPYOS: keep the PUPPYOS wallpaper (Vain wallpaper not copied/applied)
+  # PUPPYOS: keep the PUPPYOS wallpaper (CuteOS wallpaper not copied/applied)
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'WallpaperStyle', type: REG_SZ, data: '10'}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'TileWallpaper', type: REG_SZ, data: '0'}
   - !cmd: {command: 'if not exist "%SystemRoot%\Web\Wallpaper\PUPPYOS" mkdir "%SystemRoot%\Web\Wallpaper\PUPPYOS"', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'copy /y "%CD%\wallpaper.png" "%SystemRoot%\Web\Wallpaper\PUPPYOS\wallpaper.png"', runas: currentUserElevated, exeDir: true, wait: true}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'Wallpaper', type: REG_SZ, data: 'C:\Windows\Web\Wallpaper\PUPPYOS\wallpaper.png'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Set-Wallpaper.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
-  # Vain lock screen step, using the PUPPYOS wallpaper image
+  # CuteOS lock screen step, using the PUPPYOS wallpaper image
   - !powerShell: {command: 'Add-Type -AssemblyName System.Runtime.WindowsRuntime; [Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime] | Out-Null; [Windows.System.UserProfile.LockScreen,Windows.System.UserProfile,ContentType=WindowsRuntime] | Out-Null; $a=[System.WindowsRuntimeSystemExtensions].GetMethods(); $f=($a|Where-Object{$_.Name -eq ''AsTask'' -and $_.GetParameters()[0].ParameterType.Name -eq ''IAsyncOperation`1''})[0].MakeGenericMethod([Windows.Storage.StorageFile]).Invoke($null,@([Windows.Storage.StorageFile]::GetFileFromPathAsync(''C:\Windows\Web\Wallpaper\PUPPYOS\wallpaper.png''))).GetAwaiter().GetResult(); ($a|Where-Object{$_.Name -eq ''AsTask'' -and $_.GetParameters()[0].ParameterType.Name -eq ''IAsyncAction''})[0].Invoke($null,@([Windows.System.UserProfile.LockScreen]::SetImageFileAsync($f))).GetAwaiter().GetResult()', runas: currentUserElevated, wait: true}
   - !taskKill: {name: 'explorer'}
 

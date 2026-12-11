@@ -20,10 +20,10 @@ unavailable, but it now stops Explorer *before* writing and starts it after - th
 Auto-hide is also re-applied after any Explorer restart later in the script, since a restart resets
 the appbar state.
 
-## Diagnostics for the Vain taskbar
+## Diagnostics for the CuteOS taskbar
 
-Every value under `HKCU\Software\VainTools\Taskbar` is now logged. If the Vain taskbar is a window
-drawn by Vain Tools.exe rather than a restyled Explorer taskbar, Explorer's auto-hide does not
+Every value under `HKCU\Software\the old taskbar tool\Taskbar` is now logged. If the CuteOS taskbar is a window
+drawn by the old taskbar tool.exe rather than a restyled Explorer taskbar, Explorer's auto-hide does not
 govern it at all and the real setting will be one of those values. When the state read back does not
 match what was asked for, the log says so explicitly instead of claiming success.
 

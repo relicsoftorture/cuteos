@@ -16,11 +16,11 @@ Bundled: `Rw.exe`, `Rw.ini`, the ten `.IRW` register-definition files, and `imod
 ## IMOD moved to the Startup folder
 
 `Executables\PUPPYOS-IMOD.bat` is copied to `%ProgramData%\PUPPYOS` and a shortcut to it goes in the
-Startup folder, matching the Envy layout.
+Startup folder, matching the extra layout.
 
 **The All Users Startup folder**, not the per-user one:
 `%ProgramData%\Microsoft\Windows\Start Menu\Programs\StartUp`. This matters. AME applies the playbook
-as `WORKGROUP\VAIN$` - LocalSystem - so `%USERPROFILE%` at apply time is
+as `WORKGROUP\CUTEOS$` - LocalSystem - so `%USERPROFILE%` at apply time is
 `C:\Windows\system32\config\systemprofile`. A shortcut dropped into "the Startup folder" the obvious
 way lands in SYSTEM's profile and never runs for the actual user. The common folder runs for whoever
 logs in.
@@ -41,7 +41,7 @@ when is now:
 | What | When | As |
 |---|---|---|
 | xHCI IMOD | every logon, Startup folder shortcut | the logged-in user, elevated |
-| NVIDIA profile, Vain shell, TraySense | every logon, `\PUPPYOS\Logon` | BUILTIN\Users, highest available |
+| NVIDIA profile, CuteOS shell, TraySense | every logon, `\PUPPYOS\Logon` | BUILTIN\Users, highest available |
 | Interrupt affinity | once, at install, then the task is deleted | LocalSystem |
 
 IMOD repeats because it is a volatile MMIO register that resets on every power cycle. The affinity

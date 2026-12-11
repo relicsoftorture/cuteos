@@ -2,8 +2,8 @@
 
 ## Network: your 0._Network.bat
 - Shipped as `PUPPYOS-Network.bat`, run by `Apply-Network.ps1` only once a wired adapter has a
-  working driver and a link; otherwise deferred to the next logon (HKLM RunOnce). Runs after Vain's
-  network step, so its values win. Windows Update cannot swap the NIC driver afterwards (Vain:
+  working driver and a link; otherwise deferred to the next logon (HKLM RunOnce). Runs after CuteOS's
+  network step, so its values win. Windows Update cannot swap the NIC driver afterwards (CuteOS:
   ExcludeWUDriversInQualityUpdate=1, SearchOrderConfig=0).
 - Fixed in the .bat: `pause` (would hang the install), `**UsoIPv4` typo, `TCPUDPChecksumOffloadIPv4`
   missing its `*`, NetbiosOptions path (`Services\Services`) and type, TcpAckFrequency /
@@ -21,7 +21,7 @@
   files CRC-verified). nvram.txt, BIOS-*.bat, Get-SCEWIN.ps1 and README removed.
 
 ## Structure
-- PUPPYOS tasks merged into: 00-start, 10-apps-and-tools, 20-tweaks (envy, nvrx, Hyyote guide,
+- PUPPYOS tasks merged into: 00-start, 10-apps-and-tools, 20-tweaks (extra, nvrx, Hyyote guide,
   Opline - in that order), 30-network, 40-startup, 99-finish.
 - Removed from the playbook: PUPPYOS-Rescue (would undo the Opline NVIDIA choice),
   PUPPYOS-Revert-Opline (re-applies the old files- Hyyote values incl. Services\Null Start=4),

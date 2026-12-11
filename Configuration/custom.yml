@@ -1,23 +1,23 @@
 ---
 # CuteOS task order. NIC bootstrap is intentionally first: install the wired NIC driver
-# before Vain changes service startup modes, network services, or driver-search policy.
+# before CuteOS changes service startup modes, network services, or driver-search policy.
 actions:
   - !task: {path: 'cuteos\00-nic.yml'}
   - !task: {path: 'cuteos\00-start.yml'}
-  - !task: {path: 'vain\01-setup.yml'}
-  - !task: {path: 'vain\02-security.yml'}
-  - !task: {path: 'vain\03-apps.yml'}
-  - !task: {path: 'vain\04-debloat.yml'}
-  - !task: {path: 'vain\05-services.yml'}
-  - !task: {path: 'vain\06-performance.yml'}
-  - !task: {path: 'vain\07-scheduled-tasks.yml'}
-  - !task: {path: 'vain\08-tweaks.yml'}
-  - !task: {path: 'vain\09-privacy.yml'}
-  - !task: {path: 'vain\10-explorer.yml'}
-  - !task: {path: 'vain\11-system.yml'}
-  - !task: {path: 'vain\12-finalize.yml'}
+  - !task: {path: 'base\01-setup.yml'}
+  - !task: {path: 'base\02-security.yml'}
+  - !task: {path: 'base\03-apps.yml'}
+  - !task: {path: 'base\04-debloat.yml'}
+  - !task: {path: 'base\05-services.yml'}
+  - !task: {path: 'base\06-performance.yml'}
+  - !task: {path: 'base\07-scheduled-tasks.yml'}
+  - !task: {path: 'base\08-tweaks.yml'}
+  - !task: {path: 'base\09-privacy.yml'}
+  - !task: {path: 'base\10-explorer.yml'}
+  - !task: {path: 'base\11-system.yml'}
+  - !task: {path: 'base\12-finalize.yml'}
   - !task: {path: 'cuteos\10-apps-and-tools.yml'}
-  - !task: {path: 'vain\13-network.yml'}
+  - !task: {path: 'base\13-network.yml'}
   - !task: {path: 'cuteos\20-tweaks.yml'}
   - !task: {path: 'cuteos\21-gpu.yml'}
   - !task: {path: 'cuteos\25-checklist.yml'}

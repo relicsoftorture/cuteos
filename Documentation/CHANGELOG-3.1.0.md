@@ -1,4 +1,4 @@
-# PUPPYOS 3.1.0 - real MSI limits, StartAllBack instead of the Vain taskbar
+# PUPPYOS 3.1.0 - real MSI limits, StartAllBack instead of the CuteOS taskbar
 
 ## MSI message limits are written as numbers now
 
@@ -27,12 +27,12 @@ back to removal and says so. RwDrv is stopped and deleted after probing, same as
 
 ## The shell is StartAllBack
 
-`Fix-VainShell.ps1` is gone, replaced by `Fix-Shell.ps1`, and it no longer uninstalls StartAllBack -
-it installs it. The Vain taskbar is switched off at
-`HKCU\Software\VainTools\{Taskbar,Start}\Enabled = 0`; Vain Tools itself is left running for its
+`the old taskbar tool.ps1` is gone, replaced by `Fix-Shell.ps1`, and it no longer uninstalls StartAllBack -
+it installs it. The CuteOS taskbar is switched off at
+`HKCU\Software\the old taskbar tool\{Taskbar,Start}\Enabled = 0`; the old taskbar tool itself is left running for its
 other features.
 
-Order: disable the Vain taskbar, install StartAllBack, apply the configuration, restart Explorer once.
+Order: disable the CuteOS taskbar, install StartAllBack, apply the configuration, restart Explorer once.
 
 The supplied configuration is applied in full, with two deliberate changes:
 

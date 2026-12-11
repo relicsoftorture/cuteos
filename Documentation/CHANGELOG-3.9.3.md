@@ -1,7 +1,7 @@
 # PUPPYOS 3.9.3
 
 - **Media player:** Island Media Controls removed - it draws into the Windows 11 XAML taskbar, which
-  Vain's taskbar does not expose, so it never appeared. Replaced by **PUPPYOS Media Bar**: Taskbar
+  CuteOS's taskbar does not expose, so it never appeared. Replaced by **PUPPYOS Media Bar**: Taskbar
   Music Lounge 4.0.2 (Hashah2311) with two added settings, fully transparent background and centred
   on the taskbar. Windhawk compiles it on the PC; if that fails, stock Music Lounge is installed,
   centred by offset, with a glass background.

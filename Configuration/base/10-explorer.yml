@@ -429,7 +429,7 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes', value: 'ThemeChangesDesktopIcons', type: REG_SZ, data: '0'}
 
   # pcname
-  - !powerShell: { command: "if ((Get-CimInstance Win32_ComputerSystem).Name -ne 'VAIN') { Rename-Computer -NewName 'VAIN' -Force }", runas: currentUserElevated, wait: true }
+  - !powerShell: { command: "if ((Get-CimInstance Win32_ComputerSystem).Name -ne 'CUTEOS') { Rename-Computer -NewName 'CUTEOS' -Force }", runas: currentUserElevated, wait: true }
 
   # cmd
   - !registryValue: {path: 'HKCU\Console\%SystemRoot%_system32_cmd.exe', value: 'FontWeight', type: REG_DWORD, data: '700'}

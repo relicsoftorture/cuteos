@@ -19,7 +19,7 @@ Seven values were **not** overwritten:
 
 | Value | PUPPYOS | Hyyote | Why |
 |---|---|---|---|
-| `Win32PrioritySeparation` | 37 (0x25) | 36 | You chose 0x25 explicitly earlier in this build ("Overwrite with Envy"). |
+| `Win32PrioritySeparation` | 37 (0x25) | 36 | You chose 0x25 explicitly earlier in this build ("Overwrite with extra"). |
 | `SvcHostSplitThresholdInKB` | 3333333333 | 4294967295 | Same - you chose this value explicitly. |
 | 5x `Control Panel\Accessibility\*\Flags` | 0 | 2-4198 | PUPPYOS's 0 turns the sticky/filter/toggle-key prompts fully off; Hyyote's values leave parts of them on. Ours is stricter. |
 
@@ -27,7 +27,7 @@ Silently reversing a decision you'd already made would have been the wrong call,
 
 ### Not taken
 
-- **bcdedit**, as instructed. Vain's boot configuration stands, including `deletevalue
+- **bcdedit**, as instructed. CuteOS's boot configuration stands, including `deletevalue
   useplatformtick`, `nx optin` rather than `alwaysoff`, and no `tpmbootentropy forcedisable`.
 - **The RWEverything MSR writes.** See below.
 - **The HPET patch**, the **Nuke** `wer.dll` stub and the **kernel patch**. See below.

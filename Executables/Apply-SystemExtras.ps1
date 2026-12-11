@@ -1,6 +1,6 @@
 <#
     Apply-SystemExtras.ps1 - PUPPYOS
-      -Early : runs first (before Vain blocks Windows Update):
+      -Early : runs first (before CuteOS blocks Windows Update):
                  .NET Framework 3.5 (from Windows Update) and reserved storage off.
       -Late  : runs last: component store cleanup (DISM /StartComponentCleanup /ResetBase) -
                  frees several GB; installed updates can no longer be uninstalled.
@@ -31,7 +31,7 @@ if ($Early) {
     $state = (Get-WindowsOptionalFeature -Online -FeatureName NetFx3 -ErrorAction SilentlyContinue).State
     if ("$state" -eq 'Enabled') { Log '.NET 3.5 already enabled' }
     else {
-        # NetFx3 comes from Windows Update. If WU is blocked (Vain, on an already-installed PC), open
+        # NetFx3 comes from Windows Update. If WU is blocked (CuteOS, on an already-installed PC), open
         # it just for this and put everything back afterwards.
         $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
         $oldPol = (Get-ItemProperty -Path $pol -Name DoNotConnectToWindowsUpdateInternetLocations -ErrorAction SilentlyContinue).DoNotConnectToWindowsUpdateInternetLocations
