@@ -12,13 +12,9 @@ actions:
 
   # Power plan
   - !status: {status: 'Importing power plan'}
-  # PUPPYOS: keep the PUPPYOS power plan (Vain plan not imported)
-  - !cmd: {command: 'powercfg /delete 77777777-7777-7777-7777-777777777777 2>nul & powercfg /import "%CD%\PUPPYOS_Low_Latency.pow" 77777777-7777-7777-7777-777777777777', runas: currentUserElevated, exeDir: true, wait: true}
-  # PUPPYOS: if the .pow import failed, build the same plan with powercfg commands
-  - !cmd: {command: 'powercfg /list | findstr /i 77777777-7777-7777-7777-777777777777 >nul || call "%CD%\PUPPYOS-PowerPlan.cmd"', runas: currentUserElevated, exeDir: true, wait: true}
-  # 3.25.0: plan name "PUPPYOS", Deep Sleep off (Lumin guide - the only setting from it the plan didn't have yet)
-  - !cmd: {command: 'powercfg /changename 77777777-7777-7777-7777-777777777777 "CuteOS Low Latency" "CuteOS gaming plan: latency-focused settings" & powercfg /setacvalueindex 77777777-7777-7777-7777-777777777777 2e601130-5351-4d9d-8e04-252966bad054 d502f7ee-1dc7-4efd-a55d-f04b6f5c0545 0 & powercfg /setdcvalueindex 77777777-7777-7777-7777-777777777777 2e601130-5351-4d9d-8e04-252966bad054 d502f7ee-1dc7-4efd-a55d-f04b6f5c0545 0', runas: currentUserElevated, wait: true}
-  - !cmd: {command: 'powercfg /setactive 77777777-7777-7777-7777-777777777777', runas: currentUserElevated, wait: true}
+  # 3.40.51: the old lines here imported PUPPYOS_Low_Latency.pow / PUPPYOS-PowerPlan.cmd, which no longer exist,
+  # so this step silently did nothing. Now the shared CuteOS-PowerPlans.ps1 (never stops halfway) does it.
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\CuteOS-PowerPlans.ps1" -Force -Activate low', runas: currentUserElevated, exeDir: true, wait: true}
   - !powerShell: {command: "powercfg -list | ForEach-Object { $guid = $_ -replace '.*Power Scheme GUID: ([a-f0-9-]+).*','$1'; if ($guid -ne $_) { powercfg -delete $guid 2>$null } }", runas: currentUserElevated, wait: true}
   # PUPPYOS: extra power plans shipped from the PUPPYTOOL power plan editor (added alongside, if any)
   - !cmd: {command: 'if exist "%CD%\plans\*.pow" for %G in ("%CD%\plans\*.pow") do powercfg /import "%G"', runas: currentUserElevated, exeDir: true, wait: true}
