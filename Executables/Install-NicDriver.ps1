@@ -4,7 +4,7 @@
     Installs YOUR Realtek 2.5GbE driver (rt25cx21x64, version 1125.031.50.0603, dated 06/03/2026)
     for the Realtek Gaming 2.5GbE controller (PCI\VEN_10EC&DEV_8125).
 
-    Why this is needed: Vain stops Windows Update from installing drivers
+    Why this is needed: CuteOS stops Windows Update from installing drivers
     (ExcludeWUDriversInQualityUpdate=1, SearchOrderConfig=0), so whatever driver Windows Setup put on
     the NIC stays there. This puts your version on it instead.
 

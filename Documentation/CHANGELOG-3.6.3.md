@@ -24,7 +24,7 @@ Run this on the current install. A playbook reinstall alone does not undo values
   Bluetooth policy, 20 service Start values), 28 deleted. NvTelemetryContainer, WlanSvc and
   vwififlt back to their defaults.
 - **B.** Hyyote's 406 values re-applied (also restores the 17 the 3.6.1 cleanup removed).
-- **C.** NIC: deletes `\PUPPYOS\NicDriverGuard`; on the Realtek key, Vain's values stay only where
+- **C.** NIC: deletes `\PUPPYOS\NicDriverGuard`; on the Realtek key, CuteOS's values stay only where
   the driver defines them (`Ndi\Params`), the rest - written by 3.6.1 - are deleted. `-SkipNic`
   to leave it.
 

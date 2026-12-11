@@ -1,15 +1,15 @@
 ---
 # CuteOS tweak sets, in the order they apply (a later section wins if two ever set the same value;
 # today none do - zero conflicts across the playbook).
-#   1. envy    2. nvrx    3. Hyyote (in-depth guide only)    4. Opline
+#   1. extra    2. nvrx    3. Hyyote (in-depth guide only)    4. Opline
 
 actions:
   # ==========================================================================
-  # 1. ENVY  (was 10-envy-tweaks.yml)
+  # 1. EXTRA  (was 10-extra-tweaks.yml)
   # ==========================================================================
-  # Tweaks from the user-supplied Envy config (0__Envy_-_Copy.bat) that were NOT already in the playbook.
+  # Tweaks from the user-supplied extra config (the extra config) that were NOT already in the playbook.
   # Values that already existed with the same data were skipped. Values that exist with a DIFFERENT data were left untouched (pending user decision).
-  - !status: {status: 'CuteOS: Envy config tweaks (new values only)'}
+  - !status: {status: 'CuteOS: extra config tweaks (new values only)'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NoLazyMode', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '10'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnergySaverState', type: REG_DWORD, data: '0'}
@@ -84,12 +84,12 @@ actions:
   - !registryValue: {path: 'HKCR\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\ShellFolder', value: 'Attributes', type: REG_DWORD, data: '2962489444'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Classpnp', value: 'NVMeDisablePerfThrottling', type: REG_DWORD, data: '1'}
 
-  # Non-registry items from the Envy config that were not already present
+  # Non-registry items from the extra config that were not already present
   - !cmd: {command: 'fsutil quota disable %SystemDrive% >nul 2>&1', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel" /v HyperStartDisabled /f >nul 2>&1', runas: currentUserElevated, wait: true}
   - !scheduledTask: {path: '\Microsoft\Windows\LanguageComponentsInstaller\Uninstallation', operation: disable}
-  # NVMe/disk write-cache values (see Apply-Envy-Extras.ps1). CacheIsPowerProtected=1 is risky on drives without power-loss protection.
-  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-Envy-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  # NVMe/disk write-cache values (see Apply-Disk-Extras.ps1). CacheIsPowerProtected=1 is risky on drives without power-loss protection.
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-Disk-Extras.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
 
   # ==========================================================================
   # 2. NVRX  (was 12-nvrx-extras.yml)
@@ -195,8 +195,8 @@ actions:
   #                 the Store-app stack; the NVIDIA Control Panel is a Store app and needs ClipSVC
   #                 to start
   #   sppsvc        Windows activation check
-  #   UdkUserSvc    part of the Windows 11 shell UI that Vain's shell hooks into
-  # Also not taken: his bcdedit block (you chose to keep Vain's), pinning the GPU to a core (you chose
+  #   UdkUserSvc    part of the Windows 11 shell UI that CuteOS's shell hooks into
+  # Also not taken: his bcdedit block (you chose to keep CuteOS's), pinning the GPU to a core (you chose
   # machine default), and his RWEverything MSR writes (power limits off, SpeedStep and thermal
   # throttling off - the 14th-gen degradation risk).
   #
@@ -299,5 +299,5 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Spotify.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '5'}
 
   # TFTP client off (ShimmerOS). Not installed by default, so this is usually a no-op. The other
-  # ShimmerOS feature removals are already done by Vain (04-debloat, 05-services, 03-apps).
+  # ShimmerOS feature removals are already done by CuteOS (04-debloat, 05-services, 03-apps).
   - !run: {exe: 'DISM.exe', args: '/Online /Disable-Feature /FeatureName:"TFTP" /NoRestart'}

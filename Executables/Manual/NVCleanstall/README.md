@@ -22,4 +22,4 @@ Download it from TechPowerUp: https://www.techpowerup.com/download/techpowerup-n
 6. **Run `Import-NVIDIA-Profile.bat` (in this folder)** - a clean install wipes driver profiles, so the PUPPYOS
    NVIDIA profile (Opline values, CUDA - Force P2 State off) has to be imported again.
 7. Reboot twice: PUPPYOS sets NVIDIA dynamic P-states off at the next logon; it applies on the reboot after that.
-If Windows ever reverts the driver: Vain blocks Windows Update driver installs, so it shouldn't.
+If Windows ever reverts the driver: CuteOS blocks Windows Update driver installs, so it shouldn't.

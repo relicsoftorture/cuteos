@@ -29,8 +29,8 @@ have jumped past the new step. They now fall through to `:affinity`.
 
 New `Executables\Repair-Taskbar.ps1`, copied to `%ProgramData%\PUPPYOS` but never run automatically.
 Reports only unless given a fix switch. Covers the three causes this playbook can create: the
-default-checked `removestartmenu` option unregistering `StartMenuExperienceHost`, the Vain taskbar
-being a feature of a separately-downloaded `Vain Tools.exe` that may not have installed, and a
+default-checked `removestartmenu` option unregistering `StartMenuExperienceHost`, the CuteOS taskbar
+being a feature of a separately-downloaded `the old taskbar tool.exe` that may not have installed, and a
 StartAllBack DLL still hooked inside explorer.exe. Also reports the Themes and WpnService start
 types, the `StuckRects3` auto-hide bit, the Winlogon shell value and the monitor count.
 Switches: `-RestoreStartMenu -ClearAutoHide -ReenableThemes -ReenableWpn -RestartExplorer`.

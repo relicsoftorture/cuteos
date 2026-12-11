@@ -7,7 +7,7 @@ already applied are still on the machine. The rescue script actively reverts the
 
 ## Root cause
 
-Vain sets `HwSchMode = 2` in `vain\08-tweaks.yml`, which turns on **Hardware Accelerated GPU
+CuteOS sets `HwSchMode = 2` in `base\08-tweaks.yml`, which turns on **Hardware Accelerated GPU
 Scheduling**. The Opline NVIDIA set I added in 3.6.0 turned GPU preemption **off** at both levels:
 
 ```
@@ -26,16 +26,16 @@ GPU-mapped memory efficient; without it every such write is uncached. Chromium a
 upload buffers constantly, which is why **Discord and Helium** were hit hardest and could fail to
 start at all when their GPU process timed out.
 
-There is a second, subtler half. `10-envy-tweaks.yml` has always set
+There is a second, subtler half. `10-extra-tweaks.yml` has always set
 `Scheduler\EnablePreemption = 0`, but in 3.5.0 `13-hyyote-tweaks.yml` ran later and overrode it
 with `1` - so **1 was the effective value all along**. The 3.6.1 conflict cleanup removed that
-override as a "silently conflicting value", which left envy's `0` effective even after Opline's
+override as a "silently conflicting value", which left extra's `0` effective even after Opline's
 line was gone. 3.6.2 restores `1` explicitly, with a comment, so it is no longer accidental.
 
 ## Changed
 
 - **Preemption back on** - all 9 `nvlddmkm` values restored to the 3.5.0 settings, and
-  `Scheduler\EnablePreemption = 1` set explicitly as a documented override of envy's 0.
+  `Scheduler\EnablePreemption = 1` set explicitly as a documented override of extra's 0.
 - **Dropped 10 lines** from `14-opline-tweaks.yml` as non-default and unjustified here:
   `DisableWriteCombining`, `ComputePreemption`, `RmGpsPsEnablePerCpuCoreDpc` (x3),
   `PowerSaverHsyncOn`, `EnableTiledDisplay`, `AdaptiveShadingLevel` (reduces image quality),
@@ -90,7 +90,7 @@ The leading candidate is already visible in your `taskbar.log`:
 ```
 
 Explorer relaunches that package on Start/taskbar interaction and fails with exactly this error
-each time. The Vain debloat deleted the files, and it cannot be re-registered - it needs an
+each time. The CuteOS debloat deleted the files, and it cannot be re-registered - it needs an
 in-place repair install (`setup.exe /auto upgrade`) or a reinstall with the `removestartmenu`
 option unchecked. Run `-Diagnose` and send me `rescue.log` to confirm before you do that.
 

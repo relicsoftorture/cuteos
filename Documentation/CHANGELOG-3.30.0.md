@@ -25,6 +25,6 @@
 - The preview shows roughly what Discord displays.
 
 ## Fixes
-- Vain apps were never recognised by their install folder: the check had a stray control character.
+- CuteOS apps were never recognised by their install folder: the check had a stray control character.
 - PUPPYTRINITY is now updated before the PUPPYTOOL installer restarts PUPPYTOOL.
 - Games from your list now get their process ID, so Thread boost leaves their helper processes alone.

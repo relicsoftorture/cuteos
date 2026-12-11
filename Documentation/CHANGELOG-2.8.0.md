@@ -20,7 +20,7 @@ run once, and everything behind it silently did nothing:
 - xHCI IMOD disable
 - interrupt affinity
 - NVIDIA Profile Inspector base profile import
-- the Vain taskbar / StartAllBack fix
+- the CuteOS taskbar / StartAllBack fix
 - TraySense autostart
 
 The scripts were all copied into `%ProgramData%\PUPPYOS` correctly, which is why they look installed.
@@ -34,7 +34,7 @@ hit this error, and the work is split by the context it actually needs:
 | Task | Principal | Trigger | Does |
 |---|---|---|---|
 | `\PUPPYOS\Boot` | `S-1-5-18` LocalSystem | at startup, 1 min delay | xHCI IMOD disable, interrupt affinity |
-| `\PUPPYOS\Logon` | `S-1-5-32-545` BUILTIN\Users, `HighestAvailable` | at logon, no UserId so it fires for any user, 30 s delay | NVIDIA profile import, Vain shell fix, TraySense |
+| `\PUPPYOS\Logon` | `S-1-5-32-545` BUILTIN\Users, `HighestAvailable` | at logon, no UserId so it fires for any user, 30 s delay | NVIDIA profile import, CuteOS shell fix, TraySense |
 
 Running the machine-wide half as LocalSystem is a correctness fix as well as a reliability one:
 `HKLM\SYSTEM\CurrentControlSet\Enum`, where the interrupt affinity values live, does not reliably
@@ -55,7 +55,7 @@ finishes.
 Self-contained, so it also fixes an already-installed machine that cannot be re-imaged. It writes the
 two .bat files itself, so it works on a system that only has the older PUPPYOS files.
 
-1. Inventories every PUPPYOS script, RWEverything, TraySense, Vain Tools and all four task names, and
+1. Inventories every PUPPYOS script, RWEverything, TraySense, the old taskbar tool and all four task names, and
    says which are missing.
 2. Installs RWEverything if absent (SHA-256 pinned, three download methods). The official host is
    plain HTTP, so a proxy or DNS filter blocks it - the script says so plainly instead of failing
@@ -67,7 +67,7 @@ two .bat files itself, so it works on a system that only has the older PUPPYOS f
 
 ## Also fixed from the same log
 
-The wallpaper command in `vain/01-setup.yml` had a stray trailing `}` with no matching brace:
+The wallpaper command in `base/01-setup.yml` had a stray trailing `}` with no matching brace:
 
 ```
 [Process | Err] Unexpected token '}' in expression or statement.

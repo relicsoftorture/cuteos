@@ -1,5 +1,5 @@
 ---
-# Extra apps and the PUPPYOS tools folder. Runs after Vain's base stages; keep this for optional
+# Extra apps and the PUPPYOS tools folder. Runs after CuteOS's base stages; keep this for optional
 # downloads and utilities only. The Realtek NIC driver is installed in 00-nic.yml before all tweaks.
 #   - xHCI IMOD Disabler (bundled), PawnIO sensor driver (TraySense / media bar are built into PUPPYTOOL since 3.32.0)
 #   - PUPPYOS Media Bar (transparent media player, middle of the taskbar), Device Cleanup

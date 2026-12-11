@@ -8,10 +8,10 @@ Three things the install logs settled.
 
 ```
 TraySense FAILED: No mapping between account names and security IDs was done.
-(7,33):UserId:WORKGROUP\VAIN$
+(7,33):UserId:WORKGROUP\CUTEOS$
 ```
 
-`WORKGROUP\VAIN$` is the **machine account** - what LocalSystem presents as. So AME Wizard's
+`WORKGROUP\CUTEOS$` is the **machine account** - what LocalSystem presents as. So AME Wizard's
 "current user elevated" is actually SYSTEM here, and `$env:USERDOMAIN\$env:USERNAME` resolves to a
 computer account that cannot own an interactive logon task. That is the single cause of both the
 `\PUPPYOS\Startup` and the TraySense task failures, and it confirms the well-known-SID XML approach
@@ -49,7 +49,7 @@ This matters right now: an earlier run of the old script pinned the GPU to CPU 1
 
 - ACL repair: "all files in the folder are readable again."
 - `\PUPPYOS\Boot` and `\PUPPYOS\Logon` registered and fired.
-- `Fix-VainShell.ps1` ran: Vain Tools found and running, the empty HKLM Run entry corrected to
-  `"C:\Program Files\vain\Vain Tools.exe"`, StartAllBack confirmed absent, Explorer restarted once.
+- `the old taskbar tool.ps1` ran: the old taskbar tool found and running, the empty HKLM Run entry corrected to
+  `"C:\Program Files\base\the old taskbar tool.exe"`, StartAllBack confirmed absent, Explorer restarted once.
 
 Not live-tested on Windows.

@@ -1,0 +1,29 @@
+---
+# ======================================================================
+#  12 - Finalize
+#
+#  File associations, performance counters, cleanup.
+# ======================================================================
+
+actions:
+  # Configure File Associations
+  - !status: {status: 'Setting file associations'}
+  - !powerShell: {command: '.\SetFileTypeAssociation.ps1', exeDir: true, wait: true, runas: currentuser}
+
+  # Rebuild Perf Counters
+  - !status: {status: 'Rebuilding Perf Counters'}
+  - !run: {exe: 'lodctr', args: '/r'}
+  - !run: {exe: 'lodctr', args: '/r'}
+  - !run: {exe: 'winmgmt', args: '/resyncperf'}
+
+  # Disable printscreen
+  - !registryValue: {path: 'HKCU\Control Panel\Keyboard', value: 'PrintScreenKeyForSnippingEnabled', type: REG_DWORD, data: '0'}
+
+  
+  # Cleanup
+  - !status: {status: 'Cleaning up'}
+  - !file: {path: '%SystemDrive%\PerfLogs'}
+  - !file: {path: '%SystemDrive%\inetpub'}
+  - !cmd: {command: 'del /f /s /q "%WINDIR%\Temp\*"  >nul 2>&1', wait: true}
+  - !cmd: {command: 'vssadmin delete shadows /all /quiet  >nul 2>&1', wait: true}
+  - !cmd: {command: 'for /f "tokens=*" %i in (''wevtutil el'') do wevtutil cl "%i" >nul 2>&1', wait: true}

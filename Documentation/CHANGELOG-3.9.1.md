@@ -3,9 +3,9 @@
 Fixes for what did not apply in 3.9.0.
 
 - **NIC driver**: your Realtek 2.5GbE driver (rt25cx21x64, 1125.031.50.0603, WHQL-signed by Microsoft)
-  is bundled and installed (Install-NicDriver.ps1, before Vain's network step). Files are SHA-256
+  is bundled and installed (Install-NicDriver.ps1, before CuteOS's network step). Files are SHA-256
   checked first; if Windows keeps another driver, it is forced on. Log: nic-driver.log.
-  Vain blocks Windows Update driver installs, so the driver Setup put on the NIC was never replaced.
+  CuteOS blocks Windows Update driver installs, so the driver Setup put on the NIC was never replaced.
 - **Wallpaper**: AME stripped the quotes around "user32.dll", so the inline C# never compiled. Moved to
   Set-Wallpaper.ps1, plus the Wallpaper registry value is now set directly. Log: wallpaper.log.
 - **Manual folder**: was never copied to the PC. It now ships inside Executables and is copied to

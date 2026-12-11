@@ -1,7 +1,7 @@
 ---
 # One-time setup that must come last: NVIDIA profile import (once, never at boot) and the IMOD
 # shortcut in the all-users Startup folder. Interrupt affinity is not set by PUPPYOS (since 3.9.6):
-# use Vain Toolbox.
+# use the old taskbar tool.
 # Log: %ProgramData%\PUPPYOS\install-startup.log
 
 actions:

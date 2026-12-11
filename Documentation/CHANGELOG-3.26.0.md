@@ -19,7 +19,7 @@ Finds your best Raw Accel curve by testing curves on you, blind (you never see w
 
 ## Thread boost: core 0 kept free
 - Core 0 is reserved (Windows ReservedCpuSets) while Thread boost is on: nothing is scheduled there
-  by default - games included - and only interrupts pinned to it (your GPU, via Vain Toolbox)
+  by default - games included - and only interrupts pinned to it (your GPU, via the old taskbar tool)
   run there. Reboot once to activate. The game process itself is still never touched.
 - When a game ends, the log shows core 0's average/peak load during it, to prove it stayed free.
 - Thread boost off = the core-0 reservation is removed (only if PUPPYTOOL set it).

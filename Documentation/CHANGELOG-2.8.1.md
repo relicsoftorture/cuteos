@@ -4,7 +4,7 @@ v2.8.0 got the tasks registered and firing. They then failed on file permissions
 
 ```
 boot.log    Access to the path 'C:\ProgramData\PUPPYOS\Set-InterruptAffinity.ps1' is denied.
-startup.log Access to the path 'C:\ProgramData\PUPPYOS\Fix-VainShell.ps1' is denied.
+startup.log Access to the path 'C:\ProgramData\PUPPYOS\the old taskbar tool.ps1' is denied.
 ```
 
 ## Cause

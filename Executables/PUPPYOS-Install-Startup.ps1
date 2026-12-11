@@ -10,7 +10,7 @@
          does not need re-importing at every logon. Capped at 60 s: when the import fails,
          nvidiaProfileInspector shows an error dialog and waits for a click, which would otherwise
          hang the whole install.
-      3. Interrupt affinity: removed in 3.9.6 (done with Vain Toolbox). Leftover affinity scripts
+      3. Interrupt affinity: removed in 3.9.6 (done with the old taskbar tool). Leftover affinity scripts
          from older PUPPYOS versions are deleted; registry values are not touched.
       4. Puts PUPPYOS-IMOD.bat in the all-users Startup folder, so the xHCI interrupt moderation
          disable runs at every logon (it is a volatile register that resets on power-off).
@@ -41,7 +41,7 @@ foreach ($t in '\PUPPYOS\Logon','\PUPPYOS\TraySense','\PUPPYOS\Boot','\PUPPYOS\S
         Log ("removed old task {0}" -f $t)
     }
 }
-foreach ($f in 'Fix-Shell.ps1','Fix-VainShell.ps1','Fix-TraySense.ps1','Repair-Taskbar.ps1',
+foreach ($f in 'Fix-Shell.ps1','the old taskbar tool.ps1','Fix-TraySense.ps1','Repair-Taskbar.ps1',
                'PUPPYOS-Repair.ps1','PUPPYOS-Logon.bat','PUPPYOS-Boot.bat','PUPPYOS-Startup.bat',
                'Apply-NicTweaks.ps1','Install-NicDriver.ps1') {
     $p = Join-Path $Root $f
