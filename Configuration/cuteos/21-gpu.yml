@@ -1,0 +1,48 @@
+---
+# CuteOS GPU settings - every static NVIDIA / graphics-driver registry value in one place (3.40.51).
+# Per-adapter values (dynamic P-states, deep C-states, HDCP 2.2) live in Executables\PUPPYOS-GPU.ps1,
+# which also re-applies them at every logon because a clean driver install recreates the adapter key.
+actions:
+  - !status: {status: 'CuteOS: GPU settings'}
+  # ---- from 08-tweaks.yml
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'HwSchMode', type:  REG_DWORD, data: '2'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'HwSchTreatExperimentalAsStable', type:  REG_DWORD, data: '1'}
+  # ---- from 20-tweaks.yml
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnableContextDelay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', value: 'EnablePreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDelay', type: REG_DWORD, data: '8'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDdiDelay', type: REG_DWORD, data: '8'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'EnableRuntimePowerManagement', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'MiracastForceDisable', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\NVAPI', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak', value: 'RmGpsPsEnablePerCpuCoreDpc', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'ComputePreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableWriteCombining', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\NVTweak', value: 'DisplayPowerSaving', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'PlatformSupportMiracast', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'PowerSaverHsyncOn', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableTiledDisplay', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'DmaRemappingCompatible', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'AdaptiveShadingLevel', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemption', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisableCudaContextPreemption', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableCEPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'DisablePreemptionOnS3S4', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidGfxPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidGfxPreemptionVGPU', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidBufferPreemptionForHighTdrTimeout', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableMidBufferPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm', value: 'EnableAsyncMidBufferPreemption', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\NvControlPanel2\Client', value: 'OptInOrOutPreference', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\NVIDIA Corporation\NVControlPanel2\Client', value: 'OptInOrOutPreference', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID44231', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID64640', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\Global\FTS', value: 'EnableRID66610', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\Startup', value: 'SendTelemetryData', type: REG_DWORD, data: '0'}
+  # ---- from 25-checklist.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\NVIDIA Corporation\NvContainer', value: 'DisableGameOverlay', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'LogErrorEntries', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Parameters', value: 'LogWarningEntries', type: REG_DWORD, data: '0'}
+  - !registryKey: {path: 'HKLM\System\CurrentControlSet\Services\nvlddmkm\NvCamera', operation: delete}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak', value: 'DisplayPowerSaving', type: REG_DWORD, data: '0'}
