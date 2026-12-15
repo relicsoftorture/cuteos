@@ -8,7 +8,7 @@ function Write-Log([string]$Message) {
 function Get-HeliumExecutable {
     $paths = @(
         (Join-Path $env:ProgramFiles 'imput\Helium\Application\chrome.exe'),
-        (Join-Path \${env:ProgramFiles(x86)} 'imput\Helium\Application\chrome.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'imput\Helium\Application\chrome.exe'),
         (Join-Path $env:LOCALAPPDATA 'imput\Helium\Application\chrome.exe'),
         (Join-Path $env:LOCALAPPDATA 'Programs\Helium\Application\chrome.exe')
     )
