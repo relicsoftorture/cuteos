@@ -60,14 +60,18 @@ public static class PuppyLsa {
         if (status != 0) return LsaNtStatusToWinError(status);
 
         LSA_UNICODE_STRING key = Make(name);
-        LSA_UNICODE_STRING secret = Make(value);
-        IntPtr data = Marshal.AllocHGlobal(Marshal.SizeOf(secret));
+        LSA_UNICODE_STRING secret = new LSA_UNICODE_STRING();
+        IntPtr data = IntPtr.Zero;
         try {
-            Marshal.StructureToPtr(secret, data, false);
+            if (value != null) {
+                secret = Make(value);
+                data = Marshal.AllocHGlobal(Marshal.SizeOf(secret));
+                Marshal.StructureToPtr(secret, data, false);
+            }
             status = LsaStorePrivateData(policy, ref key, data);
         }
         finally {
-            Marshal.FreeHGlobal(data);
+            if (data != IntPtr.Zero) Marshal.FreeHGlobal(data);
             if (secret.Buffer != IntPtr.Zero) Marshal.FreeHGlobal(secret.Buffer);
             if (key.Buffer != IntPtr.Zero) Marshal.FreeHGlobal(key.Buffer);
             LsaClose(policy);
