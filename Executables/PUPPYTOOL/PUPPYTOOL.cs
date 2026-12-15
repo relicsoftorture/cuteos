@@ -252,7 +252,7 @@ static class GameDetect
     public static bool Ignored(string name, string pathLower)
     {
         string low = (name ?? "").ToLowerInvariant();
-        if (low.Contains("puppytool") || low.Contains("cutetool") || low.Contains("cuteshell") || low.Contains("cutedock")) return true;
+        if (low.Contains("puppytool") || low.Contains("cutetool") || low.Contains("cuteshell")) return true;
         foreach (string u in UserIgnore) if (string.Equals(u, name, StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }
@@ -302,7 +302,6 @@ class Config
     public bool TimerOn = false; public bool TimerTested = false; public int TimerRes = 0;
     public bool Core0Owned = false;   // PUPPYTOOL set the core-0 reservation (so it may remove it again)
     public bool MusicEq = true;       // Equalizer APO music preset, active at all times (desktop and games); only if Equalizer APO is installed   // 100-ns units, 0 = no gain found   // games PUPPYTOOL gave High priority (IFEO), removed when Thread boost is switched off
-    public bool Dock = true;          // CuteOS dock (cutedock.exe, Rust): drops down from the top edge / Ctrl+Alt+Space
     public string TrinityDir = "";    // PUPPYTRINITY folder when it isn't the default (%LOCALAPPDATA%\Programs\PUPPYTRINITY)
     public bool GhAsked = false;      // GitHub token window shown once after install
     public DateTime Stamp = DateTime.MinValue;
@@ -332,7 +331,7 @@ class Config
             if (d.ContainsKey("highGames") && d["highGames"] is ArrayList) c.HighGames = Names(d["highGames"]);
             if (d.ContainsKey("notGames") && d["notGames"] is ArrayList) c.NotGames = Names(d["notGames"]);
             c.TimerOn = Flag(d, "timerOn", false); c.TimerTested = Flag(d, "timerTested", false); c.Core0Owned = Flag(d, "core0Owned", false);
-            c.MusicEq = Flag(d, "musicEq", true); c.Dock = Flag(d, "dock", true); c.GhAsked = Flag(d, "ghAsked", false);
+            c.MusicEq = Flag(d, "musicEq", true); c.GhAsked = Flag(d, "ghAsked", false);
             if (d.ContainsKey("trinityDir") && d["trinityDir"] != null) c.TrinityDir = d["trinityDir"].ToString();
             if (d.ContainsKey("timerRes") && d["timerRes"] != null) c.TimerRes = Convert.ToInt32(d["timerRes"]);
         }
@@ -360,7 +359,7 @@ class Config
             bool damaged = d == null && File.Exists(FilePath);   // keep the good .bak instead of rotating a damaged file into it
             if (d == null) d = Read(FilePath + ".bak") ?? new Dictionary<string, object>();
             d["mode"] = Mode; d["games"] = Games; d["switchBackSeconds"] = SwitchBack;
-            d["closeApps"] = CloseApps; d["closeList"] = CloseList; d["reopenApps"] = ReopenApps; d["matchReport"] = MatchReport; d["threadBoost"] = ThreadBoost; d["highGames"] = HighGames; d["notGames"] = NotGames; d["timerOn"] = TimerOn; d["timerTested"] = TimerTested; d["timerRes"] = TimerRes; d["core0Owned"] = Core0Owned;  d["musicEq"] = MusicEq; d["dock"] = Dock;
+            d["closeApps"] = CloseApps; d["closeList"] = CloseList; d["reopenApps"] = ReopenApps; d["matchReport"] = MatchReport; d["threadBoost"] = ThreadBoost; d["highGames"] = HighGames; d["notGames"] = NotGames; d["timerOn"] = TimerOn; d["timerTested"] = TimerTested; d["timerRes"] = TimerRes; d["core0Owned"] = Core0Owned;  d["musicEq"] = MusicEq;
             d["trinityDir"] = TrinityDir; d["ghAsked"] = GhAsked;
             string tmp = FilePath + ".tmp";
             File.WriteAllText(tmp, new JavaScriptSerializer().Serialize(d));
@@ -518,58 +517,6 @@ class SectionTitle : Control
 }
 
 // status card on Home
-class StatusCard : Control
-{
-    public string Title = "", Detail = ""; public Color DotColor = Theme.Low;
-    public StatusCard() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true); BackColor = Color.Transparent; }
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-        float u = Height / 62f;
-        RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-        using (GraphicsPath p = Theme.Round(r, 12 * u))
-        {
-            using (SolidBrush fill = new SolidBrush(Theme.Panel)) g.FillPath(fill, p);
-            using (Pen pen = new Pen(Theme.Line, 1f)) g.DrawPath(pen, p);
-        }
-        using (SolidBrush glow = new SolidBrush(Color.FromArgb(60, DotColor))) g.FillEllipse(glow, 11 * u, 13 * u, 16 * u, 16 * u);
-        using (SolidBrush db = new SolidBrush(DotColor)) g.FillEllipse(db, 15 * u, 17 * u, 8 * u, 8 * u);
-        using (Font f = new Font("Segoe UI Semibold", 12f)) using (SolidBrush tb = new SolidBrush(Theme.Text)) g.DrawString(Title, f, tb, 32 * u, 8 * u);
-        StringFormat sf = new StringFormat(); sf.Trimming = StringTrimming.EllipsisCharacter; sf.FormatFlags = StringFormatFlags.NoWrap;
-        using (Font f = new Font("Segoe UI", 8.5f)) using (SolidBrush mb = new SolidBrush(Theme.Muted)) g.DrawString(Detail, f, mb, new RectangleF(33 * u, 36 * u, Width - 44 * u, 18 * u), sf);
-        Theme.Sparkle(g, new RectangleF(Width - 46 * u, 12 * u, 36 * u, 36 * u), Color.FromArgb(70, Theme.Low), Color.FromArgb(70, Theme.Accent), false);
-    }
-}
-
-// Wide anime hero panel used by the Home dashboard. Artwork is embedded so installs remain self-contained.
-class HeroArt : Control
-{
-    public HeroArt()
-    {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-        BackColor = Theme.Card;
-    }
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        Graphics g=e.Graphics; g.SmoothingMode=SmoothingMode.AntiAlias;
-        Rectangle r=ClientRectangle; if(r.Width<2||r.Height<2)return;
-        using(GraphicsPath p=Theme.Round(new RectangleF(0.5f,0.5f,Width-1,Height-1),14))
-        {
-            g.SetClip(p);
-            try
-            {
-                Theme.FillGradient(g, new Rectangle(0,0,Width,Height), 18f);
-                Theme.Sparkle(g,new RectangleF(22,28,30,30),Theme.Accent2,Theme.Low,false);
-                using(Font f=Ui.Semi(21f))using(SolidBrush b=new SolidBrush(Theme.Text))g.DrawString("CuteOS",f,b,62,28);
-                using(Font f=Ui.Reg(9f))using(SolidBrush b=new SolidBrush(Theme.Muted))g.DrawString("Fast. Cute. Optimized.",f,b,64,61);
-                using(Font f=Ui.Reg(8f))using(SolidBrush b=new SolidBrush(Theme.Muted))g.DrawString("A calmer, cleaner way to tune your system.",f,b,24,112);
-                using(Pen pen=new Pen(Theme.Line,1f))g.DrawPath(pen,p);
-            }
-            finally { g.ResetClip(); }
-        }
-    }
-}
-
 // Decorative artwork rail for editor windows, cropped from the embedded original illustration.
 class ArtSidebar : Control
 {
@@ -1119,12 +1066,13 @@ class Hud : Form, IMessageFilter
 {
     readonly TrayApp app;
     VButton bAuto, bLow, bDesk, bClose, bReport, bBoost, bTimer, bEq, bRpcHome, bRpcTab, bTray;
-    StatusCard card; RpcPreview preview; Label footer, rpcStatus;
+    RpcPreview preview; Label footer, rpcStatus;
     readonly VButton[] tabs = new VButton[4];
     readonly SmoothScrollPanel[] pages = new SmoothScrollPanel[4];
     readonly Dictionary<string, VButton> toolBtns = new Dictionary<string, VButton>();
     HudHeader header;
     string version = "";
+    float uiScale = 1f;
     public DateTime HiddenAt = DateTime.MinValue;
     const int ContentX = 210, ContentW = 860;
 
@@ -1136,8 +1084,8 @@ class Hud : Form, IMessageFilter
         SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
         try { version = File.ReadAllText(Path.Combine(Config.Root, @"PUPPYTOOL\version.txt")).Trim(); } catch { }
 
-        string[] names = { "Home", "Configuration", "Tools & logs", "Discord RPC" };
-        string[] hints = { "Live system status", "Tune your setup", "Utilities & diagnostics", "Rich presence" };
+        string[] names = { "Controls", "Configuration", "Tools & logs", "Discord RPC" };
+        string[] hints = { "Quick actions & automation", "Tune your setup", "Utilities & diagnostics", "Rich presence" };
         for (int i = 0; i < 4; i++)
         {
             int idx = i;
@@ -1154,18 +1102,15 @@ class Hud : Form, IMessageFilter
         Btn(this, "CPU scheduler", "processor masks", 20, 424, 152, 46, delegate { app.Action("scheduler"); });
         Btn(this, "Interrupt affinity", "device CPU policy", 20, 476, 152, 46, delegate { app.Action("interrupts"); });
 
-        // HOME — compact dashboard matching the supplied CuteTool reference.
+        // CONTROLS — direct mode and automation controls, without the removed dashboard.
         Panel h = pages[0];
-        card = new StatusCard(); card.Location = new Point(0, 0); card.Size = new Size(ContentW, 62); h.Controls.Add(card);
-        HeroArt hero = new HeroArt(); hero.Location = new Point(0, 76); hero.Size = new Size(ContentW, 164); h.Controls.Add(hero);
-
-        PCard power = new PCard(h, "POWER MODE", 0, 252, 400, 200);
+        PCard power = new PCard(h, "POWER MODE", 0, 0, 400, 200);
         bAuto = Btn(power, "Automatic", "game-aware", 12, 48, 112, 112, delegate { app.SetMode("Auto"); });
         bLow = Btn(power, "Low latency", "gaming", 132, 48, 112, 112, delegate { app.SetMode("LowLatency"); });
         bDesk = Btn(power, "Desktop", "everyday", 252, 48, 136, 112, delegate { app.SetMode("Desktop"); });
         bLow.Dot = Theme.Low; bDesk.Dot = Theme.Desk;
 
-        PCard game = new PCard(h, "GAMING AUTOMATION", 414, 252, 446, 210);
+        PCard game = new PCard(h, "GAMING AUTOMATION", 414, 0, 446, 210);
         bBoost = Sw(game, "Thread boost", "game scheduling", 12, 48, 202, delegate { app.ToggleBoost(); });
         bClose = Sw(game, "Background apps", "close / lower apps", 224, 48, 208, delegate { app.ToggleClose(); });
         bReport = Sw(game, "Match report", "capture performance", 12, 100, 202, delegate { app.ToggleReport(); });
@@ -1173,13 +1118,13 @@ class Hud : Form, IMessageFilter
         bEq = Sw(game, "Music EQ", "desktop listening profile", 12, 152, 202, delegate { app.Action("eq"); });
         bRpcHome = Sw(game, "Discord presence", "CuteOS Rich Presence", 224, 152, 208, delegate { app.ToggleRpc(); });
 
-        PCard quick = new PCard(h, "QUICK ACTIONS", 0, 466, ContentW, 150);
+        PCard quick = new PCard(h, "QUICK ACTIONS", 0, 226, ContentW, 150);
         Act(quick, "Clean temporary files", "temporary files and caches", "clean", 12, 42, 410);
         Act(quick, "Flush DNS cache", "network name cache", "dns", 430, 42, 418);
         Act(quick, "Check CuteOS", "verify applied configuration", "check", 12, 96, 410);
         Act(quick, "Repair CuteOS", "re-apply supported settings", "repair", 430, 96, 418);
 
-        PCard taskbar = new PCard(h, "TASKBAR EXPERIENCE", 0, 630, ContentW, 100);
+        PCard taskbar = new PCard(h, "TASKBAR EXPERIENCE", 0, 390, ContentW, 100);
         bTray = Btn(taskbar, "Tray customization", "media bar, sensors and placement", 12, 40, 836, 48, delegate { app.Action("tray"); });
 
         // CONFIGURATION — separate device areas into readable cards.
@@ -1187,8 +1132,8 @@ class Hud : Form, IMessageFilter
         PCard hw = new PCard(c, "HARDWARE", 0, 0, ContentW, 120);
         Act(hw, "Hardware Hub", "specs, health checks, BIOS advisor", "hardware", 14, 44, 246);
         PCard display = new PCard(c, "DISPLAY", 0, 134, ContentW, 120);
-        Tl(display, "cru", "CRU", "fast-scan profile", 14, 44, 246);
-        Tl(display, "restart64", "Restart64", "apply display changes", 276, 44, 246);
+        Tl(display, "displaymanager", "Native Display Manager", "EDID / DisplayID profiles & rollback", 14, 44, 246);
+        Tl(display, "displayundo", "Restore display backup", "undo the last monitor change", 276, 44, 246);
 
         PCard nvidia = new PCard(c, "NVIDIA & GPU", 0, 268, ContentW, 226);
         Tl(nvidia, "nvprofile", "NVIDIA profile", "re-import CuteOS profile", 14, 44, 246);
@@ -1215,6 +1160,7 @@ class Hud : Form, IMessageFilter
         PCard apps = new PCard(t2, "APPLICATIONS", 0, 0, ContentW, 120);
         Tl(apps, "hwinfo", "HWiNFO", "hardware sensors", 14, 44, 246);
         Tl(apps, "trinity", "Trinity", "art finder", 276, 44, 246);
+        Act(apps, "Advanced Uninstaller", "remove apps and review leftovers", "uninstaller", 538, 44, 246);
 
         PCard data = new PCard(t2, "BACKUP & CONFIGURATION", 0, 134, ContentW, 174);
         Act(data, "CuteOS Manual", "open documentation folder", "manual", 14, 44, 246);
@@ -1238,8 +1184,7 @@ class Hud : Form, IMessageFilter
 
         PCard look = new PCard(t2, "CUTEOS LOOK", 0, 778, ContentW, 120);
         Act(look, "Cute look", "wallpaper, cursors, sounds, accent", "cutelook", 14, 44, 246);
-        Act(look, "Cute dock", "top edge or Ctrl+Alt+Space - on/off", "dock", 276, 44, 246);
-        Act(look, "CuteShell", "taskbar, Start menu, Explorer", "cuteshell", 538, 44, 246);
+        Act(look, "CuteShell", "taskbar, Start menu, Explorer", "cuteshell", 276, 44, 246);
 
         // DISCORD RPC — enable, preview and setup in one place.
         Panel rp = pages[3];
@@ -1263,9 +1208,36 @@ class Hud : Form, IMessageFilter
         Deactivate += delegate { HiddenAt = DateTime.Now; Hide(); };
         KeyDown += delegate(object s, KeyEventArgs e) { if (e.KeyCode == Keys.Escape) Hide(); };
         ShowTab(0);
-        float k = 1f; using (Graphics g = CreateGraphics()) k = g.DpiX / 96f;
-        if (k > 1.01f) Scale(new SizeF(k, k));
-        Region = new Region(Theme.Round(new RectangleF(0, 0, Width, Height), 18 * k));
+        Rectangle work = Screen.PrimaryScreen.WorkingArea;
+        float dpi = DeviceDpiScale();
+        // Keep card/button hit targets readable; on short displays reduce the window and
+        // let the independently scrolling pages absorb the lost height instead of shrinking UI.
+        uiScale = dpi;
+        if (work.Height < (860f * dpi + 32f)) uiScale = 1f;
+        if (Math.Abs(uiScale - 1f) > 0.01f) Scale(new SizeF(uiScale, uiScale));
+        int hudHeight = Math.Min((int)(860 * uiScale), Math.Max(560, work.Height - 32));
+        Size = new Size((int)(1120 * uiScale), hudHeight);
+        MinimumSize = new Size((int)(900 * uiScale), Math.Min((int)(600 * uiScale), hudHeight));
+        Region = new Region(Theme.Round(new RectangleF(0, 0, Width, Height), 18 * uiScale));
+        LayoutHud();
+        header.BringToFront();
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        LayoutHud();
+    }
+    void LayoutHud()
+    {
+        if (header == null || footer == null || pages[0] == null) return;
+        int pageW = Math.Max(1, Width - pages[0].Left - (int)(48 * uiScale));
+        int pageH = Math.Max(1, Height - pages[0].Top - (int)(72 * uiScale));
+        for (int i = 0; i < pages.Length; i++)
+            if (pages[i] != null) pages[i].Size = new Size(pageW, pageH);
+        header.Size = new Size(Width, header.Height);
+        footer.Location = new Point(footer.Left, Height - footer.Height - (int)(8 * uiScale));
+        footer.Size = new Size(Math.Max(1, Width - footer.Left * 2), footer.Height);
         header.BringToFront();
     }
 
@@ -1292,7 +1264,7 @@ class Hud : Form, IMessageFilter
         Label l = new Label(); l.Text = text; l.Font = Ui.Reg(8.5f); l.ForeColor = Theme.Muted; l.BackColor = Color.Transparent;
         l.AutoSize = false; l.Size = new Size(ContentW - 28, 44); l.Location = new Point(14, y); p.Controls.Add(l);
     }
-    static readonly string[] Updatable = new string[] { "biosedit", "nvtoolkit", "nvpi", "nvclean", "cru", "hwinfo" };
+    static readonly string[] Updatable = new string[] { "biosedit", "nvtoolkit", "nvpi", "nvclean", "hwinfo" };
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -1324,9 +1296,9 @@ class Hud : Form, IMessageFilter
 
     void ShowTab(int i)
     {
-        string[] titles = { "Welcome back, owner ♡", "Configuration", "Tools & diagnostics", "Discord Rich Presence" };
+        string[] titles = { "Quick controls", "Configuration", "Tools & diagnostics", "Discord Rich Presence" };
         string[] descriptions = {
-            "Let’s make your system even better.",
+            "Switch modes and manage your gaming automation.",
             "Hardware, display, input and scheduling utilities",
             "Maintenance, logs, diagnostics and startup management",
             "Control what Discord displays on your profile"
@@ -1363,7 +1335,6 @@ class Hud : Form, IMessageFilter
     public void Refresh2(string plan, string why, bool low, Config c)
     {
         string mode = c.Mode;
-        card.Title = plan; card.Detail = why; card.DotColor = low ? Theme.Low : Theme.Desk; card.Invalidate();
         bAuto.Selected = mode == "Auto"; bLow.Selected = mode == "LowLatency"; bDesk.Selected = mode == "Desktop";
         bClose.On = c.CloseApps; bClose.Sub = c.CloseList.Count + " apps in close list";
         bReport.On = c.MatchReport; bReport.Sub = c.MatchReport ? "recording match data" : "match capture disabled";
@@ -5223,9 +5194,9 @@ static class GitHub
         }
         return "";
     }
-    // The Rust programs (dock, CuteShell) are built by CI into the release zip only - the source zipball the updater
+    // CuteShell binaries are built by CI into the release zip only - the source zipball the updater
     // fetches does not contain them. Downloads release v<ver>, copies them into dest. Returns null on success.
-    public static readonly string[] RustFiles = { "cutedock.exe", "cuteshell.exe", "cuteshell_tap.dll" };
+    public static readonly string[] RustFiles = { "cuteshell.exe", "cuteshell_tap.dll" };
     public static string FetchRust(string ver, string dest)
     {
         string api = "https://api.github.com/repos/" + Owner + "/cutetool";
@@ -5252,7 +5223,6 @@ static class GitHub
             using (System.IO.Compression.ZipArchive za = System.IO.Compression.ZipFile.OpenRead(zip))
             {
                 foreach (string f in RustFiles) if (za.GetEntry("PUPPYTOOL/" + f) == null) return "release zip has no " + f;
-                foreach (Process p in Process.GetProcessesByName("cutedock")) try { p.Kill(); p.WaitForExit(3000); } catch { }
                 foreach (Process p in Process.GetProcessesByName("cuteshell")) try { p.Kill(); p.WaitForExit(3000); } catch { }
                 foreach (string f in RustFiles)
                 {
@@ -7566,8 +7536,8 @@ class TrayApp : ApplicationContext
         MusicEq(false);   // apply the music EQ (on whenever enabled)
         StartShell();   // CuteShell always (without it the taskbar Start button shows Windows' error)
         // 3.40.51: first start after an install / update -> network test first, nothing else launched meanwhile;
-        // afterwards the CuteOS cleanup runs, then the dock and the program updates
-        if (!RunNetTest(true)) { StartDock(); EnsureRust(); }
+        // afterwards the CuteOS cleanup runs, then the remaining program updates
+        if (!RunNetTest(true)) { EnsureRust(); }
         ShowUpdateNotes();
         updTimer.Interval = 60000; updTimer.Tick += delegate { UpdateTick(); }; updTimer.Start();
         tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right) ToggleHud(); };
@@ -7881,12 +7851,11 @@ class TrayApp : ApplicationContext
     static bool EqInstalled { get { return File.Exists(Path.Combine(EqDir, "puppyos-music.txt")); } }
     public static bool EqReady { get { return EqInstalled; } }
     public static bool EqNeedsAttach { get { return EqInstalled && EqDetached(); } }
-    string DockExe { get { return Path.Combine(Dir, "cutedock.exe"); } }
     string ShellExe { get { return Path.Combine(Dir, "cuteshell.exe"); } }
-    // CuteTool runs elevated; the dock and CuteShell must not (apps they open would be elevated too).
+    // CuteTool runs elevated; CuteShell must not (apps it opens would be elevated too).
     // Explorer starts the program as the normal signed-in user.
     static void StartUnelevated(string exe) { Process.Start("explorer.exe", "\"" + exe + "\""); }
-    // dock + CuteShell binaries matching this CuteTool version (see GitHub.FetchRust); retries while the release builds
+    // CuteShell binaries matching this CuteTool version (see GitHub.FetchRust); retries while the release builds
     void EnsureRust()
     {
         string want = "";
@@ -7906,10 +7875,10 @@ class TrayApp : ApplicationContext
                     rustBusy = true;
                     string err;
                     try { err = GitHub.FetchRust(want, Dir); } finally { rustBusy = false; }
-                    if (err == null) { Log.W("dock + CuteShell " + want + " downloaded from the release"); EnsureWinver(want); StartDock(); StartShell(); return; }
-                    Log.W("dock + CuteShell: " + err);
+                    if (err == null) { Log.W("CuteShell " + want + " downloaded from the release"); EnsureWinver(want); StartShell(); return; }
+                    Log.W("CuteShell: " + err);
                 }
-                catch (Exception ex) { Log.W("dock + CuteShell download: " + ex.Message); }
+                catch (Exception ex) { Log.W("CuteShell download: " + ex.Message); }
                 Thread.Sleep(300000);   // the release zip is built a few minutes after an update
             }
         });
@@ -7941,16 +7910,6 @@ class TrayApp : ApplicationContext
         if (!File.Exists(ShellExe)) return;
         try { if (Process.GetProcessesByName("cuteshell").Length > 0) return; StartUnelevated(ShellExe); }
         catch (Exception ex) { Log.W("cuteshell: " + ex.Message); }
-    }
-    void StartDock()
-    {
-        if (!cfg.Dock || !File.Exists(DockExe)) return;
-        try { if (Process.GetProcessesByName("cutedock").Length > 0) return; StartUnelevated(DockExe); }
-        catch (Exception ex) { Log.W("dock: " + ex.Message); }
-    }
-    void StopDock()
-    {
-        try { if (File.Exists(DockExe)) Process.Start(DockExe, "--quit"); } catch (Exception ex) { Log.W("dock: " + ex.Message); }
     }
     void MusicEq(bool game)
     {
@@ -8353,7 +8312,7 @@ class TrayApp : ApplicationContext
             }
             netTestRunning = false;
             string msg = "Network test done" + (summary.Length > 0 ? ": " + summary : "") + ". Details: C:\\ProgramData\\PUPPYOS\\nic-test.txt";
-            if (ui != null) ui.Post(delegate { if (firstStart) { StartDock(); EnsureRust(); } Balloon(msg); }, null);
+            if (ui != null) ui.Post(delegate { if (firstStart) { EnsureRust(); } Balloon(msg); }, null);
         });
         t.IsBackground = true; t.Start();
         return true;
@@ -8392,7 +8351,7 @@ class TrayApp : ApplicationContext
     public void Tool(string id)
     {
         hud.Hide();
-        if (id == "restart64" && activeGame.Length > 0) { Balloon("Close the game first - restarting the graphics driver would crash it."); return; }
+        if ((id == "restart64" || id == "displaymanager" || id == "displayundo") && activeGame.Length > 0) { Balloon("Close the game first - restarting the graphics driver would crash it."); return; }
         if (id == "trinity") { OpenTrinity(); return; }
         Ps(Path.Combine(Dir, "PUPPYTOOL-Tools.ps1"), "-Tool " + id, true);
     }
@@ -8496,13 +8455,8 @@ class TrayApp : ApplicationContext
             case "latency": hud.Hide(); new LatencyForm(this).Show(); break;
             case "powerplans": hud.Hide(); new PowerForm().Show(); break;
             case "hardware": hud.Hide(); HardwareForm.RunTool = delegate(string t) { Tool(t); }; HardwareForm.Open(); break;
+            case "uninstaller": hud.Hide(); Ps(Path.Combine(Dir, "PUPPYTOOL-Uninstaller.ps1"), "", true); break;
             case "autoruns": hud.Hide(); SystemTools.OpenAutoruns(); break;
-            case "dock":
-                if (!File.Exists(DockExe)) { Balloon("The cute dock is missing - update CuteTool."); break; }
-                cfg.Dock = !cfg.Dock; cfg.Save();
-                if (cfg.Dock) { StartDock(); Balloon("Cute dock ON - rest the mouse on the top edge (middle) or press Ctrl+Alt+Space."); }
-                else { StopDock(); Balloon("Cute dock OFF."); }
-                break;
             case "cuteshell": hud.Hide(); new CuteShellForm().Show(); break;
             case "cutelook": hud.Hide(); Ps(Path.Combine(Dir, "CuteOS-Look.ps1"), "", false); Balloon("Applying the CuteOS look (wallpaper, cursors, sounds, accent) - sign out once if Start/taskbar colours lag."); break;
             case "screenshot": hud.Hide(); PuppyScreenshot.Capture(); break;

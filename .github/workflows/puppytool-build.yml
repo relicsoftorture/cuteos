@@ -41,6 +41,10 @@ jobs:
           }
           if ($failed) { throw 'One or more PowerShell scripts have syntax errors.' }
           Write-Host ("Parsed {0} PowerShell scripts without syntax errors." -f $files.Count)
+      - name: Native Display Manager validates all bundled EDID and DisplayID profiles
+        shell: powershell
+        run: |
+          & .\Executables\PUPPYTOOL\DisplayManager.ps1 -ValidateProfiles
       - name: Validate playbook XML and NIC-first ordering
         shell: pwsh
         run: |
@@ -52,7 +56,7 @@ jobs:
           if ((Get-Content -Raw Configuration/cuteos/00-nic.yml) -notmatch 'Install-NicDriver\.ps1') { throw 'NIC-first stage does not invoke Install-NicDriver.ps1.' }
           if ((Get-Content -Raw Configuration/cuteos/10-apps-and-tools.yml) -match 'Install-NicDriver\.ps1') { throw 'NIC driver is still installed in the late apps stage.' }
           Write-Host 'Playbook XML and NIC-first ordering checks passed.'
-      - name: Every task and script the playbook references exists (3.40.51 removed/merged files)
+      - name: Every task and script the playbook references exists
         shell: pwsh
         run: |
           $bad = 0
