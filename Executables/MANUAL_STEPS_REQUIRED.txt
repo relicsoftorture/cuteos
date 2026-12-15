@@ -2,7 +2,7 @@ CuteOS 3.40.63 — manual checks
 
 1. Confirm the Windows 11 build with winver. This playbook currently lists supported builds 22621, 22631, 26100, 26200, 26300 and 28000 in playbook.conf; do not bypass the build check.
 2. Create a restore point and full backup before applying.
-3. Keep Windows Defender, Firewall, UAC, Windows Update and recovery enabled.
+3. Keep Firewall, Windows Update and recovery enabled. This playbook intentionally disables UAC, VBS and CPU mitigations and removes Windows Defender; that reduces protection and is not automatically reversible by the playbook. Proceed only on a fresh install if you explicitly accept this trade-off.
 4. Apply the playbook with internet access; browser installation and the CuteOS updater require downloads.
 5. The hardware inventory runs automatically in audit-only mode. Read the CSV/JSON/text report under %ProgramData%\PUPPYOS\HardwareAudit.
 6. The optional low-latency wired Ethernet checkbox is off by default. Only enable it if you want to test lower packet-batching latency; it may increase CPU use and has no guaranteed ping/FPS gain.
