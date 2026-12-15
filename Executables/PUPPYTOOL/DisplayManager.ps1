@@ -194,7 +194,7 @@ function Show-KeepDialog([string]$name) {
     $f.Add_FormClosing({if(-not $script:ClosingByAction){$script:Keep=$false}})
     $t.Start();[void]$f.ShowDialog();$t.Stop();$t.Dispose()
     if($script:Keep){Remove-Item $script:PendingPath -Force -ErrorAction SilentlyContinue;Write-Log "User kept $name"}
-    else{$s=Get-Content -LiteralPath $script:PendingPath -Raw|ConvertFrom-Json;Restore-Backup $s;[void](Restart-Monitor $s.InstanceId);Remove-Item $script:PendingPath -Force -ErrorAction SilentlyContinue;[System.Windows.Forms.MessageBox]::Show('Previous display configuration restored.','Display Manager','OK','Information')|Out-Null}
+    else{$s=Get-Content -LiteralPath $script:PendingPath -Raw|ConvertFrom-Json;Restore-Backup $s;[void](Restart-Monitor $s.InstanceId);Remove-Item $script:PendingPath,$script:LastPath -Force -ErrorAction SilentlyContinue;[System.Windows.Forms.MessageBox]::Show('Previous display configuration restored.','Display Manager','OK','Information')|Out-Null}
 }
 function Apply-Profile($monitor,$profile) {
     $s=Save-Previous $monitor.InstanceId
@@ -206,7 +206,7 @@ function Apply-Profile($monitor,$profile) {
         Write-Log "Applied $($profile.Name) ($($profile.Blocks) blocks) to $($monitor.InstanceId)"
         if(-not(Restart-Monitor $monitor.InstanceId)){[System.Windows.Forms.MessageBox]::Show('The override was written, but Windows could not restart this monitor automatically. Reboot to apply it; the saved backup is retained.','Display Manager','OK','Warning')|Out-Null}
         Show-KeepDialog $profile.Name
-    }catch{try{Restore-Backup $s}catch{Write-Log "Emergency restore failed: $($_.Exception.Message)"};Remove-Item $script:PendingPath -Force -ErrorAction SilentlyContinue;throw}
+    }catch{try{Restore-Backup $s}catch{Write-Log "Emergency restore failed: $($_.Exception.Message)"};Remove-Item $script:PendingPath,$script:LastPath -Force -ErrorAction SilentlyContinue;throw}
 }
 if($ValidateProfiles){
     $valid=@(Get-Profiles)
