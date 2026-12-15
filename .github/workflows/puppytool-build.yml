@@ -19,6 +19,7 @@ on:
       - 'Executables/PUPPYTOOL/*.cs'
       - 'Executables/PUPPYTOOL/Install-PUPPYTOOL.ps1'
       - 'playbook.conf'
+      - 'tools/**'
       - '.github/workflows/puppytool-build.yml'
   workflow_dispatch:
 jobs:
