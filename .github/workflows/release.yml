@@ -23,13 +23,10 @@ on:
 permissions:
   contents: write
 jobs:
-  dock:
+  shell:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build the CuteOS dock (Rust)
-        working-directory: tools/dock
-        run: cargo build --release
       - name: Build CuteShell (Rust)
         working-directory: tools/cuteshell
         run: cargo build --release
@@ -37,13 +34,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory rustbin -Force | Out-Null
-          Copy-Item tools\dock\target\release\cutedock.exe, tools\cuteshell\target\release\cuteshell.exe, tools\cuteshell\target\release\cuteshell_tap.dll rustbin\
+          Copy-Item tools\cuteshell\target\release\cuteshell.exe, tools\cuteshell\target\release\cuteshell_tap.dll rustbin\
       - uses: actions/upload-artifact@v4
         with:
-          name: cutedock
+          name: cuteshell
           path: rustbin/*
   release:
-    needs: dock
+    needs: shell
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +59,6 @@ jobs:
         run: |
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Configuration/cuteos/00-nic.yml'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/Drivers/Realtek-2.5GbE/rt25cx21x64.inf'
-          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cutedock.exe'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell.exe'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/cuteshell_tap.dll'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/CuteOS-Wallpaper.png'
