@@ -1,0 +1,10 @@
+# CuteTool / CuteOS 3.40.63
+
+- Added Native Display Manager profile discovery for the bundled XG270 EDID files and supported .bin, .dat, .inf, .txt, and .csv inputs.
+- Added EDID block, extension-count, checksum, CTA and DisplayID timing inspection; the existing DisplayID 2.0 1920x1080 240.000 Hz profile is validated in CI.
+- Added previous-override backup, timed keep/revert, and explicit restore.
+- Replaced the visible CRU launcher with Native Display Manager while retaining the legacy CRU utility and profile files as a fallback until hardware verification.
+- Made the CuteTool HUD adapt to shorter displays without shrinking its buttons and cards.
+- Synced the Advanced Uninstaller and Moondrop LAN EQ utility into the CuteOS package.
+- Removed obsolete Cute Dock build and packaging steps; CuteShell remains packaged.
+- Fixed CuteTool/CuteOS bundled version synchronization and package validation.
