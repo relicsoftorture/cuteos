@@ -9,6 +9,7 @@ on:
       - 'Executables/PUPPYTOOL/*.cs'
       - 'Executables/PUPPYTOOL/Install-PUPPYTOOL.ps1'
       - 'playbook.conf'
+      - 'tools/**'
       - '.github/workflows/puppytool-build.yml'
   pull_request:
     paths:
@@ -18,6 +19,7 @@ on:
       - 'Executables/PUPPYTOOL/*.cs'
       - 'Executables/PUPPYTOOL/Install-PUPPYTOOL.ps1'
       - 'playbook.conf'
+      - 'tools/**'
       - '.github/workflows/puppytool-build.yml'
   workflow_dispatch:
 jobs:
@@ -80,6 +82,27 @@ jobs:
           if (-not (Test-Path $cfg) -or -not ((Get-Content $cfg -Raw) -match 'darkThemeName="Draculassi.xml"')) { Write-Host 'config not applied'; $bad++ }
           if ((Get-Content "$env:ProgramFiles\Notepad++\themes\Draculassi.xml" -Raw) -notmatch 'Cascadia Mono') { Write-Host 'font not switched'; $bad++ }
           if ($bad) { exit 1 }
+      - name: Validate CuteTool deployment payload and CuteShell source
+        shell: pwsh
+        run: |
+          $installer = Get-Content -Raw Executables/PUPPYTOOL/Install-PUPPYTOOL.ps1
+          if ($installer -notmatch "'PUPPYTOOL-Uninstaller\.ps1'") { throw 'CuteTool installer does not deploy PUPPYTOOL-Uninstaller.ps1.' }
+          $helium = Get-Content -Raw Executables/Install-Helium.ps1
+          if ($helium -notmatch 'LOCALAPPDATA.*imput\\Helium') { throw 'Helium per-user install detection is missing.' }
+          $apps = Get-Content -Raw Configuration/base/03-apps.yml
+          $heliumStart = $apps.IndexOf('# Taskbar with Helium')
+          $heliumEnd = $apps.IndexOf('# Taskbar with Librewolf', $heliumStart)
+          if ($heliumStart -lt 0 -or $heliumEnd -lt 0) { throw 'Helium taskbar block is missing.' }
+          $heliumBlock = $apps.Substring($heliumStart, $heliumEnd - $heliumStart)
+          if ($heliumBlock -match 'option:\s*browser-helium') { throw 'Helium default taskbar actions are still option-gated.' }
+          if ($heliumBlock -notmatch 'LOCALAPPDATA') { throw 'Helium taskbar pin does not resolve per-user installs.' }
+          if (-not (Test-Path tools/cuteshell/shell/src/files.rs)) { throw 'CuteOS file-search source module is missing.' }
+          if ((Get-Content -Raw tools/cuteshell/shell/src/main.rs) -notmatch 'mod files;') { throw 'CuteShell does not register its file-search module.' }
+          Write-Host 'CuteTool deployment, Helium defaults, and CuteShell source checks passed.'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compile CuteShell release
+        working-directory: tools/cuteshell
+        run: cargo build --release
       - name: Compile CuteTool using the Windows .NET Framework compiler
         shell: pwsh
         run: |
