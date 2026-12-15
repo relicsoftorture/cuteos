@@ -1,12 +1,12 @@
 # Native CuteTool Display Manager
 
-CuteTool now includes a native profile importer in **Configuration → Display → Native Display Manager**. It discovers the existing profiles in this folder automatically and applies their EDID / DisplayID bytes directly to the selected connected monitor. No profile conversion is performed.
+CuteTool now includes a native profile importer in Configuration → Display → Native Display Manager. It discovers profiles in this folder automatically and applies EDID / DisplayID bytes directly to the selected connected monitor. No profile conversion is performed.
 
-Supported profile inputs: raw `.bin` and `.dat`; hexadecimal `.txt` and `.csv`; and INF files containing `HKR,EDID_OVERRIDE` byte data. The manager validates the EDID header, declared extension count, complete 128-byte blocks, and each block checksum. DisplayID extension blocks are preserved byte-for-byte.
+Supported inputs: raw .bin and .dat; hexadecimal .txt and .csv; and INF files containing HKR,EDID_OVERRIDE byte data. The manager validates the EDID header, declared extension count, complete 128-byte blocks, and checksums. CTA and DisplayID extension blocks are preserved byte-for-byte; Type I and Type VII detailed timings are displayed.
 
-Before applying, it exports the monitor's existing EDID override. After the monitor restart, a 20-second confirmation window lets you keep the new mode; otherwise the previous override is restored automatically. **Restore display backup** can also undo the most recent kept change.
+Before applying, it exports the monitor's existing EDID override. After the monitor restart, a 20-second confirmation window lets you keep the new mode; otherwise the previous override is restored automatically. Restore display backup can also undo the most recent kept change.
 
-The manager uses Windows PnPUtil to restart the selected monitor device. If Windows cannot restart it, save your work and reboot to apply the profile. Keep the CRU files and the legacy CRU utility as a fallback until the native workflow has been verified on your actual display.
+The manager uses Windows PnPUtil to restart the selected monitor device. If Windows cannot restart it, save your work and reboot to apply the profile. Keep the legacy CRU utility and these profile files as a fallback until the native workflow has been verified on your actual display.
 
 ---
 
@@ -66,7 +66,7 @@ Then remove every GPU-scaled resolution with **SRE** (link above).
 
 ## Not in PUPPYOS on purpose
 
-- His bcdedit block - you chose to keep CuteOS's.
+- His bcdedit block - you chose to keep the CuteOS one.
 - RWEverything MSR writes (CPU power limits off, SpeedStep and thermal throttling off). On a 14th-gen
   i7 that is the voltage/degradation path.
 - "Disable unnecessary devices" (PCI Express Root Ports, Motherboard resources...): disabling a
