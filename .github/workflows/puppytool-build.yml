@@ -106,12 +106,7 @@ jobs:
           if (!(Test-Path $csc)) { throw 'Framework64 csc.exe not found' }
           $out = Join-Path $env:RUNNER_TEMP 'PUPPYTOOL.exe'
           $manifest = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.manifest'
-          $source = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.cs'
-          $systemTools = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-SystemTools.cs'
-          $hardware = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-Hardware.cs'
-          $hardwareTune = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareTune.cs'
-          $hardwareLow = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareLow.cs'
-          $hardwareRam = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareRam.cs'
-          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $source $systemTools $hardware $hardwareTune $hardwareLow $hardwareRam
+          $sources = @(Get-ChildItem (Join-Path $PWD 'Executables\PUPPYTOOL') -Filter 'PUPPYTOOL*.cs' | ForEach-Object { $_.FullName })
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Xml.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $sources
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw 'CuteTool compilation failed' }
           Write-Host 'CuteTool native build succeeded'
