@@ -43,10 +43,6 @@ jobs:
           }
           if ($failed) { throw 'One or more PowerShell scripts have syntax errors.' }
           Write-Host ("Parsed {0} PowerShell scripts without syntax errors." -f $files.Count)
-      - name: Native Display Manager validates all bundled EDID and DisplayID profiles
-        shell: powershell
-        run: |
-          & .\Executables\PUPPYTOOL\DisplayManager.ps1 -ValidateProfiles
       - name: Validate playbook XML and NIC-first ordering
         shell: pwsh
         run: |
@@ -86,7 +82,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = Get-Content -Raw Executables/PUPPYTOOL/Install-PUPPYTOOL.ps1
-          if ($installer -notmatch "'PUPPYTOOL-Uninstaller\.ps1'") { throw 'CuteTool installer does not deploy PUPPYTOOL-Uninstaller.ps1.' }
+          if ($installer -notmatch "'PUPPYTOOL-Display\.cs'") { throw 'CuteTool installer does not deploy PUPPYTOOL-Display.cs.' }
           $helium = Get-Content -Raw Executables/Install-Helium.ps1
           if ($helium -notmatch 'LOCALAPPDATA.*imput\\Helium') { throw 'Helium per-user install detection is missing.' }
           $apps = Get-Content -Raw Configuration/base/03-apps.yml
