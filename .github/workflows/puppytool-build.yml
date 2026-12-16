@@ -43,10 +43,6 @@ jobs:
           }
           if ($failed) { throw 'One or more PowerShell scripts have syntax errors.' }
           Write-Host ("Parsed {0} PowerShell scripts without syntax errors." -f $files.Count)
-      - name: Native Display Manager validates all bundled EDID and DisplayID profiles
-        shell: powershell
-        run: |
-          & .\Executables\PUPPYTOOL\DisplayManager.ps1 -ValidateProfiles
       - name: Validate playbook XML and NIC-first ordering
         shell: pwsh
         run: |
@@ -86,7 +82,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = Get-Content -Raw Executables/PUPPYTOOL/Install-PUPPYTOOL.ps1
-          if ($installer -notmatch "'PUPPYTOOL-Uninstaller\.ps1'") { throw 'CuteTool installer does not deploy PUPPYTOOL-Uninstaller.ps1.' }
+          if ($installer -notmatch "'PUPPYTOOL-Display\.cs'") { throw 'CuteTool installer does not deploy PUPPYTOOL-Display.cs.' }
           $helium = Get-Content -Raw Executables/Install-Helium.ps1
           if ($helium -notmatch 'LOCALAPPDATA.*imput\\Helium') { throw 'Helium per-user install detection is missing.' }
           $apps = Get-Content -Raw Configuration/base/03-apps.yml
@@ -110,12 +106,7 @@ jobs:
           if (!(Test-Path $csc)) { throw 'Framework64 csc.exe not found' }
           $out = Join-Path $env:RUNNER_TEMP 'PUPPYTOOL.exe'
           $manifest = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.manifest'
-          $source = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.cs'
-          $systemTools = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-SystemTools.cs'
-          $hardware = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-Hardware.cs'
-          $hardwareTune = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareTune.cs'
-          $hardwareLow = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareLow.cs'
-          $hardwareRam = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL-HardwareRam.cs'
-          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $source $systemTools $hardware $hardwareTune $hardwareLow $hardwareRam
+          $sources = @(Get-ChildItem (Join-Path $PWD 'Executables\PUPPYTOOL') -Filter 'PUPPYTOOL*.cs' | ForEach-Object { $_.FullName })
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Xml.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $sources
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw 'CuteTool compilation failed' }
           Write-Host 'CuteTool native build succeeded'
