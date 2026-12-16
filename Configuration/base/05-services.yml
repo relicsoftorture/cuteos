@@ -24,6 +24,12 @@ actions:
   - !service: {name: 'semgrsvc', operation: change, startup: 4} # Payment Sand NFC
   - !service: {name: 'wisvc', operation: change, startup: 4} # Windows Insider
 
+  # Windows Update client and orchestrator
+  # The supported update policies are applied in 11-system.yml; these service controls add a hard stop.
+  - !service: {name: 'wuauserv', operation: change, startup: 4}
+  - !service: {name: 'UsoSvc', operation: change, startup: 4}
+  - !powerShell: {command: "foreach ($n in 'wuauserv','UsoSvc') { Stop-Service -Name $n -Force -ErrorAction SilentlyContinue }", runas: currentUserElevated, wait: true}
+
     # Telemetry / Reporting
   - !service: {name: 'WdiSystemHost', operation: change, startup: 4}
   - !service: {name: 'WdiServiceHost', operation: change, startup: 4}
