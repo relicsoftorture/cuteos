@@ -12,8 +12,9 @@ $ErrorActionPreference = 'Continue'
 $orig = Join-Path $Root 'Original'
 $live = Join-Path $orig 'services.reg'
 $off = Join-Path $orig 'services-offline.reg'
-if ((Test-Path $live) -and (Test-Path $off)) { Write-Host 'Service backup already exists - kept.'; exit 0 }
 New-Item -ItemType Directory -Path $orig -Force | Out-Null
+if ((Test-Path $live) -and (Test-Path $off)) { Write-Host 'Service backup already exists - kept.' }
+else {
 
 $liveText = New-Object System.Text.StringBuilder
 $offText = New-Object System.Text.StringBuilder
@@ -37,11 +38,34 @@ foreach ($k in (Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services' -ErrorAc
 # .reg files must be UTF-16 LE with a BOM for reg import
 [IO.File]::WriteAllText($live, $liveText.ToString(), [Text.Encoding]::Unicode)
 [IO.File]::WriteAllText($off, $offText.ToString(), [Text.Encoding]::Unicode)
+Write-Host ('Saved the start type of {0} services and drivers to {1}' -f $count, $orig)
+}
 
-$cmd = Join-Path $PSScriptRoot 'Restore-Offline.cmd'
-if (Test-Path $cmd) { Copy-Item $cmd (Join-Path $Root 'Restore-Offline.cmd') -Force }
+# ---- logging state (for Restore-Logging.ps1): ETW autologger start values, enabled event channels, audit policy
+$al = Join-Path $orig 'autologgers.reg'
+if (-not (Test-Path $al)) {
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.AppendLine('Windows Registry Editor Version 5.00')
+    $n = 0
+    foreach ($k in (Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\WMI\Autologger' -ErrorAction SilentlyContinue)) {
+        $v = $null; try { $v = $k.GetValue('Start') } catch { }
+        if ($v -isnot [int]) { continue }
+        [void]$sb.AppendLine(''); [void]$sb.AppendLine('[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\WMI\Autologger\' + $k.PSChildName + ']'); [void]$sb.AppendLine('"Start"=dword:' + ('{0:x8}' -f $v)); $n++
+    }
+    [IO.File]::WriteAllText($al, $sb.ToString(), [Text.Encoding]::Unicode)
+    Write-Host ('Saved {0} ETW autologger start values.' -f $n)
+}
+$ch = Join-Path $orig 'eventlog-channels-enabled.txt'
+if (-not (Test-Path $ch)) {
+    $names = @(Get-WinEvent -ListLog * -ErrorAction SilentlyContinue | Where-Object { $_.IsEnabled } | ForEach-Object { $_.LogName })
+    Set-Content -Path $ch -Value $names -Encoding UTF8
+    Write-Host ('Saved the list of {0} enabled event channels.' -f $names.Count)
+}
+$au = Join-Path $orig 'auditpol.csv'
+if (-not (Test-Path $au)) { & auditpol.exe /backup /file:"$au" 2>&1 | Out-Null; Write-Host 'Saved the audit policy.' }
+
 $readme = @(
-    'CuteOS service backup',
+    'CuteOS service and logging backup',
     '',
     'Original\services.reg          Windows still starts: double-click it (or: reg import) to put every service back to its original start type. Restart afterwards.',
     'Original\services-offline.reg  Used by Restore-Offline.cmd.',
@@ -53,8 +77,13 @@ $readme = @(
     '  4. Run:  D:\ProgramData\PUPPYOS\Backup\Restore-Offline.cmd',
     '  5. Close the window and choose Continue.',
     '',
-    'Only start types are restored. Registry tweaks are undone from CuteTool > Windows tweaks.'
+    'Only start types are restored. Registry tweaks are undone from CuteTool > Windows tweaks.',
+    '',
+    'Logging was turned off by Disable-Logging.ps1 (last step of the playbook). To turn it back on:',
+    '  Run as administrator:  powershell -ExecutionPolicy Bypass -File "C:\ProgramData\PUPPYOS\Backup\Restore-Logging.ps1"',
+    '  It re-enables the event channels, ETW autologgers and audit policy saved in Original\ (state at the first 3.44.0 run). Restart afterwards.'
 )
 Set-Content -Path (Join-Path $Root 'README.txt') -Value $readme -Encoding ASCII
-Write-Host ('Saved the start type of {0} services and drivers to {1}' -f $count, $orig)
+
+foreach ($f in 'Restore-Offline.cmd', 'Restore-Logging.ps1') { $src = Join-Path $PSScriptRoot $f; if (Test-Path $src) { Copy-Item $src (Join-Path $Root $f) -Force } }
 exit 0

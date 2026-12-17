@@ -8,6 +8,15 @@
 - **Before/after numbers**: `Measure-CuteOS.ps1 -Label before`, `-Label after`, `-Compare before,after` (used RAM, processes, running services, startup entries, last boot time). The playbook saves a `before-cuteos` snapshot at the start.
 - CuteTool 3.44.0: new Windows tweaks list with status, undo and history, plus the dashboard changes (see the CuteTool release).
 
+## Logging off
+- **Disable-Logging.ps1** is the last playbook step. It switches off every Windows event channel that is on (Defender's channels are left alone), every ETW autologger (not only the ones listed before), and every audit policy category, then clears the logs. The Event Log service itself stays on: it is protected, many services depend on it, and with the channels off it has nothing to write.
+- **Restore-Logging.ps1** turns it all back on from the state saved at the first 3.44.0 run (`Backup\Original\eventlog-channels-enabled.txt`, `autologgers.reg`, `auditpol.csv`). Steps are in `README.txt` in the backup folder. Log of what was switched: `C:\ProgramData\PUPPYOS\disable-logging.log`.
+- **NVIDIA:** telemetry opt-outs, driver error/warning logging and the NVIDIA tasks were already off. Added: the `NvTelemetryContainer` service (older driver packages only). The NVIDIA container writes small log files of its own that have no off switch.
+- **Realtek:** the bundled 2.5GbE driver has no logging setting. It can only write to ETW and the System event log, which the steps above switch off. The Realtek audio service is left alone (Realtek Audio Console and jack detection need it).
+- Also off: `dmwappushservice`, `InventorySvc` (newer builds).
+- Cannot be turned off: CBS and DISM logs under `C:\Windows\Logs`, setup logs, and files that other programs write themselves.
+- Crash dumps and the crash event were already off in 3.43. Without logs and dumps, a boot crash is much harder to diagnose: run Restore-Logging.ps1 first.
+
 ## Changed
 - NTFS compression is back to the Windows default (`fsutil behavior set disablecompression 0`). With it off, servicing can fail and roll back cumulative updates.
 

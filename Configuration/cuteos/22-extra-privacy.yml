@@ -76,7 +76,10 @@ actions:
   # Automatic Maintenance never wakes the PC
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Task Scheduler\Maintenance', value: 'WakeUp', type: REG_DWORD, data: '0'}
   - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\ProgramDataUpdater', operation: disable}
-  - !service: {name: 'whesvc', operation: change, startup: 4}   # Windows Health and Optimized Experiences (absent on some builds: skipped)
+  - !service: {name: 'whesvc', operation: change, startup: 4, ignoreErrors: true}   # Windows Health and Optimized Experiences (absent on some builds)
+  - !service: {name: 'dmwappushservice', operation: change, startup: 4, ignoreErrors: true}   # WAP push (device management telemetry)
+  - !service: {name: 'InventorySvc', operation: change, startup: 4, ignoreErrors: true}   # inventory / compatibility appraisal (newer builds only)
+  - !service: {name: 'NvTelemetryContainer', operation: change, startup: 4, ignoreErrors: true}   # NVIDIA telemetry container (only on older driver packages)
 
   # Network: prefer IPv4 over IPv6 (IPv6 stays on). Restart needed.
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters', value: 'DisabledComponents', type: REG_DWORD, data: '32'}
