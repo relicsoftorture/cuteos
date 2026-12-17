@@ -2,6 +2,12 @@
 # First CuteOS step: file system tweaks, hibernation off, hardware audit (read-only).
 
 actions:
+  # 3.44.0: save the original service start types (for undo and offline recovery) and a "before" snapshot,
+  # both before anything is changed. Read-only; existing files are never overwritten.
+  - !status: {status: 'CuteOS: saving the original service settings'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Backup-Services.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Measure-CuteOS.ps1" -Label before-cuteos -OnlyIfMissing', runas: currentUserElevated, exeDir: true, wait: true}
+
   - !status: {status: 'CuteOS: file system, hardware audit'}
   - !cmd: {command: 'fsutil 8dot3name set 1', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'fsutil behavior set disablelastaccess 1', runas: currentUserElevated, wait: true}

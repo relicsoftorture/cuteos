@@ -1,0 +1,105 @@
+---
+# ======================================================================
+#  22 - Extra privacy, quieter background, fewer leftovers (3.44.0)
+#
+#  Policy-level settings, a few more shell entries and Store stubs to remove,
+#  and background work that is not needed on a desktop. Every registry value here is
+#  also listed in CuteTool > Windows tweaks, which shows whether it is still in place,
+#  lets you turn it off again and keeps the old value for undo.
+#  Not touched: Defender state, Windows Update (handled in base), Xbox services,
+#  Mail / People sync services, the network connectivity probe.
+# ======================================================================
+
+actions:
+  - !status: {status: 'Turning off extra AI, tracking and promotion policies'}
+
+  # Generative AI and AI data analysis (24H2+ builds honour these; older builds ignore them)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'AllowGenerativeAI', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'TurnOffAIDataAnalysis', type: REG_DWORD, data: '1'}
+
+  # Application compatibility tracing ("DisableAPISamping" is Microsoft's own spelling)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableAPISamping', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableApplicationFootprint', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableInstallTracing', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableWin32AppBackup', type: REG_DWORD, data: '1'}
+
+  # Malicious Software Removal Tool does not report infection information
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\MRT', value: 'DontReportInfectionInformation', type: REG_DWORD, data: '1'}
+
+  # Phone app "Resume", Ink Workspace app suggestions
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration', value: 'IsResumeAllowed', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace', value: 'AllowSuggestedAppsInWindowsInkWorkspace', type: REG_DWORD, data: '0'}
+
+  # Office add-in / solution telemetry (Office Telemetry Agent). Does nothing when Office is not installed.
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'accesssolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'olksolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'onenotesolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'pptsolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'projectsolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'publishersolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'visiosolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'wdsolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedapplications', value: 'xlsolution', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedsolutiontypes', value: 'agave', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedsolutiontypes', value: 'appaddins', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedsolutiontypes', value: 'comaddins', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedsolutiontypes', value: 'documentfiles', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\OSM\preventedsolutiontypes', value: 'templatefiles', type: REG_DWORD, data: '1'}
+
+  - !status: {status: 'Cleaning up Explorer, sign-in and lock screen'}
+
+  # Right-click menu: Share, Give access to, Include in library, Ask Copilot (blocked, not deleted)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{e2bf9676-5f8f-435c-97eb-11607a5bedf7}', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{f81e9010-6ea4-11ce-a7ff-00aa003ca9f6}', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{3dad6c5d-2167-4cae-9914-f99e41c12cfa}', type: REG_SZ, data: ''}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{CB3B0003-8088-4EDE-8769-8B354AB2FF8C}', type: REG_SZ, data: ''}
+
+  # No thumbnails / thumbs.db on network folders; startup apps do not wait for idle
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'DisableThumbnailsOnNetworkFolders', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'DisableThumbsDBOnNetworkFolders', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Serialize', value: 'WaitForIdleState', type: REG_DWORD, data: '0'}
+
+  # Do not reopen apps after a restart (the real Windows value lives under "Windows NT")
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', value: 'RestartApps', type: REG_DWORD, data: '0'}
+
+  # Sign-in / lock screen: no first-sign-in animation, no slideshow, no widgets on the lock screen
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'EnableFirstLogonAnimation', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SlideshowEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Dsh', value: 'DisableWidgetsOnLockScreen', type: REG_DWORD, data: '1'}
+
+  # Dynamic Lighting (Windows does not take over RGB devices), no backup reminders
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Lighting', value: 'AmbientLightingEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoWinBackupNotifications', type: REG_DWORD, data: '1'}
+
+  - !status: {status: 'Quieting background work'}
+
+  # Automatic Maintenance never wakes the PC
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Task Scheduler\Maintenance', value: 'WakeUp', type: REG_DWORD, data: '0'}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\ProgramDataUpdater', operation: disable}
+  - !service: {name: 'whesvc', operation: change, startup: 4}   # Windows Health and Optimized Experiences (absent on some builds: skipped)
+
+  # Network: prefer IPv4 over IPv6 (IPv6 stays on). Restart needed.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters', value: 'DisabledComponents', type: REG_DWORD, data: '32'}
+
+  - !status: {status: 'Removing leftover Store apps'}
+
+  # Old Microsoft apps and promotional Store stubs
+  - !appx: {name: 'Microsoft.MicrosoftJournal*', type: family}
+  - !appx: {name: 'Microsoft.News*', type: family}
+  - !appx: {name: 'Microsoft.BingFinance*', type: family}
+  - !appx: {name: 'Microsoft.BingSports*', type: family}
+  - !appx: {name: 'Microsoft.BingTravel*', type: family}
+  - !appx: {name: 'Microsoft.BingFoodAndDrink*', type: family}
+  - !appx: {name: 'Microsoft.BingHealthAndFitness*', type: family}
+  - !appx: {name: 'Microsoft.BingTranslator*', type: family}
+  - !appx: {name: 'Microsoft.Print3D*', type: family}
+  - !appx: {name: '*Microsoft.Sway*', type: family}
+  - !appx: {name: '*Microsoft.OneConnect*', type: family}
+  - !appx: {name: '*MicrosoftPCManager*', type: family}
+  - !appx: {name: '*AmazonVideo.PrimeVideo*', type: family}
+  - !appx: {name: '*TikTok*', type: family}
+  - !appx: {name: '*Instagram*', type: family}
+  - !appx: {name: '*Facebook*', type: family}
+  - !appx: {name: '*LinkedIn*', type: family}
+  - !appx: {name: '*AdobeExpress*', type: family}
+  - !appx: {name: '*king.com*', type: family}
