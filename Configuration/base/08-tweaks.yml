@@ -31,7 +31,8 @@ actions:
   - !run: {exe: 'fsutil', args: 'behavior set disable8dot3 1'}
   - !run: {exe: 'fsutil', args: 'behavior set disabledeletenotify 0'}
   - !run: {exe: 'fsutil', args: 'behavior set encryptpagingfile 0'}
-  - !run: {exe: 'fsutil', args: 'behavior set disablecompression 1'}
+  # 3.44.0: back to the Windows default. NTFS compression off breaks servicing: WinSxS manifests are stored compressed.
+  - !run: {exe: 'fsutil', args: 'behavior set disablecompression 0'}
   - !run: {exe: 'fsutil', args: 'behavior set enablenonpagedntfs 1'}
   - !run: {exe: 'fsutil', args: 'behavior set MemoryUsage 2'}
   - !run: {exe: 'fsutil', args: 'usn deletejournal /d C:'}

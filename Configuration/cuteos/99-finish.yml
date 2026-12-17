@@ -10,3 +10,8 @@ actions:
   # Component store cleanup (frees several GB; installed updates can't be uninstalled afterwards). Slow.
   - !status: {status: 'CuteOS: cleaning up the component store (can take 10-20 minutes)'}
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Apply-SystemExtras.ps1" -Late', runas: currentUserElevated, exeDir: true, wait: true}
+
+  # 3.44.0: last of all - turn off event channels, ETW autologgers and audit policy, then clear the logs.
+  # Undo: Restore-Logging.ps1 (originals were saved at the start by Backup-Services.ps1). Log: ProgramData\PUPPYOS\disable-logging.log
+  - !status: {status: 'CuteOS: turning off Windows logging'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Disable-Logging.ps1"', runas: trustedInstaller, exeDir: true, wait: true}
