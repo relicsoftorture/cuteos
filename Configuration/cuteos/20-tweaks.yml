@@ -58,6 +58,7 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'MaximumSharedReadyQueueSize', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'SleepStudyDisabled', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'GlobalTimerResolutionRequests', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'DisableLowQosTimerResolution', type: REG_DWORD, data: '1'} # Preserve Windows' default suppression of low-QoS timer-resolution requests
   # 3.32.0: ThreadDpcEnable back to the Windows default (on). Microsoft: threaded DPCs run at PASSIVE_LEVEL;
   # with ThreadDpcEnable = 0 they "execute as ordinary DPCs" - at DISPATCH_LEVEL, where they block the
   # CPU and count as DPC latency. Lowest DPC time = leave them threaded.
