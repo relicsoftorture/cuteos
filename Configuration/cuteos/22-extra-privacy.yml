@@ -81,6 +81,15 @@ actions:
   - !service: {name: 'InventorySvc', operation: change, startup: 4, ignoreErrors: true}   # inventory / compatibility appraisal (newer builds only)
   - !service: {name: 'NvTelemetryContainer', operation: change, startup: 4, ignoreErrors: true}   # NVIDIA telemetry container (only on older driver packages)
 
+  # Message Queuing (MSMQ) and its network activators: not installed by default, so these only apply where the optional feature was turned on
+  - !service: {name: 'mqac', operation: change, startup: 4, ignoreErrors: true}
+  - !service: {name: 'msmq', operation: change, startup: 4, ignoreErrors: true}
+  - !service: {name: 'NetMsmqActivator', operation: change, startup: 4, ignoreErrors: true}
+  - !service: {name: 'NetTcpActivator', operation: change, startup: 4, ignoreErrors: true}
+  - !service: {name: 'NetPipeActivator', operation: change, startup: 4, ignoreErrors: true}
+  # no toast on the lock screen (the real key is PushNotifications, plural)
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\PushNotifications', value: 'LockScreenToastEnabled', type: REG_DWORD, data: '0'}
+
   # Network: prefer IPv4 over IPv6 (IPv6 stays on). Restart needed.
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters', value: 'DisabledComponents', type: REG_DWORD, data: '32'}
 
