@@ -192,7 +192,6 @@ actions:
   - !appx: {name: 'MicrosoftWindows.UndockedDevKit*', type: family}
   - !appx: {name: 'Microsoft.MPEG2VideoExtension*', type: family}
   - !appx: {name: 'Microsoft.ApplicationCompatibilityEnhancements*', type: family}
-  - !appx: {name: 'Microsoft.Windows.StartMenuExperienceHost*', type: family, option: 'removestartmenu'} #destroystouchpanelmenu
   - !appx: {name: '*CortanaUI*', type : app, option: 'removestartmenu'}
   - !appx: {name: '*CortanaUIFullTrustApp*', type : app, option: 'removestartmenu'}
   - !appx: {name: 'Microsoft.HEIFImageExtension*', type: family}
@@ -338,7 +337,6 @@ actions:
   - !appx: {name: '*Global.AccountDialog*', type: app}
   - !appx: {name: '*Global.Accounts*', type: app}
   - !appx: {name: '*SettingsModelService*', type: app}
-  - !appx: {name: '*Global.StartMenu*', type: app, option: 'removestartmenu'}
   - !powerShell: {command: 'Get-AppxPackage Microsoft.YourPhone* | Remove-AppxPackage; Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq ''Microsoft.YourPhone'' } | Remove-AppxProvisionedPackage -Online', runas: currentUserElevated, wait: true}
   - !powerShell: {command: 'Get-AppxPackage MicrosoftTeams* | Remove-AppxPackage; Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq ''MicrosoftTeams'' } | Remove-AppxProvisionedPackage -Online', runas: currentUserElevated, wait: true}
   - !powerShell: {command: 'Get-AppxPackage Microsoft.Windows.DevHome* | Remove-AppxPackage; Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq ''Microsoft.Windows.DevHome'' } | Remove-AppxProvisionedPackage -Online', runas: currentUserElevated, wait: true}
@@ -347,6 +345,5 @@ actions:
   - !appx: {operation: clearCache, name: '*MicrosoftWindows.Client.CBS*'}
   - !appx: {operation: clearCache, name: '*Microsoft.Windows.Search*'}
   - !appx: {operation: clearCache, name: '*Microsoft.Windows.SecHealthUI*'}
-  - !appx: {operation: clearCache, name: '*StartMenuExperienceHost*'}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\MicrosoftWindows.Client.CBS_cw5n1h2txyewy', value: 'Disabled', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\MicrosoftWindows.Client.CBS_cw5n1h2txyewy', value: 'DisabledByUser', type: REG_DWORD, data: '1'}
