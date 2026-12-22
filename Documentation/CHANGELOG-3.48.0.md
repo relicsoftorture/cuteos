@@ -22,7 +22,7 @@
 - Undo now also restores the TCP settings.
 
 ## New pages
-Tune: ThreadBoost, Compare, Optimizations. Devices: GPU tuning, Driver manager, Network tuning, Device map. *Optimizations* lists 48 settings with what is known about them, what they are now, conflicts, and a way back.
+Tune: ThreadBoost, Compare, Optimizations. Devices: GPU tuning, Driver manager, Network tuning, Device map. *Optimizations* lists 49 settings with what is known about them, what they are now, conflicts, and a way back.
 
 ## Retired
 - The two HDCP values: they weaken content protection and the current NVIDIA driver does not contain them. CuteOS removes its own copies.
