@@ -1,7 +1,7 @@
 name: Validate CuteTool native build and CuteOS scripts
 on:
   push:
-    branches: [main]
+    branches: [main, feature/orbit]
     paths:
       - 'Configuration/**'
       - 'Executables/**/*.ps1'
@@ -27,6 +27,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Exercise Orbit helpers with local fixtures
+        run: python -B checks/verify.py
       - name: Parse every PowerShell script
         shell: pwsh
         run: |

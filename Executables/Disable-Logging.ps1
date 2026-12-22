@@ -19,7 +19,7 @@ function L([string]$m) { Add-Content -Path $logFile -Value ((Get-Date).ToString(
 L '--- Disable-Logging start'
 
 # 1. event channels
-$keep = @('Microsoft-Windows-Windows Defender/*', 'Microsoft-Windows-Windows Defender-*')
+$keep = @('Microsoft-Windows-Diagnostics-Performance/Operational', 'Microsoft-Windows-Windows Defender/*', 'Microsoft-Windows-Windows Defender-*')
 $off = 0; $failed = New-Object System.Collections.Generic.List[string]
 $chanBase = 'SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\'
 foreach ($log in @(Get-WinEvent -ListLog * -ErrorAction SilentlyContinue | Where-Object { $_.IsEnabled })) {
@@ -54,12 +54,16 @@ foreach ($k in @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\WMI\Autol
 L "autologgers switched off: $al"
 
 # 3. audit policy: no success or failure auditing in any category
-& auditpol.exe /set /category:* /success:disable /failure:disable 2>&1 | Out-Null
+$backup = Join-Path $Root 'Backup\Original\auditpol.csv'
+if ((Test-Path -LiteralPath $backup) -and (Get-Item -LiteralPath $backup).Length -gt 0) {
+    & auditpol.exe /set /category:* /success:disable /failure:disable 2>&1 | Out-Null
 L ('audit policy off (exit code ' + $LASTEXITCODE + ')')
+} else { L 'No policy backup. Leaving current audit policy unchanged.' }
 
 # 4. clear what is already there (channels that cannot be cleared are skipped)
 $cleared = 0
 foreach ($log in @(Get-WinEvent -ListLog * -ErrorAction SilentlyContinue | Where-Object { $_.RecordCount -gt 0 })) {
+    if ($log.LogName -eq "Microsoft-Windows-Diagnostics-Performance/Operational") { continue }
     & wevtutil.exe cl $log.LogName 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { $cleared++ }
 }

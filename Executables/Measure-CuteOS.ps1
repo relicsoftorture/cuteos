@@ -24,9 +24,11 @@ function Take-Snapshot {
     $boot = $null
     try {
         $e = Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100 } -MaxEvents 1 -ErrorAction Stop
+        if (!$os.LastBootUpTime -or $e.TimeCreated -lt $os.LastBootUpTime) { throw 'No reading from this boot.' }
         $xml = [xml]$e.ToXml()
         $boot = [math]::Round((($xml.Event.EventData.Data | Where-Object { $_.Name -eq 'BootTime' }).'#text' -as [double]) / 1000, 1)
-    } catch { }
+        if ($boot -le 0) { $boot = $null }
+    } catch { $boot = $null }
     [pscustomobject]@{
         Taken        = (Get-Date).ToString('s')
         UsedRamMB    = [int](($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1024)

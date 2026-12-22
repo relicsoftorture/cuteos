@@ -62,7 +62,18 @@ if (-not (Test-Path $ch)) {
     Write-Host ('Saved the list of {0} enabled event channels.' -f $names.Count)
 }
 $au = Join-Path $orig 'auditpol.csv'
-if (-not (Test-Path $au)) { & auditpol.exe /backup /file:"$au" 2>&1 | Out-Null; Write-Host 'Saved the audit policy.' }
+if (-not (Test-Path $au)) {
+    $stage = Join-Path $orig ("audit-{0}.csv" -f [guid]::NewGuid())
+    try {
+        & auditpol.exe /backup /file:"$stage" 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $stage) -or (Get-Item -LiteralPath $stage).Length -eq 0) {
+            throw 'Windows did not export the audit policy.'
+        }
+        [IO.File]::Move($stage, $au)
+        Write-Host 'Saved the audit policy.'
+    } catch { Write-Warning $_.Exception.Message }
+    finally { if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage } }
+}
 
 $readme = @(
     'CuteOS service and logging backup',
