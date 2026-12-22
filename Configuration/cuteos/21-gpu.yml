@@ -1,6 +1,7 @@
 ---
 # CuteOS GPU settings - every static NVIDIA / graphics-driver registry value in one place (3.40.51).
-# Per-adapter values (dynamic P-states, deep C-states, HDCP 2.2) live in Executables\PUPPYOS-GPU.ps1,
+# What each value really does, and how sure that is: CuteTool > Tune > Optimizations (optimizations.json).
+# Per-adapter values (dynamic P-states, deep C-states) live in Executables\PUPPYOS-GPU.ps1,
 # which also re-applies them at every logon because a clean driver install recreates the adapter key.
 actions:
   - !status: {status: 'CuteOS: GPU settings'}

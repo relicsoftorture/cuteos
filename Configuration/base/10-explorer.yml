@@ -456,7 +456,7 @@ actions:
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'UserPreferencesMask', type: REG_BINARY, data: '9012038012000000'}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'DragFullWindows', type: REG_SZ, data: '1'}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop\WindowMetrics', value: 'MinAnimate', type: REG_SZ, data: '0'}
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'AccentPalette', type: REG_BINARY, data: 'E2D8E600D5C8DB00CAB8D100BEA9C7008E7F9500695D6D0048404C00D3AECA00'} # CuteOS accent = CuteTool Theme.Accent #BEA9C7 (shades), Accent2 last
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'AccentPalette', type: REG_BINARY, data: 'FFE8D800FFBFA800FF988600FF796D00CC514A00932F340060202700F5C47E00'} # CuteOS accent = CuteTool Theme.Accent #FF796D (shades), Accent2 last
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'ColorPrevalence', type: REG_DWORD, data: '0'} # CuteOS: neutral graphite taskbar/title bars, accent only on highlights
 
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'ForegroundLockTimeout', type: REG_DWORD, data: '0'}

@@ -41,10 +41,7 @@ actions:
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-PowerPlans.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # CuteTool tray app, settings backup/restore and tools.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\Install-PUPPYTOOL.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
-  # Files (files.community, MIT) as the file manager in the CuteOS colours. Downloaded, per user; a failed download is
-  # logged and skipped (File Explorer stays). Undo any time: CuteTool > Appearance > Back to File Explorer. Log: files-app.log
-  - !status: {status: 'CuteOS: Files file manager'}
-  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\PUPPYTOOL\PUPPYTOOL-Files.ps1" -Action Install -Playbook', runas: currentUserElevated, wait: true}
+  # Native Explorer stays in charge of folders and Win+E. CuteShell owns appearance.
   # CRU profile import, with automatic revert on first sign-in.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\PUPPYTOOL\PUPPYTOOL-Tools.ps1" -Tool cru -NoLaunch', runas: currentUserElevated, wait: true}
   # Auto sign-in setup runs once at first sign-in.
