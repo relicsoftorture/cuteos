@@ -66,6 +66,31 @@ jobs:
           }
           if ($bad) { exit 1 }
           Write-Host 'all referenced tasks and scripts exist'
+      - name: Realtek driver - signed catalog, exact board, install script dry run
+        shell: powershell
+        run: |
+          Add-Type -Path Executables\PUPPYTOOL\PUPPYTOOL-Driver.cs -ReferencedAssemblies System.Xml
+          $inf = (Resolve-Path 'Executables\Drivers\Realtek-2.5GbE\rt25cx21x64.inf').Path
+          $c = [DriverLib]::CheckPackage($inf, $true, $null); "catalog: ok=$($c.Ok) checked=$($c.Checked) signer=$($c.Signer) $($c.Why)"
+          if (-not $c.Ok) { throw 'Realtek files are not in their signed catalog' }
+          $ids = [string[]]('PCI\VEN_10EC&DEV_8125&SUBSYS_E0001458&REV_05', 'PCI\VEN_10EC&DEV_8125&SUBSYS_E0001458', 'PCI\VEN_10EC&DEV_8125&REV_05', 'PCI\VEN_10EC&DEV_8125')
+          $m = [DriverLib]::MatchInf($inf, $ids, 26100, 'amd64'); "board: ok=$($m.Ok) $($m.HardwareId) $($m.Section) $($m.Why)"
+          if (-not $m.Ok) { throw 'the Realtek driver does not list the Gigabyte board' }
+          if ([DriverLib]::MatchInf($inf, [string[]]@('PCI\VEN_10EC&DEV_8168'), 26100, 'amd64').Ok) { throw 'a gigabit-only chip must not match' }
+          & .\Executables\Install-NicDriver.ps1 -Undo
+      - name: GPU values - HDCP copies removed, your own choice respected
+        shell: powershell
+        run: |
+          $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0099'; New-Item $k -Force | Out-Null
+          Set-ItemProperty $k ProviderName 'NVIDIA'; Set-ItemProperty $k DriverDesc 'CI test'; New-ItemProperty $k RmDisableHdcp22 -Value 1 -PropertyType DWord | Out-Null; New-ItemProperty $k RMHdcpKeyglobZero -Value 5 -PropertyType DWord | Out-Null
+          $root = Join-Path $env:ProgramData 'PUPPYOS'; New-Item -ItemType Directory $root -Force | Out-Null; $h = Join-Path $root 'tweak-history.tsv'
+          & .\Executables\PUPPYOS-GPU.ps1; $p = Get-ItemProperty $k
+          if ($p.DisableDynamicPstate -ne 1 -or $p.AllowDeepCStates -ne 0) { throw 'GPU values not written' }
+          if ($null -ne $p.RmDisableHdcp22) { throw 'HDCP value still there' }; if ($p.RMHdcpKeyglobZero -ne 5) { throw 'a value CuteOS did not write was removed' }
+          Remove-ItemProperty $k DisableDynamicPstate
+          Set-Content $h ((@('2026-01-01 10:00:00', 'b', 'off', '', 'opt.gpu.pstate', 'HKLM', 'x', 'DisableDynamicPstate', 'dword', '1', 'none', '')) -join "`t") -Encoding UTF8
+          & .\Executables\PUPPYOS-GPU.ps1; if ($null -ne (Get-ItemProperty $k).DisableDynamicPstate) { throw 'the value you switched to the default came back' }
+          Remove-Item $k -Recurse -Force; Remove-Item $h; 'GPU values OK'
       - name: New app installs run for real (Steam, Prism Launcher, Notepad++ with the CuteOS look)
         shell: powershell
         run: |
