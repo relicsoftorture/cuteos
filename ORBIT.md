@@ -22,6 +22,8 @@ Checked items describe source functionality on `feature/orbit`. The branch has n
 
 ## Full page inventory
 
+Use Ctrl+1 through Ctrl+9 in the order below. Ctrl+K searches all pages. Alt+Left goes back.
+
 - [x] **Home** — Overview, Welcome, System scan, Maintenance, Restore points, Settings packs, Settings, Updates
 - [x] **Play** — Game profiles, Game library, Game rules, Clip organizer, Stream privacy, Discord input
 - [x] **Tune** — Diagnostics, Driver latency, Power plans, CPU scheduler, Interrupts, Windows tweaks, Tweak history
