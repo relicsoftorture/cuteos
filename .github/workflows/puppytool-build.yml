@@ -134,6 +134,9 @@ jobs:
       - name: Compile CuteShell release
         working-directory: tools/cuteshell
         run: cargo build --release
+      - name: Test Start key release ordering
+        working-directory: tools/cuteshell
+        run: cargo test -p cuteshell --release start_key_tests
       - name: Compile CuteTool using the Windows .NET Framework compiler
         shell: pwsh
         run: |
