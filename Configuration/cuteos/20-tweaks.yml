@@ -10,8 +10,6 @@ actions:
   # Tweaks from the user-supplied extra config (the extra config) that were NOT already in the playbook.
   # Values that already existed with the same data were skipped. Values that exist with a DIFFERENT data were left untouched (pending user decision).
   - !status: {status: 'CuteOS: extra config tweaks (new values only)'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NoLazyMode', type: REG_DWORD, data: '1'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '10'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnergySaverState', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EmiPollingInterval', type: REG_DWORD, data: '0'}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EmiTelemetryActivePollingInterval', type: REG_DWORD, data: '0'}

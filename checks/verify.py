@@ -52,3 +52,29 @@ with patch.object(t,'request') as r:
 with patch.object(t,'request',side_effect=[dict(access_token='test'),dict(tracks=dict(items=[x]))]),patch.object(t,'spotify',return_value='mock'),patch.object(t,'likes',return_value=[track]),patch.object(t,'match',return_value=x),patch.object(t,'save') as save,patch.object(t.getpass,'getpass',return_value='mock'),patch('builtins.input',side_effect=['https://soundcloud.com/user','client','spotify','','no']):
     t.main();save.assert_not_called()
 print('Transfer fixture tests OK')
+
+# MMCSS preset contract (signed DWORD representation for the .NET registry writer).
+preset = json.loads((Path(__file__).resolve().parents[1] / 'Executables/PUPPYTOOL/optimizations.json').read_text(encoding='utf-8'))
+entries = [r for o in preset['items'] for r in o['regs'] if r['path'] == r'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile']
+expected_mmcss = {"NetworkThrottlingIndex":10,"SystemResponsiveness":20,"MaxThreadsPerProcess":8,"MaxThreadsTotal":64,"NoLazyMode":0,"SchedulerTimerResolution":10000,"LazyModeTimeout":-1,"SchedulerPeriod":1000000,"IdleDetectionCycles":31}
+assert len(entries) == len(expected_mmcss)
+assert {r['name']: int(r['cute']) for r in entries} == expected_mmcss
+assert all(r['hive'] == 'HKLM' and r['kind'] == 'dword' for r in entries)
+assert next(o for o in preset['items'] if o['id'] == 'cpu.mmcss')['advice'] == 'test'
+print('MMCSS preset contract OK')
+# The OS's actual playbook and the embedded tool must stay in sync.
+import re
+config_dir = Path(__file__).resolve().parents[1] / 'Configuration'
+mmcss_rows = []
+for f in config_dir.rglob('*.yml'):
+    for line in f.read_text(encoding='utf-8').splitlines():
+        if 'Multimedia\\SystemProfile' not in line or line.lstrip().startswith('#'):
+            continue
+        m = re.search(r"value: '([^']+)', type: +REG_DWORD, data: '([^']+)'", line)
+        if not m:
+            m = re.search(r'/v (\w+) /t REG_DWORD /d (0x[0-9A-Fa-f]+)', line)
+        if m:
+            value = int(m[2], 0)
+            mmcss_rows.append((m[1], value if value < 2**31 else value-2**32))
+assert len(mmcss_rows) == len(expected_mmcss) and dict(mmcss_rows) == expected_mmcss, mmcss_rows
+print('MMCSS OS and tool match')
