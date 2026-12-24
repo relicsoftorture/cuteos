@@ -1,0 +1,4 @@
+---
+actions:
+  - !status: {status: 'CuteOS: recording pre-tweak configuration'}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\CuteOS-Health.ps1" -Action Baseline -NoOpen', runas: currentUserElevated, exeDir: true, wait: true, errorAction: Ignore}

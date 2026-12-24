@@ -29,6 +29,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test CuteOS health helpers (read-only fixtures and live reports)
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          & .\Executables\PUPPYTOOL\CuteOS-Health.ps1 -Action SelfTest -NoOpen
+          if ($LASTEXITCODE) { throw 'Health helper fixture test failed' }
+          & .\Executables\PUPPYTOOL\CuteOS-Health.ps1 -Action Snapshot -NoOpen
+          if ($LASTEXITCODE) { throw 'Snapshot failed' }
+          & .\Executables\PUPPYTOOL\CuteOS-Health.ps1 -Action Compare -NoOpen
+          if ($LASTEXITCODE) { throw 'Configuration compare failed' }
+          & .\Executables\PUPPYTOOL\CuteOS-Health.ps1 -Action Stability -NoOpen
+          if ($LASTEXITCODE) { throw 'Stability report failed' }
+          $root=Join-Path $env:ProgramData 'PUPPYOS\Health'
+          foreach ($pattern in 'snapshot-*.json','comparison-*.txt','stability-*.zip') {
+            if (!(Get-ChildItem -LiteralPath $root -Filter $pattern -File)) { throw "Missing $pattern" }
+          }
       - name: Exercise Orbit helpers with local fixtures
         run: python -B checks/verify.py
       - name: Check native Start fallback and run read-only diagnostics

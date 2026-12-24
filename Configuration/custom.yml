@@ -3,6 +3,8 @@
 # before CuteOS changes service startup modes, network services, or driver-search policy.
 actions:
   - !task: {path: 'cuteos\00-nic.yml'}
+  # Capture the state after the required NIC bootstrap, before other OS modifications.
+  - !task: {path: 'cuteos\00-health-baseline.yml'}
   - !task: {path: 'cuteos\00-start.yml'}
   - !task: {path: 'base\01-setup.yml'}
   - !task: {path: 'base\02-security.yml'}
