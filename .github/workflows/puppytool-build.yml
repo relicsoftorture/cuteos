@@ -167,6 +167,6 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'PUPPYTOOL.exe'
           $manifest = Join-Path $PWD 'Executables\PUPPYTOOL\PUPPYTOOL.manifest'
           $sources = @(Get-ChildItem (Join-Path $PWD 'Executables\PUPPYTOOL') -Filter 'PUPPYTOOL*.cs' | ForEach-Object { $_.FullName })
-          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Xml.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $sources
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 ("/out:$out") ("/win32icon:Executables/PUPPYTOOL/Look/CuteTool.ico") /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Xml.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ("/win32manifest:$manifest") $sources
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $out)) { throw 'CuteTool compilation failed' }
           Write-Host 'CuteTool native build succeeded'
