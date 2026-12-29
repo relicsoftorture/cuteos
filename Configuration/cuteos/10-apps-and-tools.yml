@@ -40,7 +40,7 @@ actions:
   # PUPPYTOOL tray app, settings backup/restore and tools.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\Install-PowerPlans.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
   # CuteTool tray app, settings backup/restore and tools.
-  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\Install-PUPPYTOOL.ps1"', runas: currentUserElevated, exeDir: true, wait: true}
+  - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\PUPPYTOOL\Install-PUPPYTOOL.ps1" -AutoWinRust', runas: currentUserElevated, exeDir: true, wait: true}
   # Native Explorer stays in charge of folders and Win+E. CuteShell owns appearance.
   # CRU profile import, with automatic revert on first sign-in.
   - !cmd: {command: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\PUPPYTOOL\PUPPYTOOL-Tools.ps1" -Tool cru -NoLaunch', runas: currentUserElevated, wait: true}
