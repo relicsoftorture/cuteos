@@ -55,7 +55,7 @@ jobs:
           PT=$(tr -d '\r\n ' < Executables/PUPPYTOOL/version.txt)
           [ "$PT" = "$V" ] || { echo "CuteTool copy is $PT, playbook is $V - run tools/build-apbx.sh <cutetool> first"; exit 1; }
           sh tools/build-apbx.sh
-          for file in version.txt PUPPYTOOL.cs PUPPYTOOL-Sched.cs PUPPYTOOL-PerfPages.cs PUPPYTOOL-Shell.cs PUPPYTOOL-Appearance.cs PUPPYTOOL-Wallpaper.cs CuteOS-WinRustTheme.ps1 Look/Cappie.jpg Look/Cappie-StrawberryMilk.jpg Look/Cappie-SnowDay.jpg Look/Cappie-SummerSky.jpg Look/Cappie-PixelHeart.jpg Look/CuteTool.ico Look/CuteTool-HuTao.ico Look/CuteTool-Cappie.ico Look/CuteTool-Phoenix.ico Look/Phoenix.jpg Look/CuteOS-Wallpaper.png cuteshell.exe cuteshell_tap.dll; do
+          for file in version.txt PUPPYTOOL.cs PUPPYTOOL-Sched.cs PUPPYTOOL-PerfPages.cs PUPPYTOOL-Shell.cs PUPPYTOOL-Appearance.cs PUPPYTOOL-Wallpaper.cs CuteOS-WinRustTheme.ps1 PUPPYTOOL-Dependencies.ps1 PUPPYTOOL-WinRust.ps1 PUPPYTOOL-PresentMon.ps1 Look/Cappie.jpg Look/Cappie-StrawberryMilk.jpg Look/Cappie-SnowDay.jpg Look/Cappie-SummerSky.jpg Look/Cappie-PixelHeart.jpg Look/CuteTool.ico Look/CuteTool-HuTao.ico Look/CuteTool-Cappie.ico Look/CuteTool-Phoenix.ico Look/Phoenix.jpg Look/CuteOS-Wallpaper.png cuteshell.exe cuteshell_tap.dll; do
             path="Executables/PUPPYTOOL/$file"
             unzip -p -P malte "dist/CuteOS-$V.apbx" "$path" | cmp - "$path"
             echo "Verified $path"
@@ -72,6 +72,10 @@ jobs:
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/CuteOS-Wallpaper.png'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/Look/Cursors/arrow.cur'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/CuteOS-Network.ps1'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/CuteOS-RepairBaseline.ps1'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/CuteOS-RepairBaseline.json'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/PUPPYTOOL-Repair.ps1'
+          unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/PUPPYOS-GPU.ps1'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/PUPPYTOOL/CuteOS-PowerPlans.ps1'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Executables/NotepadPP/Draculassi.xml'
           unzip -l "dist/CuteOS-$V.apbx" | grep -F 'Configuration/cuteos/21-gpu.yml'
