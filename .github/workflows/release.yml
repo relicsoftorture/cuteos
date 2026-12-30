@@ -55,7 +55,9 @@ jobs:
           PT=$(tr -d '\r\n ' < Executables/PUPPYTOOL/version.txt)
           [ "$PT" = "$V" ] || { echo "CuteTool copy is $PT, playbook is $V - run tools/build-apbx.sh <cutetool> first"; exit 1; }
           sh tools/build-apbx.sh
-          for file in version.txt PUPPYTOOL.cs PUPPYTOOL-Sched.cs PUPPYTOOL-PerfPages.cs PUPPYTOOL-Shell.cs PUPPYTOOL-Appearance.cs PUPPYTOOL-Wallpaper.cs CuteOS-WinRustTheme.ps1 PUPPYTOOL-Dependencies.ps1 PUPPYTOOL-WinRust.ps1 PUPPYTOOL-PresentMon.ps1 Look/Cappie.jpg Look/Cappie-StrawberryMilk.jpg Look/Cappie-SnowDay.jpg Look/Cappie-SummerSky.jpg Look/Cappie-PixelHeart.jpg Look/CuteTool.ico Look/CuteTool-HuTao.ico Look/CuteTool-Cappie.ico Look/CuteTool-Phoenix.ico Look/Phoenix.jpg Look/CuteOS-Wallpaper.png cuteshell.exe cuteshell_tap.dll; do
+          cmp Executables/PUPPYTOOL/PUPPYOS-Base.nip Executables/PUPPYOS-Base.nip
+          unzip -p -P malte "dist/CuteOS-$V.apbx" Executables/PUPPYOS-Base.nip | cmp - Executables/PUPPYOS-Base.nip
+          for file in PUPPYOS-Base.nip CuteOS-v2-3060Ti.nip PUPPYTOOL-NvidiaProfile.ps1 PUPPYTOOL-Tools.ps1 Install-PUPPYTOOL.ps1 version.txt PUPPYTOOL.cs PUPPYTOOL-Sched.cs PUPPYTOOL-PerfPages.cs PUPPYTOOL-Shell.cs PUPPYTOOL-Appearance.cs PUPPYTOOL-Wallpaper.cs CuteOS-WinRustTheme.ps1 PUPPYTOOL-Dependencies.ps1 PUPPYTOOL-WinRust.ps1 PUPPYTOOL-PresentMon.ps1 Look/Cappie.jpg Look/Cappie-StrawberryMilk.jpg Look/Cappie-SnowDay.jpg Look/Cappie-SummerSky.jpg Look/Cappie-PixelHeart.jpg Look/CuteTool.ico Look/CuteTool-HuTao.ico Look/CuteTool-Cappie.ico Look/CuteTool-Phoenix.ico Look/Phoenix.jpg Look/CuteOS-Wallpaper.png cuteshell.exe cuteshell_tap.dll; do
             path="Executables/PUPPYTOOL/$file"
             unzip -p -P malte "dist/CuteOS-$V.apbx" "$path" | cmp - "$path"
             echo "Verified $path"
