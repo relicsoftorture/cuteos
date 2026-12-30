@@ -26,8 +26,8 @@ actions:
   # Install the requested CuteOS anime wallpaper only when the replacement asset is present.
   # The legacy wallpaper.png is intentionally not copied or applied.
   - !cmd: {command: 'if exist "%CD%\PUPPYTOOL\Look\CuteOS-Wallpaper.png" (if not exist "C:\Windows\Web\Wallpaper\CuteOS" mkdir "C:\Windows\Web\Wallpaper\CuteOS" & copy /y "%CD%\PUPPYTOOL\Look\CuteOS-Wallpaper.png" "C:\Windows\Web\Wallpaper\CuteOS\CuteOS-Wallpaper.png" >nul & copy /y "%CD%\Set-Wallpaper.ps1" "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1" >nul & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ProgramData%\PUPPYOS\Set-Wallpaper.ps1") else (echo CuteOS wallpaper asset not present; leaving the current wallpaper unchanged)', runas: currentUserElevated, exeDir: true, wait: true}
-  # Import the bundled NVIDIA profile during setup (same .nip used by PUPPYTOOL).
-  - !cmd: {command: '"%ProgramData%\\PUPPYOS\\nvidiaProfileInspector.exe" -silentImport "%ProgramData%\\PUPPYOS\\PUPPYOS-Base.nip"', runas: currentUserElevated, wait: true}
+  # Import the same versioned uncapped profile during setup. CuteTool verifies via the current Inspector after install.
+  - !cmd: {command: '"%ProgramData%\\PUPPYOS\\nvidiaProfileInspector.exe" -silentImport "%CD%\PUPPYTOOL\PUPPYOS-Base.nip"', runas: currentUserElevated, exeDir: true, wait: true}
   # Apply a predictable ACL to the shared tools folder and reset child inheritance.
   - !cmd: {command: 'icacls "%ProgramData%\PUPPYOS" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-32-545:(OI)(CI)RX" >nul 2>&1', runas: currentUserElevated, wait: true}
   - !cmd: {command: 'icacls "%ProgramData%\PUPPYOS\*" /reset /T /C /Q >nul 2>&1', runas: currentUserElevated, wait: true}
