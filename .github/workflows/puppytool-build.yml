@@ -32,6 +32,9 @@ jobs:
       - name: Test NVIDIA profile GUI process handling
         shell: powershell
         run: .\checks\test-nvidia-import.ps1 -ToolsScript 'Executables/PUPPYTOOL/PUPPYTOOL-Tools.ps1'
+      - name: Verify NIC driver PE import detection without executing drivers
+        shell: powershell
+        run: .\checks\test-nic-model.ps1 -NicLib 'Executables/PUPPYTOOL/CuteOS-NicLib.ps1'
       - name: Verify WinRust component commands without installing
         shell: powershell
         run: .\checks\test-winrust-plan.ps1 -Controller 'Executables/PUPPYTOOL/PUPPYTOOL-WinRust.ps1'
