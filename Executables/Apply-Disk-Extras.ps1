@@ -1,14 +1,27 @@
-# Apply-Disk-Extras.ps1 - disk write-cache values from the extra config (equivalent of its "nvme" for-loop).
-# Sets UserWriteCacheSetting=1 and CacheIsPowerProtected=1 under every DiskDrive device's "Device Parameters\Disk".
-# WARNING: CacheIsPowerProtected=1 tells Windows the drive's write cache survives power loss, so Windows stops
-# sending cache-flush commands. Drives without power-loss protection can lose data or corrupt NTFS on a power cut.
-# To undo: delete both values (or set CacheIsPowerProtected to 0) under each Enum\...\Device Parameters\Disk key.
-$ErrorActionPreference = 'SilentlyContinue'
-$diskClass = '{4d36e967-e325-11ce-bfc1-08002be10318}'
-Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Enum' -Recurse | Where-Object { $_.GetValue('ClassGUID') -eq $diskClass } | ForEach-Object {
-    $key = Join-Path $_.PSPath 'Device Parameters\Disk'
-    if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
-    New-ItemProperty -Path $key -Name 'UserWriteCacheSetting' -Value 1 -PropertyType DWord -Force | Out-Null
-    New-ItemProperty -Path $key -Name 'CacheIsPowerProtected' -Value 1 -PropertyType DWord -Force | Out-Null
-}
-exit 0
+# Hardware-aware storage and portable compatibility; only proven device classification.
+$ErrorActionPreference='Stop'
+$root=Join-Path $env:ProgramData 'PUPPYOS'
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+function Log($msg) { Write-Host $msg; Add-Content -LiteralPath (Join-Path $root 'hardware-policy.log') -Value ("{0:s} {1}" -f (Get-Date),$msg) }
+try {
+    $partition=Get-Partition -DriveLetter ($env:SystemDrive.TrimEnd(':')) -ErrorAction Stop
+    $disk=Get-Disk -Number $partition.DiskNumber -ErrorAction Stop
+    $physical=@(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.UniqueId -and $disk.UniqueId -and $_.UniqueId.Trim() -eq $disk.UniqueId.Trim() })
+    $media=if ($physical.Count -eq 1) {"$($physical[0].MediaType)"} else {'Unknown'}
+    Log "Windows disk $($disk.Number): bus=$($disk.BusType), media=$media"
+    if ($media -eq 'HDD') {
+        $prefetch='HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters'
+        $ready='HKLM:\SYSTEM\CurrentControlSet\Control\WMI\Autologger\ReadyBoot'
+        $snapshot=Join-Path $root 'hdd-policy-before.json'
+        if (!(Test-Path $snapshot)) {
+            $before=@{SysMain=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain' -Name Start).Start; Prefetch=(Get-ItemProperty $prefetch -ErrorAction SilentlyContinue); ReadyBoot=(Get-ItemProperty $ready -ErrorAction SilentlyContinue)}
+            $before | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $snapshot -Encoding UTF8
+        }
+        Set-Service SysMain -StartupType Automatic
+        if (!(Test-Path -LiteralPath $prefetch)) { New-Item -Path $prefetch -Force | Out-Null }
+        foreach ($name in 'EnablePrefetcher','EnableSuperfetch') { New-ItemProperty -Path $prefetch -Name $name -PropertyType DWord -Value 3 -Force | Out-Null }
+        if (Test-Path $ready) { New-ItemProperty -Path $ready -Name Start -PropertyType DWord -Value 1 -Force | Out-Null }
+        foreach ($name in 'ResPriStaticDbSync','WsSwapAssessmentTask') { if (Get-ScheduledTask -TaskPath '\Microsoft\Windows\SysMain\' -TaskName $name -ErrorAction SilentlyContinue) { Enable-ScheduledTask -TaskPath '\Microsoft\Windows\SysMain\' -TaskName $name | Out-Null } }
+        Log 'HDD boot support restored (SysMain and prefetch); no write-cache override'
+    } else { Log 'No confirmed HDD; preserve storage defaults and flush guarantees' }
+} catch { Log "Storage detection skipped or incomplete: $_" }
