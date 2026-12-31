@@ -162,6 +162,9 @@ jobs:
       - name: Test Start key release ordering
         working-directory: tools/cuteshell
         run: cargo test -p cuteshell --release start_key_tests
+      - name: Test native WinRust ownership handoff
+        shell: powershell
+        run: .\checks\test-winrust-handoff.ps1 -Shell 'tools/cuteshell/target/release/cuteshell.exe'
       - name: Compile CuteTool using the Windows .NET Framework compiler
         shell: pwsh
         run: |
