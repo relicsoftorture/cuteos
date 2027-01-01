@@ -820,11 +820,11 @@ class Hud : Form, IMessageFilter
     {
         FlowPage p = new FlowPage();
         bAuto = Tile("Automatic", "Switch with games", delegate { app.SetMode("Auto"); }); bAuto.Selected = true;
-        bLow = Tile("Low latency", "Stay in game mode", delegate { app.SetMode("LowLatency"); });
+        bLow = Tile("YURI", "Low latency", delegate { app.SetMode("LowLatency"); });
         bDesk = Tile("Desktop", "Everyday use", delegate { app.SetMode("Desktop"); });
         bLow.Dot = Theme.Low; bDesk.Dot = Theme.Desk;
         banner=new OrbitBanner();
-        p.Card("").Add(148,banner).Add(52,bAuto,bLow,bDesk);
+        p.Card("").Add(148,banner).Add(52,bLow);
         p.Card("Performance",true).Add(54,Link("CPU scheduler","Core masks","scheduler"),Link("Interrupts","Device affinity","interrupts"))
             .Add(54,Link("Latency","Driver timing","latency"),Link("Processes","Tuner","processes"))
             .Add(54,Link("Power","Plans","power"),Link("Compare","Frame times","compare"));
