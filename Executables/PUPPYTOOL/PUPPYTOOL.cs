@@ -330,7 +330,7 @@ class Config
 {
     public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PUPPYOS");
     public static readonly string FilePath = Path.Combine(Root, "puppytool.json");
-    public string Mode = "Auto";
+    public string Mode = "LowLatency";
     public List<string> Games = new List<string>(new string[] { "FortniteClient-Win64-Shipping", "VALORANT-Win64-Shipping", "javaw" });
     public int SwitchBack = 30;
     public bool CloseApps = false;
@@ -7160,7 +7160,7 @@ class PowerForm : PWindow
         scheme = initial; role = initialRole;
         // top strip
         Ui.Text(this, "Plan", 22, 86, Theme.Muted, 8f, false);
-        planSeg = new PSeg(this, new string[] { "Gaming", "Desktop", "New\u2026" }, role == "desktop" ? 1 : 0, 20, 104, 300);
+        planSeg = new PSeg(this, new string[] { "YURI", "New\u2026" }, 0, 20, 104, 300);
         planSeg.Changed += delegate { PlanPick(); };
         Ui.Text(this, "Power source", 360, 86, Theme.Muted, 8f, false);
         acSeg = new PSeg(this, new string[] { "Plugged in", "On battery" }, 0, 358, 104, 240);
@@ -7238,7 +7238,6 @@ class PowerForm : PWindow
     {
         int i = planSeg.Selected;
         if (i == 0) { if (!Power.Exists(Power.LowGuid)) { statusL.Text = "No CuteOS gaming plan on this PC."; return; } scheme = new Guid(Power.LowGuid); role = "gaming"; isNew = false; }
-        else if (i == 1) { if (!Power.Exists(Power.DeskGuid)) { statusL.Text = "No CuteOS desktop plan on this PC."; return; } scheme = new Guid(Power.DeskGuid); role = "desktop"; isNew = false; }
         else { NewPlan(); return; }
         LoadModel();
     }
@@ -7689,7 +7688,7 @@ class TrayApp : ApplicationContext
         List<string> wrong = new List<string>();
         foreach (string g in cfg.HighGames) if (GameDetect.Ignored(g, "")) { Booster.SetGameHigh(g, false); wrong.Add(g); Log.W("thread boost: High priority removed from " + g + " (not a game)"); }
         if (wrong.Count > 0) { foreach (string g in wrong) cfg.HighGames.Remove(g); cfg.Save(); }
-        hasDesk = Power.Exists(Power.DeskGuid);
+        hasDesk = false; cfg.Mode = "LowLatency";
         Power.EnsureLowName();
         icoLow = MakeIcon(Theme.Low); icoDesk = MakeIcon(Theme.Desk);
         Motion.Suppress = delegate { return activeGame.Length > 0 || (hud != null && (!hud.Visible || hud.WindowState == FormWindowState.Minimized || !Hud.OwnWindowInFront())); };
@@ -7709,7 +7708,7 @@ class TrayApp : ApplicationContext
         mStatus = Item(m, "CUTETOOL", null); mStatus.Enabled = false;
         m.Items.Add(new ToolStripSeparator());
         mAuto = Item(m, "Auto - Low Latency while a game runs", delegate { SetMode("Auto"); });
-        mLow = Item(m, "Always Low Latency", delegate { SetMode("LowLatency"); });
+        mLow = Item(m, "YURI", delegate { SetMode("LowLatency"); });
         mDesk = Item(m, "Always Quiet (Desktop plan)", delegate { SetMode("Desktop"); });
         m.Items.Add(new ToolStripSeparator());
         Item(m, "Power plans...", delegate { new PowerForm().Show(); });
@@ -7751,7 +7750,7 @@ class TrayApp : ApplicationContext
         Item(m, "Exit CUTETOOL", delegate { if (Booster.Active) Booster.Stop(); tray.Visible = false; Application.Exit(); });
         Application.ApplicationExit += delegate { if (screenshotHotkey != null) screenshotHotkey.Dispose(); if (Booster.Active) Booster.Stop(); DiscordInput.Shutdown(); DiscordRpc.Shutdown(); };
         HookForeground();
-        if (!hasDesk) { mAuto.Enabled = false; mDesk.Enabled = false; }
+        mAuto.Visible = mDesk.Visible = false;
         EnsurePlans();
         Ui.StyleMenu(m);
         menu = m; tray.ContextMenuStrip = m;
@@ -7920,7 +7919,7 @@ class TrayApp : ApplicationContext
     public int ActivePid { get { return activePid; } }
     public string ActiveGame { get { return activeGame; } }
 
-    public void SetMode(string m) { cfg.Mode = m; cfg.Save(); Log.W("mode -> " + m); Tick(); }
+    public void SetMode(string m) { cfg.Mode = "LowLatency"; cfg.Save(); Log.W("mode -> " + m); Tick(); }
 
     // ------------------------------------------------ game mode: close apps, match report
     string activeGame = "", playPath = "";
@@ -8579,14 +8578,10 @@ class TrayApp : ApplicationContext
             }
             if (running.Length > 0) lastGame = DateTime.Now;
             string want = Power.LowGuid;
-            if (cfg.Mode == "Desktop") want = Power.DeskGuid;
-            else if (cfg.Mode == "Auto" && running.Length == 0 && (DateTime.Now - lastGame).TotalSeconds > cfg.SwitchBack) want = Power.DeskGuid;
-            if (TimerRes.Progress >= 0) want = Power.LowGuid;   // the timer test measures under the plan games run on
-            if (!hasDesk) want = Power.LowGuid;
             string cur = Power.Get();
             if (plansReady && cur != want && Power.Set(want)) { Log.W("plan -> " + (want == Power.LowGuid ? "Low Latency" : "Desktop") + (running.Length > 0 ? " (game: " + running + ")" : " (mode " + cfg.Mode + ")")); cur = Power.Get(); }
             bool low = cur == Power.LowGuid;
-            string plan = low ? "Low Latency" : (cur == Power.DeskGuid ? "Quiet Desktop" : "Other plan");
+            string plan = low ? "YURI" : "Other plan";
             string why = running.Length > 0 ? "Game running: " + running + (activeAuto ? " (auto-detected)" : "") : (cfg.Mode == "Auto" ? (low ? "Game just closed - switching soon" : "No game running") : "Fixed mode");
             tray.Icon = low ? icoLow : icoDesk;
             string tip = "CUTETOOL: " + plan; if (tip.Length > 63) tip = tip.Substring(0, 63); tray.Text = tip;
@@ -8672,7 +8667,7 @@ class TrayApp : ApplicationContext
                 }
             }
             catch (Exception ex) { Log.W("power plans: " + ex.Message); }
-            bool desk = Power.Exists(Power.DeskGuid);
+            bool desk = false;
             if (ui != null) ui.Post(delegate { hasDesk = desk; if (mAuto != null) { mAuto.Enabled = desk; mDesk.Enabled = desk; } plansReady = true; }, null);
             else { hasDesk = desk; plansReady = true; }
         });
