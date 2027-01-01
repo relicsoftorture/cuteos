@@ -154,7 +154,7 @@ class EmbedHost : SmoothScrollPanel
 class ShellNav : Control
 {
     public List<NavGroup> Groups = new List<NavGroup>();
-    public string Selected = "", Version = "";
+    public string ActiveSection=""; public string Selected = "", Version = "";
     public event Action<NavPage> PageClick; public event Action<NavGroup> GroupClick; public event Action SearchClick;
     sealed class Hit { public Rectangle R; public NavGroup G; public NavPage P; public int Kind; }
     readonly List<Hit> hits = new List<Hit>(); Hit hover; Bitmap logo; float groupMarker=-1; int markerIndex=-1;
@@ -207,48 +207,24 @@ class ShellNav : Control
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        Graphics g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Theme.Card);hits.Clear();
-        int rail=Shell.S(64),pad=rail+Shell.S(12),w=Width-pad-Shell.S(12);
-        if(w<30||Groups.Count==0)return;
-        NavGroup current=GroupOf(Selected)??Groups[0];
-        int top=Shell.S(60),rh=Math.Min(Shell.S(60),(Height-top-Shell.S(10))/Groups.Count);
-        using(Font brand=Ui.Semi(16))
-        using(Font tiny=Ui.Semi(8))using(Font normal=Ui.Reg(9))using(Font bold=Ui.Semi(9)){
-            using(LinearGradientBrush b=new LinearGradientBrush(new Rectangle(0,0,rail,Math.Max(1,Height)),Theme.CardTop,Theme.Bg,90f))g.FillRectangle(b,0,0,rail,Height);
-            if(logo!=null)g.DrawImage(logo,new Rectangle((rail-Shell.S(32))/2,Shell.S(13),Shell.S(32),Shell.S(32)));
-            Caption(g,new Rectangle(pad,Shell.S(4),w,Shell.S(34)),"CuteTool",brand,Theme.Text,false);
-            Caption(g,new Rectangle(pad,Shell.S(34),w,Shell.S(18)),Theme.Style,tiny,Theme.Accent2,false);
-            if(groupMarker<0||markerIndex!=Groups.IndexOf(current)){groupMarker=Groups.IndexOf(current);markerIndex=(int)groupMarker;}
-            Fill(g,new Rectangle(Shell.S(5),top+(int)(groupMarker*rh)+Shell.S(3),rail-Shell.S(10),Math.Max(2,rh-Shell.S(9))),Theme.PanelHi,Shell.S(12));
+        Graphics g=e.Graphics; g.Clear(Theme.Bg); hits.Clear();
+        int step=Math.Min(Shell.S(51),Math.Max(1,(Height-Shell.S(20))/Math.Max(1,Groups.Count)));
+        string icons="⌂▦▣⌨▤◇♫▷▧⚙▥";
+        using(Font label=Ui.Reg(8.5f))
+        using(Font icon=new Font("Segoe UI Symbol",12))
+        using(Pen border=new Pen(Theme.Line)){
+            g.DrawLine(border,Width-1,0,Width-1,Height);
             for(int i=0;i<Groups.Count;i++){
-                NavGroup group=Groups[i];bool active=current==group;
-                Rectangle r=new Rectangle(Shell.S(3),top+i*rh,rail-Shell.S(6),rh-Shell.S(3));
-                hits.Add(new Hit{G=group,R=r});
-                if(!active&&hover!=null&&hover.G==group)Fill(g,r,Theme.Panel,Shell.S(10));
-                Color ink=active?Theme.Accent:Theme.Muted;
-                if(r.Height>=Shell.S(35)) DrawGlyph(g,i,r.X+r.Width/2,r.Y+r.Height/3,Math.Max(8,Shell.S(10)),ink);
-                if(active)Fill(g,new Rectangle(Shell.S(3),r.Y+Shell.S(10),Shell.S(2),Math.Max(2,r.Height-Shell.S(20))),Theme.Accent,Shell.S(2));
-                Caption(g,new Rectangle(r.X,r.Height>=Shell.S(35)?r.Bottom-Shell.S(20):r.Y,r.Width,r.Height>=Shell.S(35)?Shell.S(20):r.Height),group.Title,tiny,ink,true);
+                NavGroup group=Groups[i];
+                Rectangle r=new Rectangle(Shell.S(8),Shell.S(10)+step*i,Width-Shell.S(16),step-2);
+                hits.Add(new Hit{R=r,G=group});
+                bool on=group.Pages[0].Id==ActiveSection;
+                if(on || (hover!=null&&hover.G==group)) Fill(g,r,on?Theme.PanelHi:Theme.Panel,5);
+                if(on)g.FillRectangle(Brushes.White,r.Left,r.Top+7,2,Math.Max(1,r.Height-14));
+                Color ink=on?Theme.Text:Theme.Muted;
+                Caption(g,new Rectangle(r.X,r.Y,Shell.S(39),r.Height),icons[i%icons.Length].ToString(),icon,ink,true);
+                Caption(g,new Rectangle(r.X+Shell.S(41),r.Y,r.Width-Shell.S(41),r.Height),group.Title,label,ink,false);
             }
-            int y=top;
-            Rectangle search=new Rectangle(pad,y,w,Shell.S(34));hits.Add(new Hit{R=search});
-            Fill(g,search,hover!=null&&hover.R==search?Theme.PanelHi:Theme.Panel,Shell.S(10));
-            Caption(g,new Rectangle(pad+Shell.S(7),y,w-Shell.S(55),search.Height),"Search",normal,Theme.Text,false);
-            Caption(g,new Rectangle(search.Right-Shell.S(52),y,Shell.S(50),search.Height),"Ctrl K",tiny,Theme.Accent,true);
-            y=search.Bottom+Shell.S(12);
-            Caption(g,new Rectangle(pad+5,y,w-5,Shell.S(24)),current.Title.ToUpperInvariant(),tiny,Theme.Accent2,false);
-            y+=Shell.S(28);
-            int step=Math.Min(Shell.S(40),Math.Max(1,(Height-y-Shell.S(8))/Math.Max(1,current.Pages.Count)));
-            foreach(NavPage p in current.Pages){
-                Rectangle r=new Rectangle(pad,y,w,step-2);hits.Add(new Hit{P=p,R=r});bool active=p.Id==Selected;
-                if(active||hover!=null&&hover.P==p)Fill(g,r,active?Theme.PanelHi:Theme.Panel,Shell.S(10));
-                if(active)Fill(g,new Rectangle(pad+Shell.S(3),y+Shell.S(5),Shell.S(3),Math.Max(2,r.Height-Shell.S(10))),Theme.Accent,Shell.S(2));
-                int badge=p.Badge.Length==0?0:Shell.S(45);
-                Caption(g,new Rectangle(pad+Shell.S(17),y,w-Shell.S(18)-badge,r.Height),p.Title,active?bold:normal,active?Theme.Text:Theme.Muted,false);
-                if(badge>0)Caption(g,new Rectangle(r.Right-badge,y,badge,r.Height),p.Badge,tiny,Theme.Accent,true);
-                y+=step;
-            }
-            if(Height-y>Shell.S(33))Caption(g,new Rectangle(pad,Height-Shell.S(31),w,Shell.S(24)),Version,tiny,Theme.Muted,true);
         }
     }
     protected override void Dispose(bool disposing){if(disposing&&logo!=null){logo.Dispose();logo=null;}base.Dispose(disposing);}
@@ -438,7 +414,7 @@ class ShellBar : Control
     {
         Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit; float k = Shell.K;
         g.Clear(Theme.Bg);
-        float tx = Shell.S(28) + Shell.S(50) * back;
+        float tx = Shell.S(48) + Shell.S(50) * back;
         if (back > 0.01f)
         {
             Rectangle br = BackRect; int a = (int)(255 * back);
@@ -455,10 +431,8 @@ class ShellBar : Control
                 g.DrawLines(ap, new PointF[] { new PointF(cx - d * 0.2f, cy - d * 0.8f), new PointF(cx - d, cy), new PointF(cx - d * 0.2f, cy + d * 0.8f) });
             }
         }
-        if (Crumb.Length > 0) using (Font f = Ui.Semi(7.75f)) using (SolidBrush b = new SolidBrush(Theme.Accent2)) g.DrawString(Crumb, f, b, tx, 13 * k);
-        using (Font f = Ui.Semi(19f)) using (SolidBrush b = new SolidBrush(Theme.Text)) g.DrawString(Title, f, b, tx - 1, 26 * k);
-        if (Sub.Length > 0) using (Font f = Ui.Reg(8.75f))
-            TextRenderer.DrawText(g,Sub,f,new Rectangle((int)tx,Shell.S(54),Math.Max(1,Width-(int)tx-Shell.S(95)),Shell.S(24)),Theme.Muted,TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.VerticalCenter);
+        using(Font f=Ui.Semi(10)) TextRenderer.DrawText(g,canBack?"CuteTool   /   "+Title:"CuteTool",f,new Rectangle((int)tx,0,Math.Max(1,Width-(int)tx-Shell.S(140)),Height),Theme.Text,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix);
+        if(!canBack)using(Bitmap logo=Theme.TrayBitmap(24,Color.White))g.DrawImage(logo,Shell.S(15),Shell.S(12),Shell.S(24),Shell.S(24));
         DrawWin(g, MinRect, hover == 2, false); DrawWin(g, CloseRect, hover == 3, true);
         using (Pen line = new Pen(Theme.Line, 1f)) g.DrawLine(line, Shell.S(24), Height - 1, Width - Shell.S(24), Height - 1);
     }
@@ -608,6 +582,7 @@ class Hud : Form, IMessageFilter
     public Hud(TrayApp a)
     {
         app = a;
+        MonoPanel.Palette();
         using (Graphics g0 = Graphics.FromHwnd(IntPtr.Zero)) Shell.K = Math.Max(1f, g0.DpiX / 96f);
         FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = true; StartPosition = FormStartPosition.Manual; Text = "CUTETOOL";
         BackColor = Theme.Bg; ForeColor = Theme.Text; KeyPreview = true; AutoScaleMode = AutoScaleMode.None;
@@ -627,6 +602,22 @@ class Hud : Form, IMessageFilter
 
         grip = new Grip(); Controls.Add(grip); grip.BringToFront();
         BuildPages();
+        groups.Clear(); entries.Clear();
+        Section("HOME","Overview","CuteOS and game automation","quickBoost|ThreadBoost|Game thread placement","quickDiscord|Discord input|Runs while ThreadBoost is on","!check|Check CuteOS|Verify installed configuration","!repair|Repair CuteOS|Reapply the installed baseline","gameprofiles","games","compare");
+        Section("CPU","CPU","ThreadBoost and scheduling","threadboost","discord-input","scheduler","interrupts","latency|ISR / DPC test|Inspect driver execution times","!boostlog|Thread Director log|Review thread placement");
+        Section("GPU","NVIDIA","Driver profiles and utilities","@nvprofile|Apply NVIDIA profile|Import the bundled CuteOS settings","@nvpi|Profile Inspector|Edit global and per-game driver settings","@nvtoolkit|NvToolKit|NVIDIA utilities","@nvclean|NVCleanstall|Customize driver components","@afterburner|Afterburner|Clock and fan controls");
+        Section("INPUT","Input","Peripheral routing","pointer|Mouse|Pointer speed and scrolling","typing|Keyboard|Repeat speed and delay","devicemap|USB controllers|Inspect connected devices and controllers","interrupts|Interrupt affinity|Review device placement");
+        Section("DISPLAY","Display","Monitor configuration","windisplay","display","cru");
+        Section("DESKTOP","Desktop","Shell and taskbar","winrust","tray|Media bar and TraySense|Playback, placement and sensors","trayicons");
+        Section("AUDIO","Audio","Playback and Discord","!eqsetup|Apply EQ profile|Set up Equalizer APO for Moondrop LAN","rpc","rpc-edit","rpc-extras");
+        Section("STARTUP","Startup","Sign-in applications","startup");
+        Section("APPS","Apps","Uninstall and review leftovers","uninstaller");
+        Section("SETTINGS","Settings","CuteTool preferences","~tray|Minimize to tray|Keep ThreadBoost running","updates|Updates|Check for new releases","~motion|Reduced motion|Interface animations","!more|More options|Rollback, exit and utilities");
+        Page(Group("monoBIOS","BIOS"),"monoBIOS","BIOS","Firmware export","scewin",delegate{return new FirmwareView(app!=null);}).NoCache=true;
+        Page(new NavGroup{Title="INPUT"},"pointer","Mouse","Pointer and wheel","",delegate{return new InputWorkbench(true);}).NoCache=true;
+        Page(new NavGroup{Title="INPUT"},"typing","Keyboard","Repeat and delay","",delegate{return new InputWorkbench(false);}).NoCache=true;
+        sectionMap["pointer"]=sectionMap["typing"]="monoINPUT";
+        entries.Add(new SearchEntry{Title="BIOS",Hint="Read firmware settings",Keys="scewin bios",Run=delegate{Go("monoBIOS");}});
         nav.Groups = groups;
         nav.PageClick += delegate(NavPage p) { Go(p.Id); };
         nav.GroupClick += delegate(NavGroup gr) { if (nav.GroupOf(currentId) != gr || gr.Pages[0].Id != currentId) { NavPage first = gr.Pages.Count > 0 ? gr.Pages[0] : null; if (first != null) Go(first.Id); } else nav.Expand(gr, true); };
@@ -655,7 +646,7 @@ class Hud : Form, IMessageFilter
         };
         cache["home"] = pages["home"].Build(); cache["rpc"] = pages["rpc"].Build();   // Refresh2 / RefreshRpc write to these
         LayoutShell();
-        Go("home", false);
+        Go("monoHOME", false);
         if (app != null) PrewarmPerformance();
     }
     // Reads the slow Performance-page data (power settings, WMI device names) once, in the background, a few seconds after start,
@@ -693,6 +684,34 @@ class Hud : Form, IMessageFilter
         };
         return p;
     }
+    readonly Dictionary<string,string> sectionMap=new Dictionary<string,string>();
+    void Section(string title,string caption,string hint,params string[] rows)
+    {
+        string key="mono"+title;
+        NavGroup group=Group(key,title);
+        for(int i=0;i<rows.Length;i++){
+            string id=rows[i].Split('|')[0];
+            if(pages.ContainsKey(id)){
+                if(!sectionMap.ContainsKey(id))sectionMap[id]=key;
+                if(rows[i]==id)rows[i]+="|"+pages[id].Title+"|"+pages[id].Hint;
+            }
+        }
+        Page(group,key,caption,hint,title,delegate{
+            return new MonoPanel(caption,hint,rows,delegate(string id){
+                if(id=="quickBoost"){if(app!=null)app.ToggleBoost();}
+                else if(id=="quickDiscord"){
+                    if(app==null)return;
+                    app.Cfg.DiscordInBoost=!app.Cfg.DiscordInBoost;
+                    DiscordInput.Mode=app.Cfg.DiscordMode;
+                    app.Cfg.Save();
+                }
+                else if(id[0]=='!')app.Action(id.Substring(1));
+                else if(id[0]=='@')app.Tool(id.Substring(1));
+                else Go(id);
+            },delegate(string id){return app!=null && (id=="quickBoost"?app.Cfg.ThreadBoost:app.Cfg.DiscordInBoost);});
+        }).NoCache=true;
+        entries.Add(new SearchEntry{Title=caption,Hint=hint,Keys=title+" "+String.Join(" ",rows),Run=delegate{Go(key);}});
+    }
     void BuildPages()
     {
         NavGroup area0 = Group("home", "Home");
@@ -703,7 +722,7 @@ class Hud : Form, IMessageFilter
         Page(area0, "restore", "Restore points", "Create and roll back restore points", "restore point system restore rollback", delegate { return new RestorePage(); }).NoCache = true;
         Page(area0, "packs", "Settings packs", "Add your own switches from a JSON file", "packs json registry tweaks custom settings", delegate { return new PacksPage(); }).NoCache = true;
         Page(area0, "cutetool", "Settings", "Games, tray, GitHub updates, rollback", "update github rollback exit Settings & updates", BuildCuteTool);
-        Tool(area0, "updates", "Updates", "Version, token and update check", "update token GitHub updates", delegate { return new GitHubForm(app); }, "cutetool");
+        Page(area0, "updates", "Updates", "Version, token and update check", "update token GitHub updates", delegate { return new UpdatesPanel(app); }).NoCache=true;
         NavGroup area1 = Group("play", "Play");
         Page(area1, "gameprofiles", "Game profiles", "Fortnite, Roblox and KovaaK's", "graphics competitive balanced import orbit southtowne roblox fortnite kovaaks", OrbitGames);
         Page(area1, "library", "Game library", "Steam, Epic, Riot and Prism games, play time", "games library steam epic riot prism minecraft launch play time sessions recap", delegate { return new GameLibraryPage(); }).NoCache = true;
@@ -820,11 +839,11 @@ class Hud : Form, IMessageFilter
     {
         FlowPage p = new FlowPage();
         bAuto = Tile("Automatic", "Switch with games", delegate { app.SetMode("Auto"); }); bAuto.Selected = true;
-        bLow = Tile("Low latency", "Stay in game mode", delegate { app.SetMode("LowLatency"); });
+        bLow = Tile("YURI", "Low latency", delegate { app.SetMode("LowLatency"); });
         bDesk = Tile("Desktop", "Everyday use", delegate { app.SetMode("Desktop"); });
         bLow.Dot = Theme.Low; bDesk.Dot = Theme.Desk;
         banner=new OrbitBanner();
-        p.Card("").Add(148,banner).Add(52,bAuto,bLow,bDesk);
+        p.Card("").Add(148,banner).Add(52,bLow);
         p.Card("Performance",true).Add(54,Link("CPU scheduler","Core masks","scheduler"),Link("Interrupts","Device affinity","interrupts"))
             .Add(54,Link("Latency","Driver timing","latency"),Link("Processes","Tuner","processes"))
             .Add(54,Link("Power","Plans","power"),Link("Compare","Frame times","compare"));
@@ -1527,7 +1546,7 @@ class Hud : Form, IMessageFilter
         NavPage prev = null; if (oldId.Length > 0) pages.TryGetValue(oldId, out prev);
         current = next; currentId = p.Id;
         string sel = p.Hidden && p.Parent.Length > 0 ? p.Parent : p.Id;
-        nav.Selected = sel;
+        nav.Selected=sel; nav.ActiveSection = sectionMap.ContainsKey(sel)?sectionMap[sel]:sel;
         NavGroup grp = nav.GroupOf(sel); if (grp != null) nav.Expand(grp, Visible);
         if ((DateTime.Now - badgeAt).TotalSeconds > 20 || oldId == "tweaks" || oldId == "tweak-history") RefreshTweakBadge();   // registry reads: not on every page change
         bar.Crumb = p.Group; bar.Title = p.Title; bar.Sub = p.Hint; bar.CanBack = history.Count > 0; bar.Invalidate(); nav.Invalidate();
@@ -1574,14 +1593,16 @@ class Hud : Form, IMessageFilter
         NavPage p; if (!pages.TryGetValue(id, out p) || currentId != id) return;
         currentId = ""; Open(p, 0);
     }
-    public void ShowTool(string id) { Go(id); if (!Visible) ShowNearTray(); else Activate(); }
+    public void ShowTool(string id) { Go(id); if (!Visible || Minimised) ShowNearTray(); else Activate(); }
     void OpenSearch() { search.Open(new Rectangle(Point.Empty, VisibleClientSize())); }
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         // X, Alt+F4 and taskbar Close hide the HUD. Let explicit Exit and Windows shutdown through.
         if (e.CloseReason == CloseReason.UserClosing) {
             e.Cancel = true;
-            HideHud();
+            if(AtelierPrefs.Get("closeTray")=="off"){
+                BeginInvoke((Action)delegate{if(Booster.Active)Booster.Stop();Application.Exit();});
+            } else HideHud();
         }
         base.OnFormClosing(e);
     }
@@ -1608,9 +1629,9 @@ class Hud : Form, IMessageFilter
         Size visible = VisibleClientSize();
         int cw = visible.Width, ch = visible.Height;
         if (cw < Shell.S(300) || ch < Shell.S(120)) return;
-        int navW = Shell.S(cw<Shell.S(1050)?218:252), barH = Shell.S(83), mx = Shell.S(20);
-        nav.SetBounds(0, 0, navW, ch);
-        bar.SetBounds(navW, 0, cw - navW, barH);
+        int navW=Shell.S(148), barH=Shell.S(48), mx=Shell.S(24);
+        nav.SetBounds(0, barH, navW, ch-barH);
+        bar.SetBounds(0,0,cw,barH);
         host.SetBounds(navW + mx, barH + Shell.S(18), Math.Max(10, cw - navW - mx * 2), Math.Max(10, ch - barH - Shell.S(18) - Shell.S(18)));
         if (layer.Visible) layer.Bounds = host.ClientRectangle;
         if (rail != null) rail.SetBounds(host.Right + Shell.S(2), host.Top, Shell.S(12), host.Height);
@@ -2061,5 +2082,455 @@ internal static class KovaakImport
             MessageBox.Show(owner,(count==0?"Already installed.":"Installed "+count+" files.\nBackup: "+backup)+"\nSelect Orbit in KovaaK's.","KovaaK's");
         }catch(Exception e){if(!owner.IsDisposed)MessageBox.Show(owner,e.Message,"KovaaK's import");}
         finally{busy=false;}
+    }
+}
+
+sealed class MonoPanel : Panel
+{
+    public static void Palette()
+    {
+        Theme.Bg=Color.FromArgb(5,5,5); Theme.Panel=Color.FromArgb(16,16,16);
+        Theme.Card=Color.FromArgb(10,10,10); Theme.CardTop=Theme.Panel;
+        Theme.Line=Color.FromArgb(38,38,38); Theme.PanelHi=Color.FromArgb(28,28,28);
+        Theme.Text=Theme.Accent=Color.WhiteSmoke; Theme.Muted=Color.DarkGray;
+        Theme.Low=Theme.Desk=Theme.Accent2=Color.Gainsboro;
+    }
+    static int D(int n){return Shell.S(n);}
+    static Label Caption(string text,bool muted){
+        return new Label{Text=text,AutoEllipsis=true,UseMnemonic=false,BackColor=Color.Transparent,
+            ForeColor=muted?Theme.Muted:Theme.Text,Font=muted?Ui.Reg(8.5f):Ui.Semi(10)};
+    }
+    class InkButton : Button
+    {
+        protected bool picker, expanded;
+        bool hot, pressed;
+        public InkButton(){
+            FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;
+            BackColor=Theme.Panel;ForeColor=Theme.Text;Font=Ui.Reg(9);
+            Cursor=Cursors.Hand;DoubleBuffered=true;
+        }
+        protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hot=true;Invalidate();}
+        protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hot=false;Invalidate();}
+        protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);pressed=true;Invalidate();}
+        protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
+        protected override void OnPaint(PaintEventArgs e){
+            Graphics g=e.Graphics;
+            g.Clear(Parent==null?Theme.Bg:Parent.BackColor);
+            if(Width<3||Height<3)return;
+            bool focus=expanded||(Focused&&ShowFocusCues);
+            g.SmoothingMode=SmoothingMode.AntiAlias;
+            bool light=BackColor.GetBrightness()>.5f;
+            Color fill=light?(hot?Color.Gainsboro:BackColor):pressed?Color.FromArgb(38,38,38):hot?Color.FromArgb(24,24,24):BackColor;
+            using(GraphicsPath path=Theme.Round(new RectangleF(.5f,.5f,Width-1,Height-1),D(5)))
+            using(Brush brush=new SolidBrush(fill))
+            using(Pen edge=new Pen(focus?Color.Silver:hot?Color.DimGray:light?fill:Color.FromArgb(43,43,43))){
+                g.FillPath(brush,path);g.DrawPath(edge,path);
+            }
+            Rectangle area=ClientRectangle;
+            if(picker){
+                area.X=D(16);area.Width-=D(40);
+                int x=Width-D(11),y=Height/2,d=expanded?-D(2):D(2);
+                using(Pen pen=new Pen(ForeColor,1.6f*Shell.K)){
+                    pen.LineJoin=LineJoin.Round;
+                    g.DrawLines(pen,new Point[]{new Point(x-D(4),y-d),new Point(x,y+d),new Point(x+D(4),y-d)});
+                }
+            }
+            TextRenderer.DrawText(g,Text,Font,area,Enabled?ForeColor:Theme.Muted,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.VerticalCenter|(picker?TextFormatFlags.Left:TextFormatFlags.HorizontalCenter));
+        }
+    }
+    sealed class Picker : InkButton
+    {
+        readonly string[] labels;
+        readonly ContextMenuStrip popup=new ContextMenuStrip();
+        int index;
+        public int SelectedIndex{get{return index;}set{index=value;Text=labels[value];AccessibleDescription=Text;Invalidate();}}
+        public Picker(string[] options){
+            picker=true;labels=options;SelectedIndex=0;
+            AccessibleRole=AccessibleRole.ButtonDropDown;
+            popup.ShowImageMargin=false;popup.BackColor=Theme.Panel;popup.ForeColor=Theme.Text;
+            popup.Renderer=new DarkMenu();
+            for(int i=0;i<labels.Length;i++){
+                int choice=i;
+                popup.Items.Add(labels[i],null,delegate{SelectedIndex=choice;});
+            }
+            popup.Closed+=delegate{expanded=false;Invalidate();};
+        }
+        protected override void OnClick(EventArgs e){
+            base.OnClick(e);
+            popup.MinimumSize=new Size(Width,0);
+            expanded=true;Invalidate();popup.Show(this,new Point(0,Height+D(3)));popup.Items[index].Select();
+        }
+        protected override bool ProcessCmdKey(ref Message msg,Keys key){
+            if(key==Keys.F4||key==(Keys.Alt|Keys.Down)){PerformClick();return true;}
+            if(key==Keys.Up||key==Keys.Down){SelectedIndex=key==Keys.Up?0:1;return true;}
+            return base.ProcessCmdKey(ref msg,key);
+        }
+        protected override void Dispose(bool disposing){if(disposing)popup.Dispose();base.Dispose(disposing);}
+        sealed class DarkMenu : ToolStripProfessionalRenderer
+        {
+            protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e){
+                using(Brush brush=new SolidBrush(e.Item.Selected?Theme.PanelHi:Theme.Panel))e.Graphics.FillRectangle(brush,new Rectangle(Point.Empty,e.Item.Size));
+            }
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e){e.TextColor=Theme.Text;base.OnRenderItemText(e);}
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e){
+                using(Pen pen=new Pen(Theme.Line))e.Graphics.DrawRectangle(pen,0,0,e.ToolStrip.Width-1,e.ToolStrip.Height-1);
+            }
+        }
+    }
+    internal static Button Key(string label){return new InkButton{Text=label};}
+    public MonoPanel(string title,string hint,string[] rows,Action<string> run,Func<string,bool> state=null)
+    {
+        BackColor=Theme.Bg;DoubleBuffered=true;
+        Label heading=Caption(title,false), sub=Caption(hint,true),status=Caption("",true);
+        heading.Font=Ui.Semi(17);
+        TextBox find=new TextBox{Font=Ui.Reg(10),BackColor=Theme.Panel,ForeColor=Theme.Text,BorderStyle=BorderStyle.None,AccessibleName="Search settings"};
+        Panel field=new Panel{BackColor=Theme.Panel};field.Controls.Add(find);
+        Label cue=Caption("Search settings…",true);field.Controls.Add(cue);cue.BringToFront();
+        cue.Click+=delegate{find.Focus();};find.Enter+=delegate{cue.Hide();};find.Leave+=delegate{cue.Visible=find.TextLength==0;};
+        Button refresh=Key("↻"),reset=Key("Reset"),save=Key("Apply changes");
+        refresh.AccessibleName="Reload saved preferences";
+        save.BackColor=Theme.Text;save.ForeColor=Theme.Bg;
+        Panel list=new Panel{AutoScroll=true,BackColor=Theme.Bg};
+        Controls.AddRange(new Control[]{heading,sub,field,refresh,reset,list,status,save});
+        Dictionary<string,Picker> choices=new Dictionary<string,Picker>();
+        List<Panel> cards=new List<Panel>();
+        foreach(string spec in rows){
+            string[] parts=spec.Split('|');string id=parts[0];
+            Panel row=new Panel{BackColor=Theme.Card,Tag=spec};
+            Label name=Caption(parts[1],false),detail=Caption(parts[2],true);
+            Control right;
+            if(id=="quickBoost"||id=="quickDiscord"){
+                Button toggle=Key("");
+                Action sync=delegate{
+                    bool on=state(id);
+                    toggle.Text=on?"ON   /   TURN OFF":"OFF   /   TURN ON";
+                    toggle.BackColor=on?Theme.Text:Theme.Panel;
+                    toggle.ForeColor=on?Theme.Bg:Theme.Text;
+                };
+                toggle.Click+=delegate{run(id);sync();};
+                refresh.Click+=delegate{sync();};VisibleChanged+=delegate{sync();};sync();right=toggle;
+            }
+            else if(id=="value"){Label v=Caption(parts[3],false);v.TextAlign=ContentAlignment.MiddleRight;right=v;}
+            else if(id.StartsWith("~")){
+                Picker c=new Picker(id=="~tray"?new string[]{"Enabled","Disabled"}:new string[]{"Off","On"});
+                choices[id]=c;right=c;
+            }else{
+                Button b=Key(id=="!repair"||id=="!eqsetup"||id=="@nvprofile"?"APPLY":"OPEN");
+                b.Click+=delegate{run(id);};right=b;
+            }
+            right.AccessibleName=parts[1];row.Controls.AddRange(new Control[]{name,detail,right});
+            row.Resize+=delegate{
+                int w=Math.Min(D(165),row.Width/3),x=row.Width-w-D(16);
+                name.SetBounds(D(16),D(13),Math.Max(1,x-D(24)),D(21));
+                detail.SetBounds(D(16),D(35),Math.Max(1,x-D(24)),D(23));
+                right.SetBounds(x,D(16),w,D(34));
+
+            };
+            row.Paint+=delegate(object sender,PaintEventArgs e){using(Pen pen=new Pen(Theme.Line))e.Graphics.DrawRectangle(pen,0,0,row.Width-1,row.Height-1);};
+            cards.Add(row);list.Controls.Add(row);
+        }
+        Action arrange=delegate{
+            int w=ClientSize.Width,h=ClientSize.Height,y=0;
+            heading.SetBounds(0,D(5),w,D(33));sub.SetBounds(0,D(40),w,D(22));
+            field.SetBounds(0,D(77),Math.Max(1,w-D(110)),D(36));
+            find.SetBounds(D(12),D(9),Math.Max(1,field.Width-D(24)),D(21));cue.Bounds=find.Bounds;
+            refresh.SetBounds(w-D(101),D(77),D(36),D(36));reset.SetBounds(w-D(58),D(77),D(58),D(36));
+            list.SetBounds(0,D(125),w,Math.Max(1,h-D(125)-(choices.Count>0?D(56):0)));
+            list.SuspendLayout();list.AutoScrollPosition=Point.Empty;
+            int count=0;
+            foreach(Panel row in cards){
+                row.Visible=((string)row.Tag).IndexOf(find.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0;
+                if(((string)row.Tag).IndexOf(find.Text.Trim(),StringComparison.OrdinalIgnoreCase)<0)continue;
+                row.SetBounds(0,y,Math.Max(1,w-SystemInformation.VerticalScrollBarWidth),D(67));y+=D(67);count++;
+            }
+            list.ResumeLayout(true);
+            save.Visible=choices.Count>0;status.Visible=choices.Count>0||count==0;
+            int bottom=Math.Min(h-D(38),D(142)+y);
+            if(choices.Count>0||count==0)list.Height=Math.Max(1,bottom-list.Top-D(8));
+            save.BringToFront();status.BringToFront();
+            save.SetBounds(w-D(135),bottom,D(135),D(36));status.SetBounds(0,bottom+D(8),Math.Max(1,w-D(145)),D(25));
+            if(count==0)status.Text="No matching settings";else if(status.Text=="No matching settings")status.Text="";
+        };
+        Action load=delegate{
+            foreach(var pair in choices)pair.Value.SelectedIndex=AtelierPrefs.Get(pair.Key=="~tray"?"closeTray":"motion")=="off"?1:0;
+            find.Clear();status.Text="";
+        };
+        refresh.Click+=delegate{load();};
+        reset.Click+=delegate{find.Clear();foreach(var pair in choices)pair.Value.SelectedIndex=0;if(choices.Count>0)status.Text="Defaults staged";};
+        save.Click+=delegate{
+            try{foreach(var pair in choices)AtelierPrefs.Set(pair.Key=="~tray"?"closeTray":"motion",pair.Value.SelectedIndex==1?"off":"on");status.Text="Preferences saved";}
+            catch(Exception ex){status.Text=ex.Message;}
+        };
+        find.TextChanged+=delegate{cue.Visible=find.TextLength==0&&!find.Focused;arrange();};Resize+=delegate{arrange();};load();arrange();
+    }
+}
+
+sealed class FirmwareView : Panel
+{
+    static int busy;
+    readonly TextBox query=new TextBox{BackColor=Theme.Panel,ForeColor=Theme.Text,BorderStyle=BorderStyle.FixedSingle,Font=Ui.Reg(10),AccessibleName="Search BIOS"};
+    readonly Label status=new Label{ForeColor=Theme.Muted,Font=Ui.Reg(9),AutoEllipsis=true};
+    readonly DataGridView table=new DataGridView();
+    readonly Button read=MonoPanel.Key("EXPORT");
+    HwBiosDump snapshot;
+    public FirmwareView(bool live)
+    {
+        BackColor=Theme.Bg;
+        Label title=new Label{Text="BIOS   /   Read only",Font=Ui.Semi(15),ForeColor=Theme.Text};
+        table.EnableHeadersVisualStyles=false;table.BackgroundColor=Theme.Bg;table.GridColor=Theme.Line;
+        table.BorderStyle=BorderStyle.None;table.RowHeadersVisible=false;table.AllowUserToAddRows=false;
+        table.AllowUserToDeleteRows=false;table.ReadOnly=true;table.SelectionMode=DataGridViewSelectionMode.FullRowSelect;
+        table.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
+        table.DefaultCellStyle=new DataGridViewCellStyle{BackColor=Theme.Card,ForeColor=Theme.Text,SelectionBackColor=Theme.PanelHi,SelectionForeColor=Theme.Text,Font=Ui.Reg(9)};
+        table.ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle{BackColor=Theme.Panel,ForeColor=Theme.Muted,Font=Ui.Semi(9)};
+        table.Columns.Add("question","SETTING");table.Columns.Add("value","CURRENT");table.Columns.Add("token","TOKEN");
+        table.Columns[0].FillWeight=55;table.Columns[1].FillWeight=30;table.Columns[2].FillWeight=15;
+        table.RowTemplate.Height=Shell.S(34);
+        Controls.AddRange(new Control[]{title,query,read,table,status});
+        Resize+=delegate{
+            int w=ClientSize.Width,h=ClientSize.Height;
+            title.SetBounds(0,0,w,Shell.S(35));status.SetBounds(0,Shell.S(38),w,Shell.S(40));
+            query.SetBounds(0,Shell.S(82),Math.Max(1,w-Shell.S(130)),Shell.S(32));
+            read.SetBounds(w-Shell.S(120),Shell.S(78),Shell.S(120),Shell.S(32));
+            table.SetBounds(0,Shell.S(122),w,Math.Max(1,h-Shell.S(122)));
+        };
+        query.TextChanged+=delegate{RenderRows();};
+        read.Enabled=live;read.Click+=delegate{Export();};
+        status.Text="Search by name, value or token";
+        bool started=false;
+        HandleCreated+=delegate{if(live&&!started){started=true;BeginInvoke(new Action(Export));}};
+    }
+    void RenderRows(){
+        table.Rows.Clear();if(snapshot==null)return;
+        foreach(HwBiosQ q in snapshot.Qs)
+            if((q.Question+" "+q.Current+" "+q.Token).IndexOf(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0)
+                table.Rows.Add(q.Question,q.Current,q.Token);
+    }
+    static bool Verified(string exe){
+        if(String.IsNullOrEmpty(exe))return false;
+        string ps=Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe");
+        string script="$s=Get-AuthenticodeSignature -LiteralPath $env:CUTE_SCE; if($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'O=\"?American Megatrends'){exit 1};exit 0";
+        var si=new System.Diagnostics.ProcessStartInfo(ps,"-NoProfile -NonInteractive -EncodedCommand "+Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)));
+        si.UseShellExecute=false;si.CreateNoWindow=true;si.EnvironmentVariables["CUTE_SCE"]=exe;
+        using(var p=System.Diagnostics.Process.Start(si)){return p.WaitForExit(20000)&&p.ExitCode==0;}
+    }
+    void Export(){
+        if(IsDisposed)return;
+        if(Interlocked.CompareExchange(ref busy,1,0)!=0){status.Text="Another export is running. Retry shortly.";return;}
+        read.Enabled=false;status.Text="Reading firmware settings with SCEWIN…";
+        ThreadPool.QueueUserWorkItem(delegate{
+            HwBiosDump data=null;string error="";
+            try{
+                string exe=HwBios.Exe();
+                if(!File.Exists(exe))error="SCEWIN missing from CuteOS Manual.";
+                else using(FileStream held=File.Open(exe,FileMode.Open,FileAccess.Read,FileShare.Read)){
+                    if(!Verified(exe))error="Cannot verify the AMI signature. Export skipped.";
+                    else error=HwBios.Export(Path.Combine(HwBios.Dir,"settings-"+Guid.NewGuid().ToString("N")+".txt"),out data,exe);
+                }
+            }catch(Exception ex){error=ex.Message;}
+            finally{Interlocked.Exchange(ref busy,0);}
+            try{BeginInvoke(new Action(delegate{
+                if(IsDisposed)return;read.Enabled=true;
+                if(error.Length>0){status.Text=error;return;}
+                snapshot=data;status.Text=data.Qs.Count+" settings   /   "+data.File;RenderRows();
+            }));}catch(InvalidOperationException){}
+        });
+    }
+}
+
+sealed class InputWorkbench : Panel
+{
+    [DllImport("user32.dll",EntryPoint="SystemParametersInfoW",SetLastError=true)]
+    static extern bool Read(uint action,uint arg,out int result,uint flags);
+    [DllImport("user32.dll",EntryPoint="SystemParametersInfoW",SetLastError=true)]
+    static extern bool Write(uint action,uint arg,IntPtr data,uint flags);
+    readonly FlowLayoutPanel rows=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoScroll=true,FlowDirection=FlowDirection.TopDown,WrapContents=false};
+    readonly Label status=new Label{ForeColor=Theme.Muted,Font=Ui.Reg(9),Height=Shell.S(58)};
+    public InputWorkbench(bool mouse){
+        BackColor=Theme.Bg;Controls.Add(rows);
+        rows.Controls.Add(new Label{Text=mouse?"Mouse":"Keyboard",Font=Ui.Semi(16),ForeColor=Theme.Text,Height=Shell.S(44)});
+        rows.Controls.Add(status);
+        status.Text=mouse?Detect()+"Windows pointer settings only. Raw input games may ignore these changes.":"Windows key repeat   /   Does not change switch actuation.";
+        if(mouse){
+            rows.Controls.Add(new IncaControl());
+            Add("Pointer speed",0x70,0x71,1,20);
+            Add("Lines per wheel step",0x68,0x69,0,100);
+        }else{
+            Add("Repeat speed   /   0 slow to 31 fast",10,11,0,31);
+            Add("Repeat delay   /   0 short to 3 long",22,23,0,3);
+        }
+        rows.Resize+=delegate{foreach(Control c in rows.Controls)c.Width=Math.Max(1,rows.ClientSize.Width-Shell.S(30));};
+        foreach(Control c in rows.Controls)c.Width=Math.Max(1,rows.ClientSize.Width-Shell.S(30));
+    }
+    // OpenMouse mouse-protocol/src/lamzu device identifiers. A receiver ID alone does not establish pairing.
+    [DllImport("cfgmgr32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+    static extern int CM_Locate_DevNodeW(out uint node,string id,uint flags);
+    static string Detect(){
+        try{using(var usb=Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB")){
+            foreach(string k in usb.GetSubKeyNames()){
+                string kind=k=="VID_37B0&PID_0009"?"INCA wired":k=="VID_37B0&PID_000F"?"INCA 1K receiver":k=="VID_37B0&PID_0010"?"INCA 8K receiver":k=="VID_37B0&PID_005A"?"INCA V2 wired":null;
+                if(kind==null)continue;
+                using(var device=usb.OpenSubKey(k)){
+                    if(device==null)continue;
+                    foreach(string instance in device.GetSubKeyNames()){
+                        uint node;
+                        if(CM_Locate_DevNodeW(out node,@"USB\"+k+@"\"+instance,0)==0)
+                            return "LAMZU   /   "+kind+"   /   "+k+"\n";
+                    }
+                }
+            }
+        }}catch(Exception){}
+        return "";
+    }
+    void Add(string name,uint get,uint set,int min,int max){
+        Panel row=new Panel{Height=Shell.S(88),BackColor=Theme.Card};
+        Label title=new Label{Text=name,Font=Ui.Semi(10),ForeColor=Theme.Text};
+        NumericUpDown number=new NumericUpDown{Minimum=min,Maximum=max,BackColor=Theme.Panel,ForeColor=Theme.Text,Font=Ui.Reg(10),AccessibleName=name};
+        Button apply=MonoPanel.Key("APPLY");
+        int value;
+        if(!Read(get,0,out value,0)||value<min||value>max){number.Enabled=apply.Enabled=false;title.Text+="  (custom or unavailable)";}
+        else number.Value=value;
+        apply.Click+=delegate{
+            int result,n=(int)number.Value;
+            bool ok=Write(set,set==0x71?0u:(uint)n,set==0x71?new IntPtr(n):IntPtr.Zero,3);
+            status.Text=ok&&Read(get,0,out result,0)&&result==n?"Applied and verified   /   "+name:"Could not verify "+name;
+        };
+        row.Controls.AddRange(new Control[]{title,number,apply});
+        row.Resize+=delegate{
+            title.SetBounds(Shell.S(14),Shell.S(9),row.Width-Shell.S(26),Shell.S(25));
+            number.SetBounds(Shell.S(14),Shell.S(43),Math.Max(1,row.Width-Shell.S(170)),Shell.S(32));
+            apply.SetBounds(row.Width-Shell.S(143),Shell.S(40),Shell.S(128),Shell.S(34));
+        };
+        rows.Controls.Add(row);
+    }
+}
+
+// Protocol references: OpenMouse-Project/mouse-protocol docs/lamzu-inca-testing.md,
+// src/drivers/lamzu/hid.ts and src/lamzu/index.ts. Only the normal INCA MI_02 channel.
+// No bootloader, firmware flash, pairing commands or background polling.
+sealed class IncaControl : Panel
+{
+    [DllImport("cfgmgr32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+    static extern uint CM_Get_Device_Interface_ListW(ref Guid type,string id,[Out] char[] paths,uint size,uint flags);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+    static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string path,uint access,uint share,IntPtr security,uint creation,uint attrs,IntPtr template);
+    [DllImport("hid.dll")] static extern bool HidD_GetFeature(Microsoft.Win32.SafeHandles.SafeFileHandle h,[In,Out]byte[] bytes,int count);
+    [DllImport("hid.dll")] static extern bool HidD_SetFeature(Microsoft.Win32.SafeHandles.SafeFileHandle h,byte[] bytes,int count);
+    static readonly byte[] codes={8,4,2,1,16,32,64,128};
+    static readonly int[] hz={125,250,500,1000,1000,2000,4000,8000};
+    static int busy;
+    readonly Label summary=new Label{ForeColor=Theme.Text,Font=Ui.Reg(9),AutoEllipsis=true};
+    readonly DarkCombo rates=new DarkCombo();
+    readonly Button scan=MonoPanel.Key("READ"),apply=MonoPanel.Key("APPLY"),undo=MonoPanel.Key("UNDO");
+    string detected;
+    byte profile,original;
+    public IncaControl(){
+        BackColor=Theme.Card;Height=Shell.S(136);
+        summary.Text="INCA 8K   /   Close other mouse configurators, then read the current polling rate.";
+        Controls.AddRange(new Control[]{summary,rates,scan,apply,undo});
+        rates.Enabled=apply.Enabled=undo.Enabled=false;
+        Resize+=delegate{
+            int w=Width-Shell.S(28),gap=Shell.S(6),b=Math.Min(w/5,Shell.S(103));
+            summary.SetBounds(Shell.S(14),Shell.S(10),w,Shell.S(72));
+            rates.SetBounds(Shell.S(14),Shell.S(86),Math.Max(1,w-3*(gap+b)),Shell.S(34));
+            int x=Shell.S(14)+w-3*b-2*gap;
+            foreach(Button key in new[]{scan,apply,undo}){key.SetBounds(x,Shell.S(86),b,Shell.S(34));x+=b+gap;}
+        };
+        scan.Click+=delegate{Operate(-1);};
+        apply.Click+=delegate{
+            if(rates.SelectedIndex<0)return;
+            if(MessageBox.Show(this,"Change the active INCA profile polling rate? This is experimental. CuteTool will read it back and keep Undo available on this page.","INCA polling rate",MessageBoxButtons.OKCancel,MessageBoxIcon.Warning)==DialogResult.OK)
+                Operate(Int32.Parse(rates.SelectedItem.ToString().Split(' ')[0]));
+        };
+        undo.Click+=delegate{Operate(0);};
+    }
+    static string Device(){
+        Guid hid=new Guid("4d1e55b2-f16f-11cf-88cb-001111000030");
+        char[] list=new char[131072];string found=null;
+        if(CM_Get_Device_Interface_ListW(ref hid,null,list,(uint)list.Length,0)!=0)throw new IOException("HID enumeration failed.");
+        foreach(string path in new string(list).Split('\0')){
+            if(!path.StartsWith(@"\\?\hid#vid_37b0&pid_0009&mi_02#",StringComparison.OrdinalIgnoreCase)&&
+               !path.StartsWith(@"\\?\hid#vid_37b0&pid_0010&mi_02#",StringComparison.OrdinalIgnoreCase))continue;
+            if(found!=null)throw new IOException("Connect only one INCA interface (cable or 8K receiver).");
+            found=path;
+        }
+        if(found==null)throw new IOException("INCA cable or 8K receiver not detected.");
+        return found;
+    }
+    static byte[] Exchange(Microsoft.Win32.SafeHandles.SafeFileHandle h,byte target,byte page,byte cmd,byte length,params byte[] args){
+        byte[] report=new byte[65];report[3]=target;report[4]=length;report[5]=page;report[6]=cmd;
+        Array.Copy(args,0,report,7,args.Length);
+        if(!HidD_SetFeature(h,report,65))throw new IOException("INCA request rejected.");
+        for(int i=0;i<12;i++){
+            Thread.Sleep(30);
+            byte[] answer=new byte[65];
+            if(!HidD_GetFeature(h,answer,65)||answer[1]==0xa2)throw new IOException("INCA read failed.");
+            if(answer[1]!=0xa1||answer[3]!=target||answer[5]!=page||answer[6]!=cmd)continue;
+            if(answer[4]>58)break;
+            byte[] data=new byte[answer[4]];Array.Copy(answer,7,data,0,data.Length);return data;
+        }
+        throw new IOException("INCA did not confirm the command.");
+    }
+    static byte Rate(Microsoft.Win32.SafeHandles.SafeFileHandle h,byte p){
+        byte[] r=Exchange(h,2,1,0x80,2,p);
+        if(r.Length!=2||r[0]!=p||Array.IndexOf(codes,r[1])<0)throw new IOException("Unknown polling response.");
+        return r[1];
+    }
+    static void Set(Microsoft.Win32.SafeHandles.SafeFileHandle h,byte p,byte v){
+        Exchange(h,2,1,0,2,p,v);
+        if(hz[Array.IndexOf(codes,Rate(h,p))]!=hz[Array.IndexOf(codes,v)])throw new IOException("Polling readback mismatch.");
+    }
+    internal static bool Compatible(byte[] mouse,byte[] dongle){
+        return mouse.Length>=6&&mouse[0]==0&&mouse[1]==0&&mouse[2]==0&&mouse[3]==18&&mouse[4]==0&&mouse[5]==9&&
+            (dongle==null||(dongle.Length>=9&&dongle[0]==0&&dongle[1]==0&&dongle[2]==0&&dongle[3]==18&&dongle[4]==0&&dongle[5]==0x37&&dongle[6]==0xb0&&dongle[7]==0&&dongle[8]==16));
+    }
+    void Operate(int request){
+        if(Interlocked.CompareExchange(ref busy,1,0)!=0)return;
+        apply.Enabled=undo.Enabled=scan.Enabled=rates.Enabled=false;summary.Text="Reading INCA…";
+        ThreadPool.QueueUserWorkItem(delegate{
+            string result="";bool verified=false,wireless=false;int current=0;
+            try{
+                string path=Device();wireless=path.IndexOf("pid_0010",StringComparison.OrdinalIgnoreCase)>=0;
+                using(var h=CreateFileW(path,0xc0000000,3,IntPtr.Zero,3,0,IntPtr.Zero)){
+                    if(h.IsInvalid)throw new IOException("Cannot open INCA. Close other mouse tools.");
+                    byte[] m=Exchange(h,2,0,0x81,16),d=wireless?Exchange(h,0,0,0x81,16):null;
+                    if(!Compatible(m,d))throw new IOException("Unverified INCA firmware. Writes require 0.18 on the mouse and connected receiver.");
+                    byte[] a=Exchange(h,2,0,0x85,1);
+                    if(a.Length!=1||a[0]<1||a[0]>5)throw new IOException("Unknown active profile.");
+                    byte p=a[0],before=Rate(h,p);
+                    if(request<0){
+                        if(wireless?before==4||before==8:before>16)throw new IOException("Unexpected rate for this connection.");
+                        if(path!=detected||profile!=p){detected=path;profile=p;original=before;}
+                    }else{
+                        if(path!=detected||profile!=p)throw new IOException("Device or profile changed. Read again.");
+                        int index=Array.IndexOf(hz,request);
+                        if(request!=0&&(index<0||(wireless?request<500:request>1000)))throw new IOException("Unsupported rate.");
+                        byte next=request==0?original:codes[index];
+                        if(next!=before){
+                            try{Set(h,p,next);}
+                            catch{
+                                try{Set(h,p,before);}
+                                catch{throw new IOException("Could not verify recovery. Check the rate in LAMZU Aurora.");}
+                                throw new IOException("Change failed. Previous rate restored.");
+                            }
+                        }
+                    }
+                    current=hz[Array.IndexOf(codes,Rate(h,p))];verified=true;
+                    result="INCA 8K   /   "+(wireless?"Receiver":"Wired")+"   /   Firmware 0.18   /   Profile "+p+"\nPolling rate   "+current+" Hz     ·     Undo restores "+hz[Array.IndexOf(codes,original)]+" Hz";
+                }
+            }catch(Exception e){result=e.Message;}
+            finally{Interlocked.Exchange(ref busy,0);}
+            try{BeginInvoke(new Action(delegate{
+                if(IsDisposed)return;scan.Enabled=true;summary.Text=result;rates.SelectedIndex=-1;rates.Items.Clear();
+                if(!verified)return;
+                foreach(int value in new[]{125,250,500,1000,2000,4000,8000}){
+                    if(wireless?value<500:value>1000)continue;
+                    rates.Items.Add(value+" Hz");
+                    if(value==current)rates.SelectedIndex=rates.Items.Count-1;
+                }
+                apply.Enabled=rates.Enabled=rates.SelectedIndex>=0;
+                undo.Enabled=current!=hz[Array.IndexOf(codes,original)];
+            }));}catch(InvalidOperationException){}
+        });
     }
 }

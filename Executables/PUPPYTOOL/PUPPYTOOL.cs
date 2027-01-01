@@ -152,7 +152,7 @@ static class Power
     [DllImport("powrprof.dll")] static extern uint PowerReadDescription(IntPtr root, ref Guid scheme, IntPtr sub, IntPtr setting, byte[] buf, ref uint size);
     // the name you chose for the low-latency plan (3.25.0). The .pow carries an older name, and on some
     // installs the playbook's rename step didn't stick - PUPPYTOOL puts it back at start.
-    public const string LowName = "CuteOS Low Latency", LowDesc = "CuteOS gaming plan: latency-focused settings";
+    public const string LowName = "YURI", LowDesc = "";
     const string LegacyLowDesc = "For all the good boys.";
     public static string Name(string s)
     {
@@ -220,6 +220,12 @@ static class Power
                     Log.W("power plan migrated to 14700KF profile (E/P min 5/100%, scheduler 2/2, parking threshold 5): " + r);
                 }
                 else Log.W("power plan migration incomplete; will retry next launch");
+            }
+            if (desc != LegacyLowDesc && !String.IsNullOrEmpty(desc))
+            {
+                byte[] blank = Encoding.Unicode.GetBytes("\0");
+                uint result = PowerWriteDescription(IntPtr.Zero, ref g, IntPtr.Zero, IntPtr.Zero, blank, (uint)blank.Length);
+                if (result != 0) Log.W("YURI description reset failed: " + result);
             }
             if (cur != LowName)
             {
@@ -330,7 +336,7 @@ class Config
 {
     public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PUPPYOS");
     public static readonly string FilePath = Path.Combine(Root, "puppytool.json");
-    public string Mode = "Auto";
+    public string Mode = "LowLatency";
     public List<string> Games = new List<string>(new string[] { "FortniteClient-Win64-Shipping", "VALORANT-Win64-Shipping", "javaw" });
     public int SwitchBack = 30;
     public bool CloseApps = false;
@@ -487,7 +493,7 @@ class VButton : Control
         Color surface=active&&Enabled?Shell.Mix(Theme.Accent,Theme.Text,hot*.12f):Shell.Mix(Theme.Panel,Theme.PanelHi,down?1f:hot);
         if(!Enabled)surface=Shell.Mix(Theme.Card,Theme.Panel,.3f);
         if(Tab&&!Selected&&hot<.01f)surface=Theme.Card;
-        using(GraphicsPath path=Theme.Round(r,Math.Min(11*k,r.Height/2f)))
+        using(GraphicsPath path=Theme.Round(r,Math.Min(4*k,r.Height/2f)))
         using(LinearGradientBrush brush=new LinearGradientBrush(r,Shell.Mix(surface,Theme.Text,active?.05f:.018f),surface,90f))
         {
             g.FillPath(brush,path);
@@ -883,7 +889,7 @@ class PCard : Panel
         Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
         float k = Ui.K(g);
         RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-        using (GraphicsPath p = Theme.Round(r, 14 * k))
+        using (GraphicsPath p = Theme.Round(r, 5 * k))
         {
             using (LinearGradientBrush fill = new LinearGradientBrush(r, Shell.Mix(Theme.Card,Theme.CardTop,.45f),Theme.Card,90f)) g.FillPath(fill, p);
             using (Pen pen = new Pen(Theme.Line, 1f)) g.DrawPath(pen, p);
@@ -5762,36 +5768,45 @@ static class Trinity
     }
 }
 
-class GitHubForm : PWindow
+sealed class UpdatesPanel : Panel
 {
     PInput tok; Label st, installed; readonly TrayApp app;
     VButton save, check;
-    public GitHubForm(TrayApp a) : base("GitHub updates", "Check, download and install published CuteTool releases.", 640, 465, false)
+    public UpdatesPanel(TrayApp a)
     {
         app = a;
-        PCard access = new PCard(this, "UPDATE ACCESS", 20, 84, 600, 174);
+        BackColor=Theme.Bg; ForeColor=Theme.Text; Font=Ui.Reg(9f);
+        AutoScroll=true;
+        Panel body=new Panel{BackColor=Theme.Bg,Size=new Size(640,398)};
+        Controls.Add(body);
+        PCard access = new PCard(body, "UPDATE ACCESS", 20, 12, 600, 174);
         Ui.Wrap(access, "Use a GitHub fine-grained token with Contents: Read-only for relicsoftorture/cutetool. Trinity and power-plan publishing use their own repository permissions. Your token is encrypted for this Windows account.", 16, 36, 566, 58, Theme.Muted, 8.5f);
         Ui.Text(access, "GitHub token", 16, 97, Theme.Text, 8.5f, true);
         tok = new PInput(access, "", 16, 118, 566, 38, false); tok.Box.UseSystemPasswordChar = true;
-        PCard update = new PCard(this, "RELEASE STATUS", 20, 270, 600, 122);
+        PCard update = new PCard(body, "RELEASE STATUS", 20, 198, 600, 122);
         installed = Ui.Text(update, "Installed: " + GitHub.Installed(GitHub.Apps[0]), 16, 32, Theme.Text, 9.5f, true);
         st = Ui.Wrap(update, "", 16, 55, 566, 59, Theme.Muted, 9f);
-        Ui.Button(this, "Token settings", 20, 409, 130, 40, false, delegate { if (app != null) app.OpenUrl("https://github.com/settings/personal-access-tokens"); });
-        save = Ui.Button(this, "Save token", 158, 409, 116, 40, false, delegate
+        Ui.Button(body, "Token settings", 20, 337, 130, 40, false, delegate { if (app != null) app.OpenUrl("https://github.com/settings/personal-access-tokens"); });
+        save = Ui.Button(body, "Save token", 158, 337, 116, 40, false, delegate
         {
             if (tok.Text.Trim().Length < 20) { GitHub.Status = "Enter a valid GitHub token."; RefreshStatus(); return; }
             try { GitHub.SaveToken(tok.Text); tok.Text = ""; GitHub.Status = "Token saved. Checking CuteTool release..."; if (app != null) app.CheckUpdates(true); }
             catch (Exception ex) { GitHub.Status = "Could not save token: " + ex.Message; }
             RefreshStatus();
         });
-        check = Ui.Button(this, "Check & update", 282, 409, 148, 40, true, delegate { if (app != null) app.CheckUpdates(true); RefreshStatus(); });
-        Ui.Button(this, "View releases", 438, 409, 182, 40, false, delegate { if (app != null) app.OpenUrl("https://github.com/relicsoftorture/cutetool/releases"); });
+        check = Ui.Button(body, "Check & update", 282, 337, 148, 40, true, delegate { if (app != null) app.CheckUpdates(true); RefreshStatus(); });
+        Ui.Button(body, "View releases", 438, 337, 182, 40, false, delegate { if (app != null) app.OpenUrl("https://github.com/relicsoftorture/cutetool/releases"); });
         System.Windows.Forms.Timer statusTimer = new System.Windows.Forms.Timer();
         statusTimer.Interval = 400;
         statusTimer.Tick += delegate { RefreshStatus(); };
         statusTimer.Start();
         Disposed += delegate { statusTimer.Stop(); statusTimer.Dispose(); };
-        RefreshStatus(); Finish();
+        RefreshStatus();
+        if(Shell.K>1.01f)body.Scale(new SizeF(Shell.K,Shell.K));
+        Action position=delegate{
+            body.Left=Math.Max(0,(ClientSize.Width-body.Width)/2)+AutoScrollPosition.X;
+        };
+        Resize+=delegate{position();};position();
     }
     void RefreshStatus()
     {
@@ -7160,7 +7175,7 @@ class PowerForm : PWindow
         scheme = initial; role = initialRole;
         // top strip
         Ui.Text(this, "Plan", 22, 86, Theme.Muted, 8f, false);
-        planSeg = new PSeg(this, new string[] { "Gaming", "Desktop", "New\u2026" }, role == "desktop" ? 1 : 0, 20, 104, 300);
+        planSeg = new PSeg(this, new string[] { "YURI", "New\u2026" }, 0, 20, 104, 300);
         planSeg.Changed += delegate { PlanPick(); };
         Ui.Text(this, "Power source", 360, 86, Theme.Muted, 8f, false);
         acSeg = new PSeg(this, new string[] { "Plugged in", "On battery" }, 0, 358, 104, 240);
@@ -7238,7 +7253,6 @@ class PowerForm : PWindow
     {
         int i = planSeg.Selected;
         if (i == 0) { if (!Power.Exists(Power.LowGuid)) { statusL.Text = "No CuteOS gaming plan on this PC."; return; } scheme = new Guid(Power.LowGuid); role = "gaming"; isNew = false; }
-        else if (i == 1) { if (!Power.Exists(Power.DeskGuid)) { statusL.Text = "No CuteOS desktop plan on this PC."; return; } scheme = new Guid(Power.DeskGuid); role = "desktop"; isNew = false; }
         else { NewPlan(); return; }
         LoadModel();
     }
@@ -7253,7 +7267,7 @@ class PowerForm : PWindow
                 Power.Rename(g, nf.Value, "Made in CuteTool");
                 scheme = g; role = "new"; isNew = true; newName = nf.Value; LoadModel();
             }
-            else planSeg.Selected = role == "desktop" ? 1 : 0;
+            else planSeg.Selected = 0;
     }
     void DrawGroup(object s, DrawItemEventArgs e)
     {
@@ -7661,9 +7675,8 @@ class TrayApp : ApplicationContext
     ContextMenuStrip menu;
     public void ShowMenu() { if (menu != null) menu.Show(Cursor.Position); }
     DateTime lastGame = DateTime.MinValue;
-    bool hasDesk;
     volatile bool plansReady;   // 3.40.51: no plan switching until both plans are checked / created at start
-    ToolStripMenuItem mAuto, mLow, mDesk, mStatus;
+    ToolStripMenuItem mLow, mStatus;
     static readonly string Dir = Path.Combine(Config.Root, "PUPPYTOOL");
 
     public void ReloadAppearance(bool force,string page)
@@ -7689,7 +7702,7 @@ class TrayApp : ApplicationContext
         List<string> wrong = new List<string>();
         foreach (string g in cfg.HighGames) if (GameDetect.Ignored(g, "")) { Booster.SetGameHigh(g, false); wrong.Add(g); Log.W("thread boost: High priority removed from " + g + " (not a game)"); }
         if (wrong.Count > 0) { foreach (string g in wrong) cfg.HighGames.Remove(g); cfg.Save(); }
-        hasDesk = Power.Exists(Power.DeskGuid);
+        cfg.Mode = "LowLatency";
         Power.EnsureLowName();
         icoLow = MakeIcon(Theme.Low); icoDesk = MakeIcon(Theme.Desk);
         Motion.Suppress = delegate { return activeGame.Length > 0 || (hud != null && (!hud.Visible || hud.WindowState == FormWindowState.Minimized || !Hud.OwnWindowInFront())); };
@@ -7708,9 +7721,7 @@ class TrayApp : ApplicationContext
         m.ForeColor = Theme.Text; m.ShowImageMargin = false; m.ShowCheckMargin = true;   // the tick shows the current mode
         mStatus = Item(m, "CUTETOOL", null); mStatus.Enabled = false;
         m.Items.Add(new ToolStripSeparator());
-        mAuto = Item(m, "Auto - Low Latency while a game runs", delegate { SetMode("Auto"); });
-        mLow = Item(m, "Always Low Latency", delegate { SetMode("LowLatency"); });
-        mDesk = Item(m, "Always Quiet (Desktop plan)", delegate { SetMode("Desktop"); });
+        mLow = Item(m, "YURI", delegate { SetMode("LowLatency"); });
         m.Items.Add(new ToolStripSeparator());
         Item(m, "Power plans...", delegate { new PowerForm().Show(); });
         m.Items.Add(new ToolStripSeparator());
@@ -7719,7 +7730,7 @@ class TrayApp : ApplicationContext
         Item(m, "Repair CuteOS", delegate { Action("repair"); });
         Item(m, "Re-test timer resolution", delegate { RunTimerTest(); });
         Item(m, "Network test - lowest-latency adapter values (10-20 min)", delegate { RunNetTest(false); });
-        Item(m, "GitHub updates...", delegate { new GitHubForm(this).Show(); });
+        Item(m, "GitHub updates...", delegate { hud.ShowTool("updates"); });
         Item(m, "Roll back CuteTool", delegate
         {
             string prev = Path.Combine(Config.Root, @"PUPPYTOOL.prev\Install-PUPPYTOOL.ps1");
@@ -7751,7 +7762,6 @@ class TrayApp : ApplicationContext
         Item(m, "Exit CUTETOOL", delegate { if (Booster.Active) Booster.Stop(); tray.Visible = false; Application.Exit(); });
         Application.ApplicationExit += delegate { if (screenshotHotkey != null) screenshotHotkey.Dispose(); if (Booster.Active) Booster.Stop(); DiscordInput.Shutdown(); DiscordRpc.Shutdown(); };
         HookForeground();
-        if (!hasDesk) { mAuto.Enabled = false; mDesk.Enabled = false; }
         EnsurePlans();
         Ui.StyleMenu(m);
         menu = m; tray.ContextMenuStrip = m;
@@ -7770,7 +7780,7 @@ class TrayApp : ApplicationContext
         timer.Interval = 2000; timer.Tick += delegate { Tick(); }; timer.Start();
         try { screenshotHotkey = new PuppyScreenshot.Hotkey(delegate { PuppyScreenshot.Capture(); }); if (!screenshotHotkey.Registered) Log.W("screenshot: unable to register Win+Shift+S or install keyboard fallback"); else if (screenshotHotkey.UsingKeyboardHook) Log.W("screenshot: using low-level fallback because Windows reserved Win+Shift+S"); } catch (Exception ex) { Log.W("screenshot hotkey: " + ex.Message); }
         try { TrayHost.Start(this); } catch (Exception ex) { Log.W("tray: start: " + ex.Message); }
-        Log.W("CuteTool (native) started, mode " + cfg.Mode + ", desktop plan " + hasDesk);
+        Log.W("CuteTool (native) started, mode " + cfg.Mode);
         Tick();
     }
     static ToolStripMenuItem Item(ContextMenuStrip m, string text, EventHandler click)
@@ -7920,7 +7930,7 @@ class TrayApp : ApplicationContext
     public int ActivePid { get { return activePid; } }
     public string ActiveGame { get { return activeGame; } }
 
-    public void SetMode(string m) { cfg.Mode = m; cfg.Save(); Log.W("mode -> " + m); Tick(); }
+    public void SetMode(string m) { cfg.Mode = "LowLatency"; cfg.Save(); Log.W("mode -> " + m); Tick(); }
 
     // ------------------------------------------------ game mode: close apps, match report
     string activeGame = "", playPath = "";
@@ -8030,7 +8040,7 @@ class TrayApp : ApplicationContext
         updMinutes++;
         // 3.29.0: right after a CuteOS install there is no token yet - ask once, so the newest
         // PUPPYTOOL / PUPPYTRINITY come straight from GitHub instead of the copy in the playbook
-        if (updMinutes == 1 && !GitHub.HasToken && !cfg.GhAsked) { cfg.GhAsked = true; cfg.Save(); new GitHubForm(this).Show(); }
+        if (updMinutes == 1 && !GitHub.HasToken && !cfg.GhAsked) { cfg.GhAsked = true; cfg.Save(); Balloon("Open Settings > Updates to save your GitHub token."); }
         if (updMinutes == 1 && EqInstalled && cfg.MusicEq && EqDetached())
             Balloon("Music EQ isn't attached to your playback device (new device or driver?) - HUD > Music EQ to re-attach.");
         if (updMinutes == 2 || updMinutes % 360 == 0) CheckUpdates(false);       // 2 min after start, then every 6 h
@@ -8579,19 +8589,15 @@ class TrayApp : ApplicationContext
             }
             if (running.Length > 0) lastGame = DateTime.Now;
             string want = Power.LowGuid;
-            if (cfg.Mode == "Desktop") want = Power.DeskGuid;
-            else if (cfg.Mode == "Auto" && running.Length == 0 && (DateTime.Now - lastGame).TotalSeconds > cfg.SwitchBack) want = Power.DeskGuid;
-            if (TimerRes.Progress >= 0) want = Power.LowGuid;   // the timer test measures under the plan games run on
-            if (!hasDesk) want = Power.LowGuid;
             string cur = Power.Get();
-            if (plansReady && cur != want && Power.Set(want)) { Log.W("plan -> " + (want == Power.LowGuid ? "Low Latency" : "Desktop") + (running.Length > 0 ? " (game: " + running + ")" : " (mode " + cfg.Mode + ")")); cur = Power.Get(); }
+            if (plansReady && cur != want && Power.Set(want)) { Log.W("plan -> " + "YURI" + (running.Length > 0 ? " (game: " + running + ")" : " (mode " + cfg.Mode + ")")); cur = Power.Get(); }
             bool low = cur == Power.LowGuid;
-            string plan = low ? "Low Latency" : (cur == Power.DeskGuid ? "Quiet Desktop" : "Other plan");
+            string plan = low ? "YURI" : "Other plan";
             string why = running.Length > 0 ? "Game running: " + running + (activeAuto ? " (auto-detected)" : "") : (cfg.Mode == "Auto" ? (low ? "Game just closed - switching soon" : "No game running") : "Fixed mode");
             tray.Icon = low ? icoLow : icoDesk;
             string tip = "CUTETOOL: " + plan; if (tip.Length > 63) tip = tip.Substring(0, 63); tray.Text = tip;
             mStatus.Text = "CUTETOOL - " + plan;
-            mAuto.Checked = cfg.Mode == "Auto"; mLow.Checked = cfg.Mode == "LowLatency"; mDesk.Checked = cfg.Mode == "Desktop";
+            mLow.Checked = low;
             BoostTick();
             LiveAB.Tick(); { FrameTail ft = tail; if (ft != null && activeGame.Length > 0 && !LiveAB.Running) ThreadPool.QueueUserWorkItem(delegate { double p = ft.Next(); if (!double.IsNaN(p)) Booster.FrameWindow(p); }); }
             hud.Refresh2(plan, why, low, cfg);
@@ -8672,9 +8678,8 @@ class TrayApp : ApplicationContext
                 }
             }
             catch (Exception ex) { Log.W("power plans: " + ex.Message); }
-            bool desk = Power.Exists(Power.DeskGuid);
-            if (ui != null) ui.Post(delegate { hasDesk = desk; if (mAuto != null) { mAuto.Enabled = desk; mDesk.Enabled = desk; } plansReady = true; }, null);
-            else { hasDesk = desk; plansReady = true; }
+            if (ui != null) ui.Post(delegate { plansReady = true; }, null);
+            else plansReady = true;
         });
         t.IsBackground = true; t.Start();
     }
@@ -8743,7 +8748,7 @@ class TrayApp : ApplicationContext
         if (!GitHub.HasToken)
         {
             if (have) { try { Trinity.Launch(cfg); } catch (Exception ex) { Balloon("PUPPYTRINITY could not start: " + ex.Message); } }
-            else { Balloon("Trinity downloads from your private GitHub repo - save a token first."); new GitHubForm(this).Show(); }
+            else { Balloon("Trinity downloads from your private GitHub repo - save a token first."); hud.ShowTool("updates"); }
             return;
         }
         Balloon(have ? "Trinity: checking for an update..." : "Downloading Trinity...");
@@ -8773,7 +8778,7 @@ class TrayApp : ApplicationContext
         if (!GitHub.HasToken)
         {
             Balloon("Save a GitHub read-only token first to check for Trinity updates.");
-            new GitHubForm(this).Show();
+            hud.ShowTool("updates");
             return;
         }
         if (updBusy) { Balloon("An update check is already running."); return; }
