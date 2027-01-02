@@ -32,7 +32,7 @@ foreach ($key in 'align-left.txt','start-left.txt') {
     elseif ($alignment -eq 'keep') { $settings.Remove($key) }
 }
 # Taskbar shows only Start and apps. WinRust v0.9.0 keeps these switches as files directly in %APPDATA%.
-foreach ($n in 'gear','search','taskview','clock','network','sound','lang','device-battery') { $settings["appdata:topbar-no-$n.txt"] = '1' }
+foreach ($n in 'gear','search','taskview','clock','network','sound','lang','device-battery','tray-line') { $settings["appdata:topbar-no-$n.txt"] = '1' }
 foreach ($n in 'widget-cpu','widget-memory','widget-gpu','widget-network','recycle-bin','island') { $settings["appdata:topbar-$n.txt"] = '0' }
 foreach ($n in 'tray','clock','widgets') { $settings["appdata:topbar-second-no-$n.txt"] = '1' }
 # Tray icons can only be hidden by name, so list known notification icons (new icons may need to be hidden manually).
